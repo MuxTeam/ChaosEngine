@@ -9,10 +9,10 @@
 | T-003 | FR-011–018 | Correct link direction; no propagation via hierarchy/unrelated links; completed excluded | Pending |
 | T-004 | FR-016, NFR-001 | Restricted endpoint creates anonymous boundary; no identifier leaks | Pending |
 | T-005 | FR-019–020 | Graph search/zoom/selection; keyboard-accessible table fallback | Pending |
-| T-006 | FR-023–026, 031–033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | Pending |
-| T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | Pending |
-| T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | Pending |
-| T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | Pending |
+| T-006 | FR-023–026, 031–033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | PARTIAL — local engine regression passes; UI calendar configuration pending |
+| T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | PARTIAL — synthetic engine regression passes |
+| T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | PARTIAL — synthetic calendar/DAG regression passes |
+| T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | PARTIAL — deterministic regression passes |
 | T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20 | Pending |
 | T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90 | Pending |
 | T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Pending |
@@ -117,3 +117,11 @@ Next action: after the user authenticates and supplies the development site/proj
 Node 24.24.0 / npm 11.20.0, Windows x64.
 pm.cmd run check: PASS (ESLint, 24/24 tests with zero skipped/failed, strict TypeScript, Vite production build). Tests include grouped project-scoped JQL, malicious/oversized/control/order clauses, cross-project result rejection, transient retry/backoff vs non-retryable authorization, Jira metadata/status normalization, pagination/import caps, and canonical snapshot hashes/version retention. git diff --check: PASS. Live Jira integration remains DEFERRED.
 pm audit remains FAIL with five high findings under @forge/bridge; no dependency changes made. This is a release blocker pending compatible remediation/security review.
+
+## Developer 1 Phase 2 local simulation checkpoint
+
+Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Run `npm.cmd run check` with Node 24 on PATH. Phase 2 adds calendar and preview to the existing pure TypeScript engine only; no dependency, lockfile, manifest, resolver operation or frontend file changed. Existing graph/scenario calls remain valid because calendar is optional.
+
+Coverage: linear owner-unavailability and issue-blocked propagation; diamond branching/merge unique counts and deterministic path tie-break; disconnected cycles preserve reachability but withhold scheduling; existing cycle, completed, unassigned, missing-duration, independent recovery, reordered-input and 1,000-node/4,985-edge benchmark assertions remain active. New tests cover weekend plus holiday arithmetic, calendar-aware issue delay, owner-unavailable and blocked releases, scenario preview/validation, malformed calendar input and non-mutating versioned snapshot graph input.
+
+Final `npm.cmd run check` on Node 24.24.0 / npm 11.20.0: PASS; ESLint PASS; 33/33 tests PASS, zero failed/cancelled/skipped/todo; strict TypeScript PASS; Vite production build PASS (155 modules); `git diff --check` PASS. Existing 1,000-node / 4,985-edge test benchmark measured 20.4 ms in this run. Live Jira/Forge acceptance remains DEFERRED. UI calendar controls and an additional resolver preview operation are outside this Developer 1 engine checkpoint. No live Jira verification or release readiness is claimed.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Developer 1 Phase 2 local simulation engine
+
+- Extended the existing engine with optional validated working calendars, deterministic business-day/date calculation, explicit baseline and disruption schedules, and scenario preview.
+- Preserved read-only graph propagation and canonical BFS paths; cycle and missing-duration cases withhold unsupported schedules while retaining exposure results. Existing resolver/UI payloads remain valid.
+- Added regression coverage for linear/diamond/disconnected-cycle scenarios, all disruption kinds, holidays/weekends, preview/validation, snapshot graph immutability and the existing large-graph performance gate.
+- Local Node 24 gate: lint, strict typecheck, production build and 33/33 tests pass. Live Jira remains deferred; no release claim.
+
 ## Unreleased — Developer 1 Phase 0 local checkpoint, 16 December 2026
 
 - Preserved all application source, frontend, manifest and package/lockfile content. Inspected/fetched the existing GitHub baseline and used `dev/platform-engine/phase-0`.

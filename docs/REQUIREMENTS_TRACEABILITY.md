@@ -36,21 +36,21 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | FR-028 | P1 | DEFERRED | Define when prioritized | — |
 | FR-029 | P1 | DEFERRED | Define when prioritized | — |
 | FR-030 | P1 | DEFERRED | Define when prioritized | — |
-| FR-031 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-031 | P0 | PARTIAL | T-006 | Validated disruption IDs/durations and optional calendar; edge-case tests pass; full acceptance pending |
 | FR-032 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
-| FR-033 | P0 | MISSING | T-006 | — |
+| FR-033 | P0 | PARTIAL | T-006 | Optional explicit working week/holidays and business-day arithmetic; UI configuration pending |
 | FR-034 | P1 | DEFERRED | Define when prioritized | — |
-| FR-035 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
-| FR-036 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
-| FR-037 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
-| FR-038 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
-| FR-039 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
-| FR-040 | P0 | PARTIAL | T-008 | Local source/tests; live/full gate pending |
-| FR-041 | P0 | PARTIAL | T-008 | Local source/tests; live/full gate pending |
-| FR-042 | P0 | PARTIAL | T-008 | Local source/tests; live/full gate pending |
-| FR-043 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
-| FR-044 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
-| FR-045 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
+| FR-035 | P0 | PARTIAL | T-007 | Pure engine consumes caller-supplied graph/scenario only; snapshot immutability regression passes |
+| FR-036 | P0 | PARTIAL | T-007 | Baseline and scenario DAG schedules share durations/calendar; parallel merge and offsets tested |
+| FR-037 | P0 | PARTIAL | T-007 | Owner/issue disruption seeds validated and classified once |
+| FR-038 | P0 | PARTIAL | T-007 | Deterministic BFS follows explicit blockers and unique visited set |
+| FR-039 | P0 | PARTIAL | T-007 | Diamond merge count and canonical shortest path tested |
+| FR-040 | P0 | PARTIAL | T-008 | Conditional business-day schedule available only with complete active durations and DAG |
+| FR-041 | P0 | PARTIAL | T-008 | Missing durations preserve exposure but withhold schedule; no fabricated values |
+| FR-042 | P0 | PARTIAL | T-008 | Reachability retained for reachable/disconnected cycles; schedule withheld |
+| FR-043 | P0 | PARTIAL | T-009 | Reordered graph and repeated runs produce stable outputs; full scenario acceptance pending |
+| FR-044 | P0 | PARTIAL | T-009 | Sorted BFS tie-break yields traceable shortest path; more UI evidence pending |
+| FR-045 | P0 | PARTIAL | T-009 | Direct and downstream sets/counts remain separate in engine results |
 | FR-046 | P1 | DEFERRED | Define when prioritized | — |
 | FR-047 | P1 | DEFERRED | Define when prioritized | — |
 | FR-048 | P2 | DEFERRED | Define when prioritized | — |
@@ -89,11 +89,11 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | NFR-001 | P0 | PARTIAL | T-004, T-013 | Local hidden-boundary/scoped-key/access-denial tests pass; live isolation blocked; dependency audit FAIL |
 | NFR-002 | P0 | PARTIAL | T-015 + scope audit | Manifest read:jira-work + storage:app reviewed; Forge lint blocked by missing app ID; live least privilege pending |
 | NFR-003 | P0 | PARTIAL | T-007, T-015 | Existing immutability tests and user-scoped GET/read-only search review pass; transport-spy/live acceptance pending |
-| NFR-004 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
+| NFR-004 | P0 | PARTIAL | T-009 | Stable sorted traversal and repeat/reordered-input regression pass |
 | NFR-005 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
 | NFR-006 | P0 | PARTIAL | T-002, T-014 | Pagination bounds and transient 429/502/503/504 retry tests pass; live behavior deferred |
 | NFR-007 | P0 | PARTIAL | T-016 | Node 24.24.0 + CLI 16.2.0 locally verified; runtime/KVS docs reviewed; deployment/Forge benchmark blocked |
-| NFR-008 | P0 | PARTIAL | T-009, T-010 | Local source/tests; live/full gate pending |
+| NFR-008 | P0 | PARTIAL | T-009, T-010 | Canonical paths, metric split, calendar assumptions and missing-data warnings in engine outputs |
 | NFR-009 | P0 | PARTIAL | T-017 | Local source/tests; live/full gate pending |
 | NFR-010 | P0 | PARTIAL | T-018 | Local source/tests; live/full gate pending |
 | NFR-011 | P0 | PARTIAL | T-019 | 24/24 tests, lint/typecheck/build and synthetic Chrome smoke pass; real Jira E2E blocked |

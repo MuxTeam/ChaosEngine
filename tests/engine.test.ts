@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import type {Graph, Scenario} from '../src/domain/types.ts';
-import {simulate, compare} from '../src/engine/simulation.ts';
+import {simulate, compare, previewScenario, addBusinessDays} from '../src/engine/simulation.ts';
 import {buildGraph} from '../src/engine/graph.ts';
 import {exportCsv} from '../src/reporting/report.ts';
 const f=JSON.parse(readFileSync(new URL('../fixtures/golden-project.json',import.meta.url),'utf8'));
@@ -51,6 +51,56 @@ test('reject invalid or unknown scenario inputs',()=>{
 test('reassignment cannot remove independent issue block',()=>{
  const r=simulate(graph,{disruption:{kind:'issue-blocked',issueId:'A',durationDays:5},mode:'reachability',overlays:[{issueId:'A',alternativeOwnerRef:null,useAbstractFallback:true}]});
  assert.equal(r.metrics.directCount,1);
+});
+test('linear owner-unavailable and issue-blocked scenarios propagate exact paths',()=>{
+ const g:Graph={issues:['A','B','C'].map((id,i)=>({id,key:id,summary:id,active:true,ownerRef:i===0?'owner':null,durationDays:[2,1,3][i]})),edges:[{from:'A',to:'B',kind:'blocks'},{from:'B',to:'C',kind:'blocks'}],warnings:[]};
+ const owner=simulate(g,{disruption:{kind:'owner-unavailable',ownerRef:'owner',durationDays:2},mode:'reachability',overlays:[]});
+ assert.deepEqual(owner.impacts.map(i=>[i.issueId,i.classification,i.path]),[['A','direct',['A']],['B','downstream',['A','B']],['C','downstream',['A','B','C']]]);
+ const blocked=simulate(g,{disruption:{kind:'issue-blocked',issueId:'B',durationDays:2},mode:'reachability',overlays:[]});
+ assert.deepEqual(blocked.impacts.map(i=>i.issueId),['B','C']);
+});
+test('branching diamond counts the merge once with canonical trace',()=>{
+ const g:Graph={issues:['A','B','C','D'].map(id=>({id,key:id,summary:id,active:true,ownerRef:id==='A'?'owner':null,durationDays:1})),edges:[{from:'A',to:'B',kind:'blocks'},{from:'A',to:'C',kind:'blocks'},{from:'B',to:'D',kind:'blocks'},{from:'C',to:'D',kind:'blocks'}],warnings:[]};
+ const r=simulate(g,{disruption:{kind:'owner-unavailable',ownerRef:'owner',durationDays:2},mode:'reachability',overlays:[]});
+ assert.equal(r.metrics.uniqueImpacted,4);assert.equal(r.metrics.downstreamCount,3);assert.deepEqual(r.impacts.find(i=>i.issueId==='D')?.path,['A','B','D']);
+});
+test('disconnected cycle keeps reachability and withholds schedule',()=>{
+ const g:Graph={issues:['A','B','X','Y'].map(id=>({id,key:id,summary:id,active:true,ownerRef:id==='A'?'owner':null,durationDays:1})),edges:[{from:'A',to:'B',kind:'blocks'},{from:'X',to:'Y',kind:'blocks'},{from:'Y',to:'X',kind:'blocks'}],warnings:[]};
+ const r=simulate(g,{disruption:{kind:'owner-unavailable',ownerRef:'owner',durationDays:2},mode:'conditional-timing',overlays:[]});
+ assert.deepEqual(r.impacts.map(i=>i.issueId),['A','B']);assert.equal(r.timing.mode,'unavailable');
+});
+test('working calendar skips weekends and explicit holidays',()=>{
+ const cal={startDate:'2026-12-18',workingWeek:[1,2,3,4,5],holidays:['2026-12-21']};
+ assert.equal(addBusinessDays('2026-12-18',1,cal),'2026-12-22');
+ assert.equal(addBusinessDays('2026-12-18',2,cal),'2026-12-23');
+});
+test('conditional schedule returns calendar dates and applies issue delay vs block release',()=>{
+ const g:Graph={issues:[{id:'A',key:'A',summary:'A',active:true,ownerRef:'owner',durationDays:1},{id:'B',key:'B',summary:'B',active:true,ownerRef:null,durationDays:1}],edges:[{from:'A',to:'B',kind:'blocks'}],warnings:[]};
+ const sc={disruption:{kind:'issue-delay',issueId:'A',extraDays:2},mode:'conditional-timing',overlays:[],calendar:{startDate:'2026-12-18',workingWeek:[1,2,3,4,5],holidays:[]}};
+ const r=simulate(g,sc);assert.equal(r.timing.mode,'available');
+ if(r.timing.mode==='available'){assert.equal(r.timing.shifts[0].scenarioFinish,3);assert.equal(r.timing.shifts[1].shiftDays,2);assert.equal(r.timing.shifts[1].scenarioFinishDate,'2026-12-24');}
+});
+test('issue-blocked and owner-unavailable schedules release affected tasks after business days',()=>{
+ const g:Graph={issues:[{id:'A',key:'A',summary:'A',active:true,ownerRef:'owner',durationDays:1},{id:'B',key:'B',summary:'B',active:true,ownerRef:null,durationDays:1}],edges:[{from:'A',to:'B',kind:'blocks'}],warnings:[]};
+ const calendar={startDate:'2026-12-18',workingWeek:[1,2,3,4,5],holidays:[]};
+ for(const disruption of [{kind:'owner-unavailable',ownerRef:'owner',durationDays:2},{kind:'issue-blocked',issueId:'A',durationDays:2}] as const){
+  const r=simulate(g,{disruption,mode:'conditional-timing',overlays:[],calendar});assert.equal(r.timing.mode,'available');
+  if(r.timing.mode==='available')assert.equal(r.timing.shifts[0].scenarioFinishDate,'2026-12-23');
+ }
+});
+test('preview reports sorted seeds and validates unassigned owner targets',()=>{
+ const g:Graph={issues:[{id:'A',key:'A',summary:'A',active:true,ownerRef:'owner',durationDays:null},{id:'B',key:'B',summary:'B',active:true,ownerRef:'owner',durationDays:null},{id:'C',key:'C',summary:'C',active:true,ownerRef:null,durationDays:null}],edges:[],warnings:[]};
+ const sc={disruption:{kind:'owner-unavailable',ownerRef:'owner',durationDays:2},mode:'conditional-timing',overlays:[]};
+ const p=previewScenario(g,sc);assert.deepEqual(p.directSeeds,['A','B']);assert.equal(p.eligibleActiveCount,3);assert.ok(p.warnings.some(w=>w.includes('missing task duration')));
+ assert.throws(()=>previewScenario(g,{...sc,disruption:{kind:'owner-unavailable',ownerRef:'nobody',durationDays:1}}));
+});
+test('calendar and malformed scenario parameters fail validation',()=>{
+ const scenario={...base,disruption:{kind:'issue-delay',issueId:'A',extraDays:1},calendar:{startDate:'2026-02-30',workingWeek:[1,2,3,4,5],holidays:[]}};
+ assert.throws(()=>simulate(graph,scenario));
+});
+test('simulation does not mutate its versioned snapshot graph',()=>{
+ const snapshot={id:'snapshot-1',projectKey:'DEMO',createdAt:'fixed',schemaVersion:1,contentHash:'synthetic-hash',issueCount:graph.issues.length,edgeCount:graph.edges.length,complete:true,graph:structuredClone(graph)};
+ const before=JSON.stringify(snapshot);simulate(snapshot.graph,{...base,calendar:{startDate:'2026-12-18',workingWeek:[1,2,3,4,5],holidays:[]}});assert.equal(JSON.stringify(snapshot),before);
 });
 test('CSV escapes quoted cell and formulas',()=>{
  const g={...graph,issues:graph.issues.map(i=>i.id==='A'?{...i,summary:'=1+"x"'}:i)};

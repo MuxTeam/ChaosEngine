@@ -1,7 +1,26 @@
-import type { Comparison, Graph, Impact, Metrics, Simulation, Timing } from '../domain/types.ts';
+import type { Comparison, Graph, Impact, Metrics, ScenarioPreview, Simulation, Timing, WorkingCalendar } from '../domain/types.ts';
 import { parseScenario } from '../domain/validation.ts';
 import { buildGraph } from './graph.ts';
-export const ENGINE_VERSION='0.1.0';
+export const ENGINE_VERSION='0.2.0';
+const DEFAULT_CALENDAR:WorkingCalendar={startDate:'2000-01-03',workingWeek:[1,2,3,4,5],holidays:[]};
+export function addBusinessDays(startDate:string,offset:number,calendar:WorkingCalendar):string {
+  if(!Number.isInteger(offset)||offset<0)throw new Error('Business-day offset must be a nonnegative integer');
+  const work=new Set(calendar.workingWeek),holidays=new Set(calendar.holidays);
+  const date=new Date(`${startDate}T00:00:00.000Z`);
+  let remaining=offset;
+  while(remaining>0){date.setUTCDate(date.getUTCDate()+1);const iso=date.toISOString().slice(0,10);if(work.has(date.getUTCDay())&&!holidays.has(iso))remaining--;}
+  return date.toISOString().slice(0,10);
+}
+export function previewScenario(graph:Graph,input:unknown):ScenarioPreview {
+  const scenario=parseScenario(input,graph),d=scenario.disruption,overlay=new Map(scenario.overlays.map(o=>[o.issueId,o]));
+  const directSeeds=graph.issues.filter(i=>{
+    if(!i.active)return false;
+    if(d.kind!=='owner-unavailable')return i.id===d.issueId;
+    const o=overlay.get(i.id),owner=o?(o.useAbstractFallback?null:o.alternativeOwnerRef):i.ownerRef;
+    return owner===d.ownerRef;
+  }).map(i=>i.id).sort();
+  return {directSeeds,eligibleActiveCount:graph.issues.filter(i=>i.active).length,warnings:[...graph.warnings,...(directSeeds.some(id=>graph.issues.find(i=>i.id===id)?.ownerRef===null)?['One or more active issues are unassigned.']:[]),...(scenario.mode==='conditional-timing'&&graph.issues.some(i=>i.active&&i.durationDays===null)?['Timing unavailable for missing task duration estimates.']:[])]};
+}
 export function simulate(graph:Graph,input:unknown):Simulation {
   const scenario=parseScenario(input,graph), model=buildGraph(graph), d=scenario.disruption;
   const overlay=new Map(scenario.overlays.map(x=>[x.issueId,x]));
@@ -44,7 +63,11 @@ export function simulate(graph:Graph,input:unknown):Simulation {
         const newStart=Math.max(release,...before.map(x=>shifted.get(x)!));
         baseline.set(id,baseStart+length);shifted.set(id,newStart+length+extra);
       }
-      timing={mode:'available',shifts:model.nodes.map(issueId=>({issueId,baselineFinish:baseline.get(issueId)!,scenarioFinish:shifted.get(issueId)!,shiftDays:shifted.get(issueId)!-baseline.get(issueId)!}))};
+      const calendar=scenario.calendar??DEFAULT_CALENDAR;
+      timing={mode:'available',shifts:model.nodes.map(issueId=>{
+        const baselineFinish=baseline.get(issueId)!,scenarioFinish=shifted.get(issueId)!;
+        return {issueId,baselineFinish,scenarioFinish,shiftDays:scenarioFinish-baselineFinish,...(scenario.calendar?{baselineFinishDate:addBusinessDays(calendar.startDate,baselineFinish,calendar),scenarioFinishDate:addBusinessDays(calendar.startDate,scenarioFinish,calendar)}:{})};
+      })};
       warnings.push('Timing assumes independent resources and working-day offsets; not a delivery guarantee.');
     }
   }
