@@ -1,4 +1,4 @@
-# Requirements Traceability
+﻿# Requirements Traceability
 
 Locally implemented subset is PARTIAL pending full acceptance/live integration; P1/P2 are DEFERRED. No product-level VERIFIED claim. Update each row with evidence.
 
@@ -12,7 +12,7 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | FR-004 | P0 | DEFERRED | T-001 | Live project permission acceptance deferred to final integration milestone |
 | FR-005 | P0 | MISSING | T-002 | — |
 | FR-006 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
-| FR-007 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-007 | P0 | PARTIAL | T-002 | Jira field selection and mocked normalization test cover status/category, owner, type, priority, dates, parent and links; estimates/live Jira pending |
 | FR-008 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
 | FR-009 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
 | FR-010 | P1 | DEFERRED | Define when prioritized | — |
@@ -98,3 +98,4 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | NFR-010 | P0 | PARTIAL | T-018 | Local source/tests; live/full gate pending |
 | NFR-011 | P0 | PARTIAL | T-019 | 19/19 tests, lint/typecheck/build and synthetic Chrome smoke pass; real Jira E2E blocked |
 | NFR-012 | P0 | PARTIAL | T-019 | Existing strict TypeScript/single-engine boundaries preserved; implemented API documented; live/full gate pending |
+

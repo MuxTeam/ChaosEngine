@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject} from '../src/jira/adapter.ts';
+import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject, JIRA_ISSUE_FIELDS} from '../src/jira/adapter.ts';
 import {snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore} from '../src/storage/snapshot.ts';
 import type {Snapshot} from '../src/domain/types.ts';
 const linkType={outward:'blocks',inward:'is blocked by'};
@@ -22,7 +22,21 @@ test('bounded import refuses partial snapshot',async()=>{
  await assert.rejects(searchAll(async()=>({issues:[issue('1'),issue('2')],isLast:true}),'q',[],1));
 });
 test('import restricts project scope',async()=>{
- await importProject(async(jql)=>{assert.equal(jql,'project = "TEST"');return {issues:[issue('1')],isLast:true};},'TEST');
+ await importProject(async(jql,fields)=>{assert.equal(jql,'project = "TEST"');assert.deepEqual(fields,JIRA_ISSUE_FIELDS);return {issues:[issue('1')],isLast:true};},'TEST');
+});
+test('normalizes Jira metadata and maps all workflow categories safely',()=>{
+ const rows=[
+  {...issue('1'),fields:{...issue('1').fields,status:{name:'In Progress',statusCategory:{key:'indeterminate'}},issuetype:{name:'Task'},priority:{name:'High'},created:'2026-01-02T03:04:05.000Z',updated:'2026-01-03T03:04:05.000Z',duedate:'2026-02-01',parent:{id:'99'}}},
+  {...issue('2'),fields:{...issue('2').fields,status:{name:'To Do',statusCategory:{key:'new'}}}},
+  {...issue('3'),fields:{...issue('3').fields,status:{name:'Closed',statusCategory:{key:'done'}}}},
+ ];
+ const g=normalize(rows);
+ assert.deepEqual(g.issues.map(i=>[i.status,i.statusCategory,i.active]),[['In Progress','indeterminate',true],['To Do','new',true],['Closed','done',false]]);
+ assert.equal(g.issues[0].issueType,'Task');assert.equal(g.issues[0].priority,'High');
+ assert.equal(g.issues[0].createdAt,'2026-01-02T03:04:05.000Z');assert.equal(g.issues[0].updatedAt,'2026-01-03T03:04:05.000Z');assert.equal(g.issues[0].dueDate,'2026-02-01');
+ assert.equal(g.issues[0].parentRef,'99');assert.equal(g.issues[0].durationDays,null);
+ assert.ok(!g.edges.some(e=>e.from==='99'||e.to==='99'));
+ assert.ok(g.warnings.some(w=>w.includes('endpoints outside')));
 });
 test('saved access revalidation denies missing or invalid IDs',async()=>{
  assert.equal(await verifyCurrentAccess(async()=>({issues:[issue('1')],isLast:true}),'TEST',['1','2']),false);

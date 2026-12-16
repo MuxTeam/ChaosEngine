@@ -1,12 +1,12 @@
 import type { Edge, Graph, Issue } from '../domain/types.ts';
 import { DomainError, record } from '../domain/validation.ts';
 export type Search = (jql:string,fields:string[],nextPageToken?:string)=>Promise<unknown>;
-const FIELDS=['summary','status','assignee','issuelinks','parent'];
+export const JIRA_ISSUE_FIELDS=['summary','status','assignee','issuelinks','parent','issuetype','priority','created','updated','duedate'];
 export function jqlProject(key:string):string {
   if(!/^[A-Z][A-Z0-9_]{0,39}$/.test(key))throw new DomainError('INVALID_INPUT','Unsupported project key');
   return `project = "${key}"`;
 }
-export async function searchAll(search:Search,jql:string,fields=FIELDS,cap=200):Promise<Record<string,unknown>[]>{
+export async function searchAll(search:Search,jql:string,fields=JIRA_ISSUE_FIELDS,cap=200):Promise<Record<string,unknown>[]>{
   let token:string|undefined;const pages=new Set<string>(),issues=new Map<string,Record<string,unknown>>();
   for(let i=0;i<20;i++){
     const result=record(await search(jql,fields,token));
@@ -30,7 +30,17 @@ export function normalize(raw:Record<string,unknown>[]):Graph {
   const issues:Issue[]=raw.map(x=>{
     const f=object(x.fields), status=object(object(f.status).statusCategory), owner=object(f.assignee);
     if(typeof x.id!=='string'||typeof x.key!=='string'||typeof f.summary!=='string'||typeof status.key!=='string')throw new DomainError('UPSTREAM','Incomplete Jira issue data');
-    return {id:x.id,key:x.key,summary:f.summary,active:status.key!=='done',ownerRef:typeof owner.accountId==='string'?owner.accountId:null,durationDays:null};
+    const statusValue=object(f.status),type=object(f.issuetype),priority=object(f.priority);
+    const category=status.key==='done'?'done':status.key==='new'?'new':'indeterminate';
+    const text=(v:unknown)=>typeof v==='string'&&v.trim()?v:null;
+    return {
+      id:x.id,key:x.key,summary:f.summary,active:category!=='done',
+      ownerRef:text(owner.accountId),durationDays:null,
+      status:text(statusValue.name)??'Unknown',statusCategory:category,
+      issueType:text(type.name),priority:text(priority.name),
+      createdAt:text(f.created),updatedAt:text(f.updated),dueDate:text(f.duedate),
+      parentRef:text(object(f.parent).id),
+    };
   });
   const allowed=new Set(issues.map(x=>x.id)), edges=new Map<string,Edge>();let boundary=0;
   const add=(from:string,to:unknown,kind:Edge['kind'],reverse=false)=>{

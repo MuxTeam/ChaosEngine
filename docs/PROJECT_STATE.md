@@ -1,4 +1,4 @@
-# Project State
+﻿# Project State
 
 - Target product version: v0.1.0 starter; no verified product release.
 - Current checkpoint: Phase 0 local verification VERIFIED; live Forge registration, authentication, deployment, installation and Jira acceptance DEFERRED until final integration. Developer 1 Phase 1 is active.
@@ -13,6 +13,7 @@
 - Dependency audit: FAIL, five high-severity package findings from one ProseMirror paste-handling XSS advisory through `@forge/bridge`. Existing package/lockfile preserved; remediation needs a coordinated compatibility review. See VERIFICATION.
 - Developer 2 handoff: API_CONTRACTS now distinguishes the six implemented resolver operations and actual DTO/envelope/validation from proposed APIs. Counterpart compatibility review is pending; no frontend edits or contract behavior changes.
 - Team plan: two developers, platform/engine (Developer 1, proposed Mustafa) and product UI/quality (Developer 2); 8 business-day planning estimate. See ROADMAP revision 2. No FR status changed by planning.
-- Next checkpoint: complete Developer 1 Phase 1 connector, normalization, dependency graph and snapshot infrastructure with mocked Jira responses. Resume live integration at final milestone. Resolve dependency advisory before release.
+- Phase 1 progress: requests Jira status, owner, link, hierarchy, type, priority and date fields; normalizes status categories, metadata and hidden boundaries. One deterministic mocked normalization test passes. Latest gate: 20/20 tests, lint, typecheck and build PASS.\n- Next checkpoint: complete Developer 1 Phase 1 validated JQL, pagination limits and snapshot metadata/version semantics with mocked Jira responses. Resume live integration at final milestone. Resolve dependency advisory before release.
 - Git: existing `MuxTeam/ChaosEngine` repository fetched; clean starting `main` matched `origin/main` at `12da5e6a062e389d41ab9b11055dac14e266cdf9`. Documentation checkpoint uses `dev/platform-engine/phase-0`; final commit/push/PR status is recorded in its delivery report. Baseline hosted CI run 49771336583 completed successfully. No merge, tag or release is part of this checkpoint.
 - Release: none. Source ZIP is a development package, not a deployed product.
+
