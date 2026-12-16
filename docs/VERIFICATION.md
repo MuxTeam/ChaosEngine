@@ -8,24 +8,25 @@
 | T-002 | FR-005–009 | Valid JQL and pagination; malformed query rejected; immutable refresh | Pending |
 | T-003 | FR-011–018 | Correct link direction; no propagation via hierarchy/unrelated links; completed excluded | Pending |
 | T-004 | FR-016, NFR-001 | Restricted endpoint creates anonymous boundary; no identifier leaks | Pending |
-| T-005 | FR-019–020 | Graph search/zoom/selection; keyboard-accessible table fallback | Pending |
-| T-006 | FR-023–026, 031–033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | PARTIAL — local engine regression passes; UI calendar configuration pending |
+| T-005 | FR-019-020 | Graph search/zoom/selection; keyboard graph navigation | PARTIAL - Playwright confirms graph rendering, search/filter, issue detail/evidence and keyboard navigation using mocked resolver data; no live Jira |
+| T-006 | FR-023-026, 031-033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | PARTIAL - local engine input/calendar regressions pass; wizard exposes disruption and calendar inputs; mocked browser workflow covers owner disruption, not calendar scenarios |
 | T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | PARTIAL — synthetic engine regression passes |
 | T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | PARTIAL — synthetic calendar/DAG regression passes |
 | T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | PARTIAL — deterministic regression passes |
-| T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20; risk evidence | PARTIAL — local engine fixture and Phase 3 structural regression pass; live/UI acceptance pending |
-| T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90; immutable variant and recommendations | PARTIAL — local golden comparison and risk/recovery regressions pass; live/UI acceptance pending |
-| T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Phase 4 local persistence tests PASS; UI/live Forge acceptance DEFERRED |
+| T-010 | FR-049-055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20; risk evidence | PARTIAL - local engine fixture/regressions and mocked browser risk/recommendation display pass; live Jira pending |
+| T-011 | FR-059-062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90; immutable variant and recommendations | PARTIAL - local golden comparison/regressions and mocked browser 80% to 10%, 70 pp comparison pass; live Jira pending |
+| T-012 | FR-067-072 | Save/reopen immutable run, scope revalidation, delete, authorized export | PARTIAL - local persistence tests and mocked browser save/reopen/recovery/export pass; live Forge authorization/KVS acceptance DEFERRED |
 | T-013 | FR-069, NFR-001 | Cross-user/tenant object access denied, revoked read access hides saved metrics too | PARTIAL — caller/site/install/project scope and permission-denial unit coverage pass; live revocation/isolation DEFERRED |
-| T-014 | FR-076–078 | Empty scope, invalid links, 401/403/429, import limit, retry and fixture | Pending |
+| T-014 | FR-076-078 | Empty scope, invalid links, 401/403/429, import limit, retry and fixture | PARTIAL - permission denial, empty state and synthetic fixture shown in T-023; Jira API rejection/retry/limits covered by adapter regressions; live Jira acceptance pending |
 | T-015 | NFR-003 | Manifest no Jira write scopes; transport spy detects no issue-mutating endpoints | Pending |
 | T-016 | NFR-005/007 | Benchmark 1,000 nodes / 5,000 edges; validate actual Forge cap separately | Pending |
-| T-017 | NFR-009 | Keyboard controls, text graph alternative, contrast, screen-reader labels | Pending |
+| T-017 | NFR-009 | Keyboard controls, text graph alternative, contrast, screen-reader labels | PARTIAL - Playwright verifies keyboard graph navigation, selected-state labels, labeled controls and responsive view; assistive-technology review pending |
 | T-018 | NFR-010 | No employee performance/skill inference, no sensitive enrichment | Pending |
-| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL — local backend gate passes; live Jira/UI acceptance pending |
+| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL - 46 unit/integration tests, 3 mocked browser tests, lint/typecheck/build pass; live Jira acceptance DEFERRED |
 | T-020 | FR-077 | Interrupted staging, reload, repeated request ID; no duplicate completed runs | Pending |
 | T-021 | FR-053, FR-057, FR-059–062, NFR-004/008/010/011/012 | Owner concentration, bottlenecks, shared paths, recovery validation/immutability, independent disruptions, deterministic recommendations | PASS locally; full product/live acceptance pending |
 | T-022 | FR-008/009, FR-067–072, NFR-001/003/007/011/012 | Immutable versioned snapshots; scenario/run/recovery/comparison persistence; idempotency; atomic interruption recovery; scoped access; permission revocation; cleanup/deletion and bounds | Phase 4 local tests PASS; live Forge/KVS acceptance DEFERRED |
+| T-023 | FR-019/020/023/032/049-055/061/068/072/076-078, NFR-009/011/012 | Mocked browser workflow: import, graph, scenario preview/run, recovery, saved history, report download, denial, mobile/keyboard | PARTIAL - Playwright 3/3 PASS in local Chrome; bridge responses are mocked and do not verify Jira, Forge storage or live permissions |
 
 ## Negative and edge cases
 
@@ -151,3 +152,14 @@ Final gate on Windows x64, Node 24.24.0 / npm 11.20.0: `npm run check` PASS (ESL
 Storage review: starting tracked baseline was 39 files / 334,738 bytes (successor of pushed Phase 3 checkpoint); final tree is 40 tracked files / 388,676 bytes (+53,938 bytes), including one 9,946-byte synthetic regression test. Workspace source size excluding `.git`, `node_modules` and `static/app/dist` is 388,676 bytes. No new dependencies or generated/tracked assets were added. No user files, releases or private Jira records were deleted or generated.
 
 Delivery: source commit `8dc755da99a3e9804b36002ab64900351ea56f16` and documentation follow-ups `69f847ad9241f325f0f6e6c37b47e0d3fe3978a9`, `2f19ba47fe7dec4955fa68b6ce6aad500f291c07` were pushed normally to `origin/dev/platform-engine/phase-4`; base `dev/platform-engine/phase-0` was `2a23b46a60c519bf3858d138a8a8190af610346b`. Draft PR creation through the authorized GitHub integration returned HTTP 403 `Resource not accessible by integration`; no open Phase 4 PR existed at the check and protections were not bypassed. GitHub push workflow runs 49875790379 and 49876028724 both completed with conclusion `success`; no push workflow run was associated with the final docs-only commit when queried. No merge or release occurred.
+
+## Developer 2 Phase 5A local frontend integration - 16 December 2026
+
+- Base: fetched `origin/main` at `4b708e2ae7eccddc1422764e787695f29a93666d`; feature branch `dev/product-ui/phase-5a`. No remote Developer 2 branch was present at start.
+- Environment: Windows x64, Node v24.24.0, npm 11.20.0, Chrome 159.0.8154.58. The Vite `e2e` mode aliases `@forge/bridge` to a test-only mock; production mode has no mock alias.
+- Command: `npm run check` (lint, `node --test tests/*.test.ts`, Playwright, strict TypeScript/production build) - PASS, exit 0. Unit/integration: 46 passed, 0 failed, 0 skipped. Browser: 3 passed, 0 failed, 0 skipped. Production Vite build: 154 modules transformed, exit 0. The browser golden flow verified 80% original blast radius, 10% recovery and 70 percentage-point reduction using the existing engine through the test mock.
+- Storage: baseline 40 tracked files / 390,127 bytes; final source tree 44 files / 457,259 bytes (+4 files / 67,132 bytes), excluding `.git`, `node_modules`, build output and Playwright artifacts. Added one graph component, Playwright configuration and two small synthetic browser tests; added `@playwright/test` as a dev dependency.
+- Browser coverage: scenario import and preview, graph query/filter/select/path, structural risk/recommendations, saved scenario/run/recovery/comparison, CSV download, history reopen, denied-access state without snapshot disclosure, mobile viewport and keyboard issue navigation. No real Jira or Forge calls occurred.
+- `npm audit --omit=optional` - FAIL, 5 high-severity findings in the transitive ProseMirror paste-handling path under `@forge/bridge`. npm recommends `npm audit fix --force`, which would downgrade `@forge/bridge` from 7.5.1 to 5.8.0 (breaking); not applied. Release blocker remains ADR-013.
+- Live Atlassian registration/authentication/deployment/installation/Jira permission checks and Forge KVS behavior: DEFERRED by user to Phase 5B. This checkpoint is not live acceptance or release readiness.
+- Hosted GitHub CI for source commit `9d2a504b236dc1b05c67311130b5b59cafe8ae1b` completed PASS: run 49887505550 / CI #16. PR creation was attempted through the authorized GitHub integration and rejected HTTP 403 `Resource not accessible by integration`; no PR was created and branch protections were not bypassed. Create link: https://github.com/MuxTeam/ChaosEngine/pull/new/dev/product-ui/phase-5a.

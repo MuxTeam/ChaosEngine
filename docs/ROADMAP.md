@@ -69,10 +69,9 @@ Adapt to actual Forge scaffold; avoid a second app, fake production data source 
 
 ### Starting point
 
-Phase 0 live operations remain DEFERRED to final integration (Phase 5). Developer 1 Phases 1–3 are complete locally. Developer 1 Phase 4 is complete locally: immutable snapshot history, saved scenario/recovery/run/comparison persistence, authorized retrieval/export, explicit deletion, idempotency and bounded cleanup using Forge KVS transactions. New backend resolver contracts and local verification are recorded in API_CONTRACTS and VERIFICATION. Forge/Jira/KVS live acceptance and Developer 2 frontend integration remain DEFERRED/pending. No new dependency or frontend change. Stop before Phase 5.
+Developer 1 Phases 1–4 are complete locally. Phase 5A frontend implementation is on `dev/product-ui/phase-5a`, based on `main` at `4b708e2` (or its fetched verified successor): the existing React app now uses the existing resolver contracts for JQL import, graph exploration, scenario preview/run, risk/recommendations, recovery comparisons, saved history and report export. Three Playwright browser tests cover the synthetic resolver-mock workflow, permission denial and mobile/keyboard behavior. These are local UI checks, not Jira acceptance. Live Forge registration, authentication, deployment, installation, Jira permissions and KVS acceptance remain DEFERRED to Phase 5B.
 
-Reuse the existing 38-file source starter. Local lint, 24 tests, strict typecheck/build and synthetic CLI demo passed. The engine, adapter, bounded current snapshot store, resolvers and React sample UI exist. Live Forge registration, actual Jira API/permissions and UI browser smoke are not verified. Current code is partial; do not recreate it or mark FR complete on the strength of a local mock.
-
+The repository retains one Forge app, Jira adapter, domain model and simulation engine. The backend regression suite contains 46 tests; Phase 5A adds 3 browser tests. Local evidence and release blockers are recorded in VERIFICATION. Mock-only or locally integrated behavior is not live acceptance.
 ### Developer allocation
 
 | | Developer 1 — Platform & Engine | Developer 2 — Product UI & Quality |

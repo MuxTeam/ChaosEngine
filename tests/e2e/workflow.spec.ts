@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+
+test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and exports', async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Chaos Engine' })).toBeVisible();
+  await page.getByLabel('Optional project-scoped JQL').fill('assignee is not EMPTY');
+  await page.getByRole('button', { name: 'Import / refresh project' }).click();
+  await expect(page.getByText(/Imported 10 authorized issues/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dependency graph' })).toBeVisible();
+  await expect(page.getByText('DEMO-A', { exact: true }).first()).toBeVisible();
+
+  await page.getByLabel('Scenario name').fill('Golden owner outage');
+  await page.getByRole('button', { name: 'Validate and preview' }).click();
+  await expect(page.getByRole('heading', { name: 'Structural risk analysis' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Recovery recommendations' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save scenario and run simulation' }).click();
+  await expect(page.getByText('80%', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Saved run completed with 8 unique impacted issues/)).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Scenarios (1)' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Runs (1)' })).toBeVisible();
+
+  const directFilter = page.getByLabel('Impact filter');
+  await directFilter.selectOption('direct');
+  await expect(page.getByText('3 of 10 issues')).toBeVisible();
+  await directFilter.selectOption('all');
+  await page.getByLabel('Search issues').fill('DEMO-H');
+  await page.getByRole('button', { name: /Select DEMO-H/ }).click();
+  await expect(page.getByText('DEMO-A → DEMO-D → DEMO-F → DEMO-G → DEMO-H').first()).toBeVisible();
+  await page.getByLabel('Search issues').fill('');
+
+  await page.getByRole('button', { name: /Use recommendation:/ }).click();
+  await page.getByRole('checkbox', { name: /DEMO-C/ }).uncheck();
+  await page.getByRole('button', { name: 'Save recovery and comparison' }).click();
+  await expect(page.getByRole('heading', { name: 'Saved recovery comparison' })).toBeVisible();
+  await expect(page.getByText('70 pp')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Comparisons (1)' })).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('tab', { name: 'Runs (1)' }).click();
+  await page.getByRole('button', { name: 'Export report' }).click();
+  expect((await download).suggestedFilename()).toMatch(/chaos-engine-.*\.csv/);
+
+  await page.getByRole('tab', { name: /Scenarios \(\d+\)/ }).click();
+  await page.getByRole('button', { name: 'Reopen scenario' }).first().click();
+  await expect(page.getByText(/Preview ready/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Comparisons (1)' }).click();
+  await page.getByRole('button', { name: 'Open comparison' }).click();
+  await expect(page.getByText('Recovery comparison opened from saved history.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('permission denial is shown without exposing fixture data', async ({ page }) => {
+  await page.goto('/?fail=importProject');
+  await page.getByRole('button', { name: 'Import / refresh project' }).click();
+  await expect(page.getByRole('alert')).toContainText('Permission denied');
+  await expect(page.getByRole('alert')).toContainText('Mocked permission denial');
+  await expect(page.getByRole('heading', { name: 'Import a project snapshot to begin' })).toBeVisible();
+});
+
+test('mobile layout remains readable and graph navigation is keyboard accessible', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Import / refresh project' }).click();
+  const first = page.getByRole('button', { name: /Select DEMO-A/ });
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: /Select DEMO-B/ })).toHaveAttribute('aria-pressed', 'true');
+  const viewport = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(viewport.scroll).toBeLessThanOrEqual(viewport.width + 2);
+});
