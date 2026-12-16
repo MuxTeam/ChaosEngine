@@ -1,4 +1,4 @@
-﻿# Resolver and domain contracts
+# Resolver and domain contracts
 Version 0.1.0 — implemented handoff and proposed target
 
 ## Phase 0 handoff — implemented interface
@@ -10,7 +10,7 @@ Use `@forge/bridge.invoke(name, payload)` from the installed project page. The r
 | Operation | Payload | `data` on success |
 |---|---|---|
 | `getContext` | omitted / `{}` | `{ projectKey: string }` |
-| `importProject` | omitted / `{}` | `Snapshot` |
+| `importProject` | `{ jql?: string }` | `Snapshot` |
 | `runScenario` | `{ snapshotId: string, scenario: Scenario }` | `Simulation` |
 | `compareRecovery` | `{ snapshotId: string, scenario: Scenario }` | `{ original: Simulation, recovery: Simulation, comparison: Comparison }` |
 | `exportScenario` | `{ snapshotId: string, scenario: Scenario }` | `{ csv: string }` |
@@ -20,7 +20,7 @@ The actual envelope is `Envelope<T> = { ok: true; data: T } | { ok: false; error
 
 Actual DTOs and validation:
 
-- `Snapshot`: `{ id, projectKey, createdAt, graph }`; `graph` contains `issues`, `edges`, `warnings`. Snapshot IDs are generated server-side. There is no content hash, completeness field, capture interval or history endpoint yet.
+- `Snapshot`: `{ id, projectKey, createdAt, schemaVersion, contentHash, issueCount, edgeCount, complete: true, graph }`; graph contains normalized issues, typed edges and data-quality warnings. Metadata fields are optional in the shared type for compatibility with existing synthetic/UI snapshot producers; the resolver's imports always populate them. `contentHash` is SHA-256 over project and canonical sorted graph content, excluding generated ID/time. Import versions are immutable and stored at a caller/project/snapshot-ID scoped key; refresh creates a new ID and preserves earlier snapshots. There is not yet a history-list resolver or snapshot garbage collection.
 - `Issue`: core `{ id, key, summary, active, ownerRef, durationDays }` plus optional `status`, `statusCategory`, `issueType`, `priority`, `createdAt`, `updatedAt`, `dueDate` and `parentRef`. Jira normalization populates these fields; optionality preserves compatibility with existing synthetic graphs. Owner references may be null; imported durations are always null. `Edge` is `{ from, to, kind: 'blocks' | 'hierarchy' | 'other' }`; only recognized blocking links propagate. Unavailable endpoints become a warning count, without their IDs or titles.
 - `Scenario`: `{ disruption, overlays, mode }`; mode is `reachability` or `conditional-timing`. `overlays` may be omitted and defaults to `[]`. The three disruption variants match `src/domain/types.ts`; duration/extraDays must be integers from 1 through 365. Issue targets must be active in the snapshot; an unavailable owner must own active work there. Calendar/date configuration is not implemented.
 - `Overlay`: `{ issueId, alternativeOwnerRef, useAbstractFallback }`, with no `kind` field. Target issues must be active and unique. An abstract fallback requires `useAbstractFallback: true` and `alternativeOwnerRef: null`; otherwise use `false` and an owner reference present in the snapshot. Availability/capacity is an explicit hypothetical assumption, not a personnel recommendation.
@@ -31,8 +31,8 @@ Authorization and limits:
 
 - Caller account and project come from resolver context, never payload fields. `getContext` validates project access but returns only its key, not the caller identity or capability flags. Live identity behavior is BLOCKED pending installation.
 - Project lookup is a user-scoped GET; searches and access revalidation use user-scoped `POST /rest/api/3/search/jql`. There is no `asApp()` fallback or Jira mutation. KVS provides app/installation isolation; the app additionally hashes caller/project into a private storage key.
-- Import is current-project only; custom JQL is not accepted. Search requests use 50 results per page, a 20-page bound and a 200-unique-issue cap. Missing/repeated continuation tokens and incomplete/oversized imports fail before saving. Snapshots exceeding 180,000 UTF-8 JSON bytes are rejected.
-- Only one current snapshot exists per caller/project. A successful import replaces it; old IDs then return `NOT_FOUND`. Run, compare and export recheck project access and every stored issue before returning details or aggregates. Failed revalidation hides the entire result. Deletion checks the caller-scoped record and snapshot ID, then deletes only that record; it does not return Jira content or require continued Jira access.
+- Import accepts optional validated JQL, capped at 2,000 characters and rejects control characters and ORDER BY. The adapter groups it as `(<user JQL>) AND project = "<trusted resolver project>"`; it does not interpolate the project key from the payload. Returned issue keys are checked against the active project and any mismatch fails closed. Search requests use 50 results per page, a 20-page bound and a 200-unique-issue cap. Missing/repeated continuation tokens and incomplete/oversized imports fail before saving. Snapshots exceeding 180,000 UTF-8 JSON bytes are rejected. HTTP 429/502/503/504 receive at most three attempts with 250/500 ms backoff; authorization and other errors are not retried.
+- Historical snapshots coexist under caller/project/snapshot-ID keys. Run, compare and export recheck project access and every stored issue before returning details or aggregates. Failed revalidation hides the entire result. Deletion checks the caller-scoped record and snapshot ID, then deletes only that record; it does not return Jira content or require continued Jira access. There is not yet history listing or retention cleanup.
 - Domain errors currently include `INVALID_INPUT`, `ACCESS_DENIED`, `NOT_FOUND`, `RATE_LIMITED`, `UPSTREAM`, `LIMIT_EXCEEDED`. Unexpected errors become `OPERATION_FAILED` with a generic message. There is no automatic retry or run idempotency contract yet.
 
 Local engine/adapter tests and a synthetic browser flow are evidence for this subset only; they do not verify Forge invocation, KVS tenant isolation or Jira permissions. Live Forge work is DEFERRED by user until the final integration milestone. Phase 1 extends normalized Jira metadata without changing resolver operations.
@@ -133,4 +133,3 @@ Run lifecycle: CREATED → RUNNING → COMPLETED or FAILED; a failed run is neve
 - A run result is produced by engine, never supplied as truth by browser.
 - Comparison uses same snapshot contentHash, engine version, disruption and scheduling assumptions, except declared overlays.
 - CSV export quotes text and neutralizes active spreadsheet formulas.
-

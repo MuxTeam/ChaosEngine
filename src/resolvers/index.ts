@@ -4,19 +4,21 @@ import { kvs } from '@forge/kvs';
 import { randomUUID } from 'node:crypto';
 import { DomainError, record, safeId, parseScenario } from '../domain/validation.ts';
 import type { Envelope, Snapshot } from '../domain/types.ts';
-import { importProject, verifyCurrentAccess, jqlProject, type Search } from '../jira/adapter.ts';
-import { loadSnapshot, saveSnapshot, snapshotKey, type SnapshotStore } from '../storage/snapshot.ts';
+import { importProject, verifyCurrentAccess, jqlProject, withRetries, type Search } from '../jira/adapter.ts';
+import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snapshotKey, type SnapshotStore } from '../storage/snapshot.ts';
 import { simulate, compare } from '../engine/simulation.ts';
 import { exportCsv } from '../reporting/report.ts';
 
 const resolver=new Resolver();
 const store:SnapshotStore={get:key=>kvs.get<Snapshot>(key),set:(key,v)=>kvs.set(key,v),delete:key=>kvs.delete(key)};
 const search:Search=async(jql,fields,nextPageToken)=>{
+  return withRetries(async()=>{
   const res=await api.asUser().requestJira(route`/rest/api/3/search/jql`,{
     method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
     body:JSON.stringify({jql,fields,maxResults:50,...(nextPageToken?{nextPageToken}:{})})});
-  if(!res.ok)throw new DomainError(res.status===401||res.status===403?'ACCESS_DENIED':res.status===429?'RATE_LIMITED':'UPSTREAM','Jira search unavailable; try again or check project access');
+  if(!res.ok){const e=new DomainError(res.status===401||res.status===403?'ACCESS_DENIED':res.status===429?'RATE_LIMITED':'UPSTREAM','Jira search unavailable; try again or check project access');Object.assign(e,{status:res.status});throw e;}
   return res.json();
+  });
 };
 function scope(context:unknown){
   const c=record(context),ext=record(c.extension),project=record(ext.project);
@@ -35,18 +37,21 @@ async function guard<T>(job:()=>Promise<T>):Promise<Envelope<T>>{
 async function authorizedSnapshot(context:unknown,payload:unknown){
   const s=scope(context),p=record(payload);
   await authorizeProject(s.projectKey);
-  const snapshot=await loadSnapshot(store,s.key,safeId(p.snapshotId),s.projectKey);
+  const snapshotId=safeId(p.snapshotId);
+  const snapshot=await loadSnapshot(store,historicalSnapshotKey(s.accountId,s.projectKey,snapshotId),snapshotId,s.projectKey);
   if(!await verifyCurrentAccess(search,s.projectKey,snapshot.graph.issues.map(x=>x.id)))throw new DomainError('ACCESS_DENIED','Snapshot access changed; import again');
   return {snapshot,p,s};
 }
 resolver.define('getContext',({context})=>guard(async()=>{
   const s=scope(context);await authorizeProject(s.projectKey);return {projectKey:s.projectKey};
 }));
-resolver.define('importProject',({context})=>guard(async()=>{
+resolver.define('importProject',({context,payload})=>guard(async()=>{
   const s=scope(context);await authorizeProject(s.projectKey);
-  const graph=await importProject(search,s.projectKey);
-  const snapshot:Snapshot={id:randomUUID(),projectKey:s.projectKey,createdAt:new Date().toISOString(),graph};
-  await saveSnapshot(store,s.key,snapshot);
+  const p=payload===undefined?{}:record(payload);
+  if(p.jql!==undefined&&typeof p.jql!=='string')throw new DomainError('INVALID_INPUT','JQL must be text');
+  const graph=await importProject(search,s.projectKey,p.jql as string|undefined);
+  const snapshot=createSnapshot(s.projectKey,graph,randomUUID(),new Date().toISOString());
+  await saveSnapshot(store,historicalSnapshotKey(s.accountId,s.projectKey,snapshot.id),snapshot);
   return snapshot;
 }));
 resolver.define('runScenario',({context,payload})=>guard(async()=>{
@@ -66,7 +71,8 @@ resolver.define('exportScenario',({context,payload})=>guard(async()=>{
 }));
 resolver.define('deleteSnapshot',({context,payload})=>guard(async()=>{
   const s=scope(context);const p=record(payload);
-  await loadSnapshot(store,s.key,safeId(p.snapshotId),s.projectKey);
-  await store.delete(s.key);return {deleted:true};
+  const id=safeId(p.snapshotId),key=historicalSnapshotKey(s.accountId,s.projectKey,id);
+  await loadSnapshot(store,key,id,s.projectKey);
+  await store.delete(key);return {deleted:true};
 }));
 export const handler=resolver.getDefinitions();

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject, JIRA_ISSUE_FIELDS} from '../src/jira/adapter.ts';
-import {snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore} from '../src/storage/snapshot.ts';
+import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject, scopeJql, withRetries, JIRA_ISSUE_FIELDS} from '../src/jira/adapter.ts';
+import {createSnapshot,historicalSnapshotKey,snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore} from '../src/storage/snapshot.ts';
 import type {Snapshot} from '../src/domain/types.ts';
 const linkType={outward:'blocks',inward:'is blocked by'};
 const issue=(id:string,links:unknown[]=[])=>({id,key:'TEST-'+id,fields:{summary:id,status:{statusCategory:{key:'new'}},assignee:{accountId:'owner'},issuelinks:links}});
@@ -17,6 +17,22 @@ test('valid direction, deduplication and hidden boundary',()=>{
 test('invalid project key and malformed pagination fail',async()=>{
  assert.throws(()=>jqlProject('TEST" OR 1=1'));
  await assert.rejects(searchAll(async()=>({issues:[issue('1')],isLast:false}),'q'));
+});
+test('JQL is grouped within mandatory project scope',()=>{
+ assert.equal(scopeJql('TEST','assignee = currentUser() OR statusCategory != Done'),'(assignee = currentUser() OR statusCategory != Done) AND project = "TEST"');
+ assert.equal(scopeJql('TEST'),'project = "TEST"');
+ assert.throws(()=>scopeJql('TEST','x'.repeat(2001)));
+ assert.throws(()=>scopeJql('TEST','project = OTHER ORDER BY key'));
+ assert.throws(()=>scopeJql('TEST','status = Open\nOR project = OTHER'));
+});
+test('project import rejects cross-project API results',async()=>{
+ await assert.rejects(importProject(async()=>({issues:[{...issue('1'),key:'OTHER-1'}],isLast:true}),'TEST'),/outside the requested project scope/);
+});
+test('bounded retry retries only transient Jira status codes',async()=>{
+ let calls=0;const waits:number[]=[];
+ const value=await withRetries(async()=>{calls++;if(calls<3)throw Object.assign(new Error('temporary'),{status:429});return 'ok';},3,async ms=>{waits.push(ms)});
+ assert.equal(value,'ok');assert.equal(calls,3);assert.deepEqual(waits,[250,500]);
+ calls=0;await assert.rejects(withRetries(async()=>{calls++;throw Object.assign(new Error('denied'),{status:403});},3,async()=>{}));assert.equal(calls,1);
 });
 test('bounded import refuses partial snapshot',async()=>{
  await assert.rejects(searchAll(async()=>({issues:[issue('1'),issue('2')],isLast:true}),'q',[],1));
@@ -47,8 +63,18 @@ test('snapshot private key differs by user and project and wrong ID fails',async
  assert.notEqual(snapshotKey('a','TEST'),snapshotKey('b','TEST'));
  assert.notEqual(snapshotKey('a','TEST'),snapshotKey('a','OTHER'));
  const map=new Map<string,Snapshot>();const store:SnapshotStore={get:async k=>map.get(k),set:async(k,v)=>{map.set(k,v);},delete:async k=>{map.delete(k);}};
- const snap={id:'s',projectKey:'TEST',createdAt:'t',graph:normalize([issue('1')])};const key=snapshotKey('a','TEST');
+ const snap=createSnapshot('TEST',normalize([issue('1')]),'s','t');const key=snapshotKey('a','TEST');
  await saveSnapshot(store,key,snap);assert.deepEqual(await loadSnapshot(store,key,'s','TEST'),snap);
  await assert.rejects(loadSnapshot(store,snapshotKey('b','TEST'),'s','TEST'));
  await assert.rejects(loadSnapshot(store,key,'other','TEST'));
+});
+test('snapshot content hash is canonical and historical versions coexist',async()=>{
+ const a=normalize([issue('1')]),b=normalize([issue('2')]);
+ const one=createSnapshot('TEST',a,'one','t1'),same=createSnapshot('TEST',{...a,issues:[...a.issues].reverse()},'two','t2'),two=createSnapshot('TEST',b,'three','t3');
+ assert.equal(one.contentHash,same.contentHash);assert.notEqual(one.contentHash,two.contentHash);
+ assert.equal(one.schemaVersion,1);assert.equal(one.issueCount,1);assert.equal(one.complete,true);
+ const map=new Map<string,Snapshot>(),store:SnapshotStore={get:async k=>map.get(k),set:async(k,v)=>{map.set(k,v)},delete:async k=>{map.delete(k)}};
+ await saveSnapshot(store,historicalSnapshotKey('user','TEST','one'),one);await saveSnapshot(store,historicalSnapshotKey('user','TEST','three'),two);
+ assert.equal(map.size,2);assert.equal((await loadSnapshot(store,historicalSnapshotKey('user','TEST','one'),'one','TEST')).contentHash,one.contentHash);
+ assert.ok(!JSON.stringify([...map.keys()]).includes('user'));
 });

@@ -1,4 +1,4 @@
-﻿# Requirements Traceability
+# Requirements Traceability
 
 Locally implemented subset is PARTIAL pending full acceptance/live integration; P1/P2 are DEFERRED. No product-level VERIFIED claim. Update each row with evidence.
 
@@ -10,20 +10,20 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | FR-002 | P0 | DEFERRED | T-001 | Live project context deferred to final integration milestone |
 | FR-003 | P0 | DEFERRED | T-001 | Live authentication/consent deferred to final integration milestone |
 | FR-004 | P0 | DEFERRED | T-001 | Live project permission acceptance deferred to final integration milestone |
-| FR-005 | P0 | MISSING | T-002 | — |
-| FR-006 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-005 | P0 | PARTIAL | T-002 | Parenthesized user JQL under mandatory trusted project scope; injection/scope mocks pass; live check deferred |
+| FR-006 | P0 | PARTIAL | T-002 | Token pagination, repeated/missing token and 20-page/200-issue bounds covered; live throttling deferred |
 | FR-007 | P0 | PARTIAL | T-002 | Jira field selection and mocked normalization test cover status/category, owner, type, priority, dates, parent and links; estimates/live Jira pending |
-| FR-008 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
-| FR-009 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-008 | P0 | PARTIAL | T-002 | Snapshot count, schema, hash and completeness metadata; live scope/time evidence deferred |
+| FR-009 | P0 | PARTIAL | T-002 | Refresh creates immutable ID/hash and retains old versions; live Jira refresh deferred |
 | FR-010 | P1 | DEFERRED | Define when prioritized | — |
-| FR-011 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
-| FR-012 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
-| FR-013 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
-| FR-014 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
-| FR-015 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
-| FR-016 | P0 | PARTIAL | T-003, T-004 | Local source/tests; live/full gate pending |
+| FR-011 | P0 | PARTIAL | T-003 | Stable issue IDs and deduplicated typed edges; mocked mappings pass |
+| FR-012 | P0 | PARTIAL | T-003 | Outward/inward blocker direction normalized; adapter fixture passes |
+| FR-013 | P0 | PARTIAL | T-003 | Parent hierarchy separate; external parent suppressed with boundary warning |
+| FR-014 | P0 | PARTIAL | T-003 | Assignee reference or null; unassigned-active warning |
+| FR-015 | P0 | PARTIAL | T-003 | Unknown links retained as non-propagating `other` with warning |
+| FR-016 | P0 | PARTIAL | T-003, T-004 | External endpoint references omitted; count-only warning test passes |
 | FR-017 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
-| FR-018 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-018 | P0 | PARTIAL | T-003 | `done` inactive; `new`/`indeterminate` active; mocked category test passes |
 | FR-019 | P0 | PARTIAL | T-005 | Local source/tests; live/full gate pending |
 | FR-020 | P0 | MISSING | T-005 | — |
 | FR-021 | P1 | DEFERRED | Define when prioritized | — |
@@ -91,11 +91,10 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | NFR-003 | P0 | PARTIAL | T-007, T-015 | Existing immutability tests and user-scoped GET/read-only search review pass; transport-spy/live acceptance pending |
 | NFR-004 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
 | NFR-005 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
-| NFR-006 | P0 | PARTIAL | T-002, T-014 | Local source/tests; live/full gate pending |
+| NFR-006 | P0 | PARTIAL | T-002, T-014 | Pagination bounds and transient 429/502/503/504 retry tests pass; live behavior deferred |
 | NFR-007 | P0 | PARTIAL | T-016 | Node 24.24.0 + CLI 16.2.0 locally verified; runtime/KVS docs reviewed; deployment/Forge benchmark blocked |
 | NFR-008 | P0 | PARTIAL | T-009, T-010 | Local source/tests; live/full gate pending |
 | NFR-009 | P0 | PARTIAL | T-017 | Local source/tests; live/full gate pending |
 | NFR-010 | P0 | PARTIAL | T-018 | Local source/tests; live/full gate pending |
-| NFR-011 | P0 | PARTIAL | T-019 | 19/19 tests, lint/typecheck/build and synthetic Chrome smoke pass; real Jira E2E blocked |
+| NFR-011 | P0 | PARTIAL | T-019 | 24/24 tests, lint/typecheck/build and synthetic Chrome smoke pass; real Jira E2E blocked |
 | NFR-012 | P0 | PARTIAL | T-019 | Existing strict TypeScript/single-engine boundaries preserved; implemented API documented; live/full gate pending |
-

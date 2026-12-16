@@ -20,3 +20,8 @@
 - Implemented deterministic exposure/conditional schedule engine, Jira adapter, scoped snapshot repository, Forge project page/resolvers, React sample UI, CSV and CI.
 - Local lint, 19 tests, strict typecheck and build passed. CLI synthetic demo passed. Browser runtime and live Forge verification remain blocked/not executed.
 - Original requirements and roadmap remain authoritative; only partial feature coverage.
+
+## Unreleased — Developer 1 Phase 1 local connector
+
+- Added project-scoped caller JQL, cross-project result rejection, bounded retry/pagination, richer Jira normalization and warnings, and immutable content-hashed snapshot versions preserving history.
+- Added deterministic tests; final local gate 24/24 tests, lint, typecheck and production build pass. Live integration remains deferred; five high-severity dependency audit findings remain a release blocker.

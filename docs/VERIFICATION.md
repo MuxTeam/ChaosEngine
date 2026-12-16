@@ -111,3 +111,9 @@ Git/CI: canonical baseline push workflow [49771336583](https://github.com/MuxTea
 Storage baseline: 38 tracked files / 264,136 bytes; total workspace including `.git` 395,726 bytes before installation. First post-verification measurement: 38 tracked files / 276,252 bytes (before this final evidence/traceability text); workspace 152,861,926 bytes, including ignored `node_modules` 152,203,349 bytes and production dist 250,243 bytes. Dependency/build growth is local generated output; it is excluded from Git. Final staged source size and large-file review are recorded with delivery. Toolchain/browser harness are outside the workspace. No user files, releases or private Jira records were deleted or generated.
 
 Next action: after the user authenticates and supplies the development site/project, register this existing app once, preserve the issued ID, rerun Forge lint, deploy/install explicitly into development, record app/environment/version and test project context, caller identity/consent, permitted reads, forbidden project/issue access, revoked saved-data access and cross-user/installation isolation. Resolve the dependency risk and obtain Developer 2 compatibility review. Remain at Phase 0 until G1 has real evidence.
+
+## Developer 1 Phase 1 local acceptance
+
+Node 24.24.0 / npm 11.20.0, Windows x64.
+pm.cmd run check: PASS (ESLint, 24/24 tests with zero skipped/failed, strict TypeScript, Vite production build). Tests include grouped project-scoped JQL, malicious/oversized/control/order clauses, cross-project result rejection, transient retry/backoff vs non-retryable authorization, Jira metadata/status normalization, pagination/import caps, and canonical snapshot hashes/version retention. git diff --check: PASS. Live Jira integration remains DEFERRED.
+pm audit remains FAIL with five high findings under @forge/bridge; no dependency changes made. This is a release blocker pending compatible remediation/security review.
