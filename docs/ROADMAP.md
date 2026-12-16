@@ -1,4 +1,4 @@
-# Chaos Engine — Development Roadmap
+﻿# Chaos Engine — Development Roadmap
 **Version:** 0.1.0 | **Roadmap revision:** 2 — Two developers | **Date:** 16 December 2026 | **Status:** Proposed allocation
 
 ## 1. Goal
@@ -68,6 +68,8 @@ Adapt to actual Forge scaffold; avoid a second app, fake production data source 
 **Planning assumption:** two developers available in parallel; 8 business days from the existing source starter (16 person-days, not an official hackathon deadline). This is a working estimate; competition rules, permissions, team availability and live integration may change the schedule. No new requirement or MVP reduction is implied.
 
 ### Starting point
+
+Phase 0 checkpoint, 16 December 2026: Developer 1 reconfirmed all 19 tests, strict typecheck/build and synthetic browser flow; installed CLI 16.2.0 and isolated Node 24.24.0. Source, manifest and package graph are unchanged. The actual six-operation API handoff is documented in API_CONTRACTS; Developer 2 review remains pending. At user direction, live registration/authentication/deployment/installation and G1 are DEFERRED until final integration. Forge lint rejects the missing app ID. Five high-severity baseline dependency findings remain unresolved. See PROJECT_STATE/VERIFICATION; Phase 1 now normalizes Jira status/owner/type/priority/date/link fields with mock coverage; 20 tests pass. Validated JQL and snapshot metadata/version semantics are next.
 
 Reuse the existing 38-file source starter. Local lint, 19 tests, strict typecheck/build and synthetic CLI demo passed. The engine, adapter, bounded current snapshot store, resolvers and React sample UI exist. Live Forge registration, actual Jira API/permissions and UI browser smoke are not verified. Current code is partial; do not recreate it or mark FR complete on the strength of a local mock.
 
@@ -196,3 +198,4 @@ This fixture uses risk/exposure, not measured productivity or a proven delivery-
 Both: read AGENTS.md first, use the separate branches, stop at the milestone gate, and never mark existing partial FR as verified without evidence.
 
 Technical reference: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/
+

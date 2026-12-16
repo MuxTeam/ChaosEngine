@@ -20,4 +20,4 @@ If any acceptance gate is failing or blocked, retain the branch or development d
 
 ## Current status
 
-No app release has occurred. The starter ZIP is documentation only.
+No app release has occurred. The v0.1.0 source starter and Phase 0 local documentation checkpoint are development work, not a verified release. G1/live Jira verification and Forge manifest lint are BLOCKED pending manual authentication, app registration and site provisioning; dependency audit findings remain open. No release tag, production deployment or merge is authorized by the local checks alone.

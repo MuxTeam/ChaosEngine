@@ -5,6 +5,15 @@ export type Issue = {
   active: boolean;
   ownerRef: string | null;
   durationDays: number | null;
+  /** Optional metadata preserves compatibility with existing synthetic graphs. */
+  status?: string;
+  statusCategory?: 'new' | 'indeterminate' | 'done';
+  issueType?: string | null;
+  priority?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  dueDate?: string | null;
+  parentRef?: string | null;
 };
 export type Edge = { from: string; to: string; kind: 'blocks' | 'hierarchy' | 'other' };
 export type Graph = { issues: Issue[]; edges: Edge[]; warnings: string[] };

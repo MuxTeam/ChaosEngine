@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Developer 1 Phase 0 local checkpoint, 16 December 2026
+
+- Preserved all application source, frontend, manifest and package/lockfile content. Inspected/fetched the existing GitHub baseline and used `dev/platform-engine/phase-0`.
+- Reconfirmed lint, 19/19 tests (zero skipped), strict TypeScript, production build and synthetic CLI demo on Node 24.24.0. Verified the existing sample/recovery/CSV browser flow in headless Chrome against production preview.
+- Installed Forge CLI 16.2.0 and an isolated Node 24 toolchain outside the repository. Forge lint is BLOCKED by the unregistered manifest. User will authenticate and provision the site; no app registration, deployment, installation or live Jira validation occurred.
+- Documented the current resolver/DTO handoff and refreshed state, traceability and verification. Developer 2 contract review remains pending.
+- Recorded five high-severity baseline dependency audit findings through `@forge/bridge`; no automatic downgrade/force fix. Phase 0/G1 remains BLOCKED; no product release/version bump or Phase 1 changes.
+
 ## Unreleased — planning baseline
 
 - Defined 80 functional and 12 non-functional requirements and a seven-phase roadmap.

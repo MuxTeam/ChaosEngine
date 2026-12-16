@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **source starter**. Includes a compiled/tested local TypeScript engine, React UI, Jira adapter, Forge resolver and bounded current snapshot repository. The app has not been registered, installed or live-tested in Jira. Full MVP requirements are not complete.
+> Status: v0.1.0 **source starter**. Developer 1 Phase 0 local checks pass, including all 19 tests, production build and synthetic browser smoke. Forge CLI is installed; registration, manifest lint and live Jira acceptance remain BLOCKED pending manual authentication and development-site provisioning. The app has not been deployed or installed. Full MVP requirements are not complete.
 
 ## What the MVP does
 
@@ -59,9 +59,11 @@ npm run demo
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://127.0.0.1:5173). Click **Load sample**, run owner alpha unavailable, select DEMO-A and DEMO-B, then compare recovery. The synthetic sample is explicit and works without a Jira account; the real import requires Forge. The CLI demo prints the same engine's verified 80% → 10% blast radius. The browser interaction itself has not been verified in the current environment.
+Open the URL Vite prints (usually http://127.0.0.1:5173). Click **Load sample**, run owner alpha unavailable, select DEMO-A and DEMO-B, then compare recovery. The synthetic sample is explicit and works without a Jira account; the real import requires Forge. CLI and headless Chrome smoke checks verify the same engine's 80% → 10% blast radius and CSV download locally; they do not verify live Jira integration.
 
 The `check` script runs lint, node:test tests, strict typecheck and Vite production build. The committed lockfile is the canonical npm graph.
+
+On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no execution-policy change is needed. The Phase 0 checkpoint used Node 24.24.0 and Forge CLI 16.2.0 outside the repository, preserving the runtime and dependency graph. `npm audit` currently reports five high-severity package findings through `@forge/bridge`; see [verification evidence](docs/VERIFICATION.md) before release acceptance.
 
 ## Register and install in an authorized Jira development site
 
@@ -82,7 +84,7 @@ forge install
 
 Registration writes the real app ID in manifest.yml. If the app is already registered, preserve its real ID and skip registration; do not create a new identity each time. Select Jira and your development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Live auth, Forge backend bundling, manifest lint and actual installation remain **unverified**. Never substitute synthetic fixtures for a successful deployment.
+Forge CLI 16.2.0 is locally verified. `forge lint --non-interactive` currently exits 1 because this preserved manifest has no registered app ID. The user will authenticate and provision the development site before registration. Live auth, Forge backend bundling, manifest validation and actual installation remain **BLOCKED**. Never substitute synthetic fixtures for a successful deployment. After registration, use an explicit development environment for deploy/install and record the authorized site and live evidence.
 
 ## Implemented source structure
 
