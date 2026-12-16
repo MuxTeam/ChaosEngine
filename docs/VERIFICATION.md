@@ -15,8 +15,8 @@
 | T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | PARTIAL — deterministic regression passes |
 | T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20; risk evidence | PARTIAL — local engine fixture and Phase 3 structural regression pass; live/UI acceptance pending |
 | T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90; immutable variant and recommendations | PARTIAL — local golden comparison and risk/recovery regressions pass; live/UI acceptance pending |
-| T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Pending |
-| T-013 | FR-069, NFR-001 | Cross-user/tenant object access denied, revoked read access hides saved metrics too | Pending |
+| T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Phase 4 local persistence tests PASS; UI/live Forge acceptance DEFERRED |
+| T-013 | FR-069, NFR-001 | Cross-user/tenant object access denied, revoked read access hides saved metrics too | PARTIAL — caller/site/install/project scope and permission-denial unit coverage pass; live revocation/isolation DEFERRED |
 | T-014 | FR-076–078 | Empty scope, invalid links, 401/403/429, import limit, retry and fixture | Pending |
 | T-015 | NFR-003 | Manifest no Jira write scopes; transport spy detects no issue-mutating endpoints | Pending |
 | T-016 | NFR-005/007 | Benchmark 1,000 nodes / 5,000 edges; validate actual Forge cap separately | Pending |
@@ -25,6 +25,7 @@
 | T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL — local backend gate passes; live Jira/UI acceptance pending |
 | T-020 | FR-077 | Interrupted staging, reload, repeated request ID; no duplicate completed runs | Pending |
 | T-021 | FR-053, FR-057, FR-059–062, NFR-004/008/010/011/012 | Owner concentration, bottlenecks, shared paths, recovery validation/immutability, independent disruptions, deterministic recommendations | PASS locally; full product/live acceptance pending |
+| T-022 | FR-008/009, FR-067–072, NFR-001/003/007/011/012 | Immutable versioned snapshots; scenario/run/recovery/comparison persistence; idempotency; atomic interruption recovery; scoped access; permission revocation; cleanup/deletion and bounds | Phase 4 local tests PASS; live Forge/KVS acceptance DEFERRED |
 
 ## Negative and edge cases
 
@@ -136,3 +137,15 @@ Phase 3 regressions: counterfactual owner concentration and per-issue bottleneck
 Final gate on Node 24.24.0 / npm 11.20.0: `npm.cmd run check` PASS (ESLint, 39/39 tests, strict TypeScript via build, Vite production build with 155 modules); separate `npm.cmd run typecheck` PASS; `npm.cmd run demo` PASS (synthetic 80%→10%, reduction 7 issues / 70 points); `git diff --check` PASS. Local 1,000-node / 4,985-edge simulation benchmark: 12.8 ms. No skipped or failed tests. No Forge login, registration, deployment, installation or live Jira operation was run; these remain DEFERRED. Existing five high dependency advisories remain unresolved and are a release blocker; package graph was not changed.
 
 Checkpoint delivery/storage: the Phase 2 `f36a334` baseline contained 38 tracked files / 310,026 bytes; the Phase 3 checkpoint contains 39 tracked files / 334,738 bytes (+24,712 bytes; 12 changed files including the new risk engine). No dependencies were added; node_modules and production build output are excluded. Normal push of `15e73025ade04e495c0d597be9f8eef23af46379` to `dev/platform-engine/phase-0` succeeded. GitHub reported no status checks for that commit. No open PR existed; draft PR creation returned HTTP 403, `Resource not accessible by integration`. No repository protection was bypassed.
+
+## Developer 1 Phase 4 local persistence/backend productization checkpoint
+
+Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Existing Forge-native architecture retained; no dependency, lockfile, manifest, simulation engine or Developer 2 frontend file changed. Phase 4 adds KVS transactions to the existing storage adapter and resolver contracts described in API_CONTRACTS.md. Live Forge context/KVS calls, Jira permission checks, deployment and installation remain DEFERRED to Phase 5.
+
+Regression coverage: historical immutable snapshots and content integrity; installation ARI + cloud + user + project scope separation; persistent scenario, recovery scenario, run and comparison; duplicate request reuse/conflict; transaction interrupted before commit and response lost after commit; no incomplete record; referenced snapshot deletion guard; explicit child deletion; bounded expiry cleanup; 180,000-byte snapshot, ten-snapshot, per-snapshot child-count and aggregate storage limits; access denial and fail-closed reads. The existing deterministic engine, adapter and golden recovery tests remain unchanged and pass.
+
+Security advisory review (`npm.cmd audit --json`): five high-severity advisories are reported (one underlying `prosemirror-view` GHSA-c8x8-7fp4-3x9w affecting versions below 1.42.3, surfaced through `@atlaskit/editor-prosemirror`, `@atlaskit/adf-schema-generator`, `@atlaskit/adf-schema` and direct dependency `@forge/bridge`). `@forge/bridge` 7.5.1 is in the package graph; app source uses Forge bridge invocation but has no Atlaskit editor/ADF import. The affected paste-handling code path is not exercised by this app's current features, but dependency presence remains an unresolved high-severity release blocker. npm proposes a major downgrade to `@forge/bridge` 5.8.0; no automatic/forced change was made because this risks Forge API compatibility and requires coordinated review. No dependencies changed.
+
+Final gate on Windows x64, Node 24.24.0 / npm 11.20.0: `npm run check` PASS (ESLint; 46/46 tests, zero failed/cancelled/skipped/todo; strict TypeScript; Vite production build, 155 modules); separate `npm run typecheck` PASS; `npm run demo` PASS (synthetic 80%→10%, 70 percentage points); `git diff --check` PASS. Local 1,000-node / 4,985-edge performance regression PASS. `npm audit --json` exits 1 with the five findings above. No live Jira verification or production readiness is claimed.
+
+Storage review: starting tracked baseline was 39 files / 334,738 bytes (successor of pushed Phase 3 checkpoint); final tree is 40 tracked files / 388,676 bytes (+53,938 bytes), including one 9,946-byte synthetic regression test. Workspace source size excluding `.git`, `node_modules` and `static/app/dist` is 388,676 bytes. No new dependencies or generated/tracked assets were added. No user files, releases or private Jira records were deleted or generated.

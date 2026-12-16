@@ -123,12 +123,11 @@ Internal identifiers use project/site-scoped relation keys, not mutable display 
 
 ## 7. Persistence and consistency
 
-- Suggested conceptual keys: snapshot metadata/chunks, scenario metadata, runs, results/chunks, per-caller listing indexes, idempotency records.
-- Use application-generated opaque IDs and trusted Forge installation context. Do not use arbitrary keys from the caller.
-- Snapshot commit is two-phase: stage chunks then commit manifest referencing all valid chunks and hashes. Abandoned chunks expire/are cleaned; partial writes cannot look complete.
-- Saved run inputs and engine version are immutable. Duplication produces new scenario IDs. Creation idempotency keys are scoped to caller and operation; reject conflicting payload reuse.
-- Store checksums of canonicalized data. Do not log raw issue contents. Never reuse an old permission decision for unrestricted exports.
-- Delete run/index/chunks consistently and report failures; garbage-collect shared snapshots only when no remaining authorized references exist. No undeclared retention promise.
+- Current conceptual keys: one immutable snapshot value, per-snapshot immutable scenario/run/comparison values, and bounded caller/scope catalogs and reference indexes. Keys are derived from trusted installation ARI, Jira cloud ID, account ID, project and opaque record IDs; payloads cannot choose caller or project scope.
+- Snapshot and child record/index updates use Forge KVS transactions with no more than three operations per commit. Per-scope locks prevent concurrent catalog/index lost updates and expire after interrupted invocations. Persisted records have schema/status/completion and content/input/integrity hashes; retries with the same operation-scoped request ID return the committed record, while changed-input reuse fails.
+- Snapshots and their saved children are immutable and expire after 365 days. Child retention follows the source snapshot. Explicit child deletion updates its reference index atomically; a referenced snapshot cannot be deleted. Expiry cleanup removes at most ten records per call and removes a snapshot only after its index is empty.
+- Current local caps are 180,000 UTF-8 JSON bytes per value, ten snapshots per caller/site/project, 100 scenarios, 100 runs and 50 comparisons per snapshot, 2 MB total child record bytes per snapshot, and 50 rows per history page. These are app limits; actual Forge KVS transaction, isolation, quota and TTL behavior remain deferred for live verification.
+- Store hashes of canonicalized data. Do not log raw issue content. Reauthorize project and all source issues before any stored graph, result, aggregate or export is returned. Do not reuse an old permission decision.
 
 ## 8. Resource and failure policy
 
@@ -172,4 +171,6 @@ Open in Phase 0: exact Forge runtime, generated scaffold, final scopes, package 
 
 ## Implemented subset
 
-The starter has one current caller/project snapshot, not historical run persistence, and supports project-scope import only. Implemented resolver subset: getContext, importProject, runScenario, compareRecovery, exportScenario, deleteSnapshot. All other proposed contract operations remain pending. The engine uses directed BFS evidence paths and global cycle detection for conditional schedules. Real Forge permissions and limits have not been verified.
+The implementation extends the Forge-native modular app with installation/site/account/project-keyed immutable snapshots and per-snapshot atomic indexes for scenario, recovery scenario, run and comparison history. KVS transactions make each value/index pair visible together; scoped locks serialize bounded catalog changes and expire to recover interrupted invocations. Every record carries schema/status/completion and content/input/integrity hashes with a 365-day TTL. Current local limits and resolver names are documented in API_CONTRACTS.md. Storage uses no KVS eventual-consistency query for history. Revalidation uses the current caller's Jira project and every issue in the snapshot before any stored detail, aggregate or export is returned. Explicit deletion removes child/index records transactionally; snapshot deletion requires no remaining references; expiry cleanup deletes at most ten children per call.
+
+This is local source and mocked-storage evidence only. The `installContext`/`cloudId` resolver values, KVS transaction limits and TTL behavior, current Jira permission revalidation and tenant isolation have not been exercised in a live Forge installation; these gates remain DEFERRED to Phase 5. The engine remains one pure deterministic implementation, and the Jira adapter remains read-only.

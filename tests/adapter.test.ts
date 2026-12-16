@@ -1,8 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject, scopeJql, withRetries, JIRA_ISSUE_FIELDS} from '../src/jira/adapter.ts';
-import {createSnapshot,historicalSnapshotKey,snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore} from '../src/storage/snapshot.ts';
-import type {Snapshot} from '../src/domain/types.ts';
+import {createSnapshot,historicalSnapshotKey,snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore,type StorageOperation} from '../src/storage/snapshot.ts';
+function memoryStore(map=new Map<string,unknown>()):SnapshotStore{
+ return {
+  get:async<T>(key:string)=>map.get(key) as T|undefined,
+  setIfAbsent:async(key:string,value:unknown)=>{if(map.has(key))return false;map.set(key,value);return true;},
+  transact:async(operations:StorageOperation[])=>{const staged=new Map(map);for(const op of operations){if(op.kind==='delete')staged.delete(op.key);else staged.set(op.key,op.value);}map.clear();for(const [key,value]of staged)map.set(key,value);},
+ };
+}
 const linkType={outward:'blocks',inward:'is blocked by'};
 const issue=(id:string,links:unknown[]=[])=>({id,key:'TEST-'+id,fields:{summary:id,status:{statusCategory:{key:'new'}},assignee:{accountId:'owner'},issuelinks:links}});
 test('pagination retrieves all and deduplicates',async()=>{
@@ -58,23 +64,25 @@ test('saved access revalidation denies missing or invalid IDs',async()=>{
  assert.equal(await verifyCurrentAccess(async()=>({issues:[issue('1')],isLast:true}),'TEST',['1','2']),false);
  assert.equal(await verifyCurrentAccess(async()=>({issues:[issue('1')],isLast:true}),'TEST',['1']),true);
  assert.equal(await verifyCurrentAccess(async()=>{throw Error('not called');},'TEST',['1 OR 1=1']),false);
+ await assert.rejects(verifyCurrentAccess(async()=>{throw new Error('permission revoked');},'TEST',['1']),/permission revoked/);
 });
 test('snapshot private key differs by user and project and wrong ID fails',async()=>{
  assert.notEqual(snapshotKey('a','TEST'),snapshotKey('b','TEST'));
  assert.notEqual(snapshotKey('a','TEST'),snapshotKey('a','OTHER'));
- const map=new Map<string,Snapshot>();const store:SnapshotStore={get:async k=>map.get(k),set:async(k,v)=>{map.set(k,v);},delete:async k=>{map.delete(k);}};
- const snap=createSnapshot('TEST',normalize([issue('1')]),'s','t');const key=snapshotKey('a','TEST');
- await saveSnapshot(store,key,snap);assert.deepEqual(await loadSnapshot(store,key,'s','TEST'),snap);
+ const store=memoryStore(new Map<string,unknown>());
+ const snap=createSnapshot('TEST',normalize([issue('1')]),'s','t');
+ const saved=await saveSnapshot(store,'a','TEST',snap);assert.deepEqual(await loadSnapshot(store,historicalSnapshotKey('a','TEST','s'),'s','TEST'),saved);
  await assert.rejects(loadSnapshot(store,snapshotKey('b','TEST'),'s','TEST'));
- await assert.rejects(loadSnapshot(store,key,'other','TEST'));
+ await assert.rejects(loadSnapshot(store,historicalSnapshotKey('a','TEST','other'),'other','TEST'));
 });
 test('snapshot content hash is canonical and historical versions coexist',async()=>{
  const a=normalize([issue('1')]),b=normalize([issue('2')]);
  const one=createSnapshot('TEST',a,'one','t1'),same=createSnapshot('TEST',{...a,issues:[...a.issues].reverse()},'two','t2'),two=createSnapshot('TEST',b,'three','t3');
  assert.equal(one.contentHash,same.contentHash);assert.notEqual(one.contentHash,two.contentHash);
  assert.equal(one.schemaVersion,1);assert.equal(one.issueCount,1);assert.equal(one.complete,true);
- const map=new Map<string,Snapshot>(),store:SnapshotStore={get:async k=>map.get(k),set:async(k,v)=>{map.set(k,v)},delete:async k=>{map.delete(k)}};
- await saveSnapshot(store,historicalSnapshotKey('user','TEST','one'),one);await saveSnapshot(store,historicalSnapshotKey('user','TEST','three'),two);
- assert.equal(map.size,2);assert.equal((await loadSnapshot(store,historicalSnapshotKey('user','TEST','one'),'one','TEST')).contentHash,one.contentHash);
+ const map=new Map<string,unknown>(),store=memoryStore(map);
+ await saveSnapshot(store,'user','TEST',one);await saveSnapshot(store,'user','TEST',two);
+ assert.equal((await loadSnapshot(store,historicalSnapshotKey('user','TEST','one'),'one','TEST')).contentHash,one.contentHash);
+ assert.equal((await loadSnapshot(store,historicalSnapshotKey('user','TEST','three'),'three','TEST')).contentHash,two.contentHash);
  assert.ok(!JSON.stringify([...map.keys()]).includes('user'));
 });

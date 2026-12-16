@@ -2,7 +2,7 @@
 
 Locally implemented subset remains PARTIAL pending full acceptance/live integration; P1/P2 requirements outside completed local scope remain DEFERRED. No product-level VERIFIED claim.
 
-Developer 1 Phase 3 local checkpoint (16 December 2026, successor of `f36a334`): structural risk, recovery and recommendation regressions plus existing connector/engine suite pass under the Node 24 gate. See VERIFICATION. Live integration is DEFERRED by user until final milestone; no product requirement is marked VERIFIED from mocks. Five high-severity dependency audit findings remain open; see VERIFICATION.
+Developer 1 Phase 4 local checkpoint (16 December 2026, successor of `2a23b46`): persistence/security regressions and existing connector/engine suite pass locally; live Forge/Jira authorization and storage acceptance remain DEFERRED. Requirements remain PARTIAL where product acceptance/UI/live evidence is incomplete. Five high-severity dependency audit findings remain open and block release; see VERIFICATION.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
@@ -72,12 +72,12 @@ Developer 1 Phase 3 local checkpoint (16 December 2026, successor of `f36a334`):
 | FR-064 | P1 | DEFERRED | Define when prioritized | — |
 | FR-065 | P1 | DEFERRED | Define when prioritized | — |
 | FR-066 | P2 | DEFERRED | Define when prioritized | — |
-| FR-067 | P0 | MISSING | T-012 | — |
-| FR-068 | P0 | MISSING | T-012 | — |
-| FR-069 | P0 | PARTIAL | T-012, T-013 | Existing access-revalidation denial tests pass; saved-run/live revocation acceptance pending |
-| FR-070 | P0 | PARTIAL | T-012 | Local source/tests; live/full gate pending |
-| FR-071 | P0 | PARTIAL | T-012 | Local source/tests; live/full gate pending |
-| FR-072 | P0 | PARTIAL | T-012 | Local source/tests; live/full gate pending |
+| FR-067 | P0 | PARTIAL | T-012, T-022 | Immutable saved scenario/run/result persistence and idempotency regressions pass; Forge storage acceptance pending |
+| FR-068 | P0 | PARTIAL | T-012, T-022 | Scoped snapshot/scenario/run/comparison history and retrieval implemented; UI reopen/history acceptance pending |
+| FR-069 | P0 | PARTIAL | T-012, T-013, T-022 | Every resolver disclosure revalidates project and snapshot issue access; scoped install/site/user tests pass; live revocation/isolation pending |
+| FR-070 | P0 | PARTIAL | T-012, T-022 | Recovery variants and immutable comparisons persist on the same snapshot; full product acceptance pending |
+| FR-071 | P0 | PARTIAL | T-012, T-022 | Child deletion, referenced-snapshot guard and bounded expiry cleanup tested locally; live KVS cleanup pending |
+| FR-072 | P0 | PARTIAL | T-012, T-022 | Saved run export is recomputed after authorization; UI and live Jira export acceptance pending |
 | FR-073 | P1 | DEFERRED | Define when prioritized | — |
 | FR-074 | P2 | DEFERRED | Define when prioritized | — |
 | FR-075 | P2 | DEFERRED | Define when prioritized | — |
@@ -86,9 +86,9 @@ Developer 1 Phase 3 local checkpoint (16 December 2026, successor of `f36a334`):
 | FR-078 | P0 | PARTIAL | T-014 | Local source/tests; live/full gate pending |
 | FR-079 | P1 | DEFERRED | Define when prioritized | — |
 | FR-080 | P2 | DEFERRED | Define when prioritized | — |
-| NFR-001 | P0 | PARTIAL | T-004, T-013 | Local hidden-boundary/scoped-key/access-denial tests pass; live isolation blocked; dependency audit FAIL |
+| NFR-001 | P0 | PARTIAL | T-004, T-013, T-022 | Scoped install/site/user/project storage tests, current-access denial and fail-closed saved reads pass locally; live isolation deferred; dependency audit FAIL |
 | NFR-002 | P0 | PARTIAL | T-015 + scope audit | Manifest read:jira-work + storage:app reviewed; Forge lint blocked by missing app ID; live least privilege pending |
-| NFR-003 | P0 | PARTIAL | T-007, T-015 | Existing immutability tests and user-scoped GET/read-only search review pass; transport-spy/live acceptance pending |
+| NFR-003 | P0 | PARTIAL | T-007, T-015, T-022 | Immutable snapshots/results, hypothetical-only overlays and read-only Jira source review pass; transport-spy/live acceptance pending |
 | NFR-004 | P0 | PARTIAL | T-009, T-021 | Stable sorted risk/recommendation output and repeated-run regression pass |
 | NFR-005 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
 | NFR-006 | P0 | PARTIAL | T-002, T-014 | Pagination bounds and transient 429/502/503/504 retry tests pass; live behavior deferred |
@@ -96,5 +96,5 @@ Developer 1 Phase 3 local checkpoint (16 December 2026, successor of `f36a334`):
 | NFR-008 | P0 | PARTIAL | T-009, T-010, T-021 | Canonical risk paths, direct/downstream split, shared joins, conditional schedule limitation and assumptions are explicit |
 | NFR-009 | P0 | PARTIAL | T-017 | Local source/tests; live/full gate pending |
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
-| NFR-011 | P0 | PARTIAL | T-019, T-021 | 39/39 tests, lint, strict typecheck and production build pass; live Jira E2E deferred |
-| NFR-012 | P0 | PARTIAL | T-019, T-021 | Strict TypeScript, additive documented resolver contracts and single existing engine; live/full acceptance pending |
+| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022 | 46/46 tests plus lint, strict typecheck and production build pass locally; live Jira E2E deferred |
+| NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | Strict TypeScript, additive persistence resolver contracts and single existing engine; live/full acceptance pending |

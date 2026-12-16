@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Developer 1 Phase 4 local persistence and backend productization
+
+- Added installation/site/user/project-scoped immutable snapshot catalog and persistent scenario, recovery, run and comparison history using the existing Forge KVS adapter.
+- Added atomic record/index commits, integrity hashes, 365-day retention, request idempotency, explicit safe deletion, bounded expiry cleanup, history pagination, authorization revalidation and freshly authorized saved-run CSV export.
+- Added regression coverage for scope isolation, immutability, idempotency conflicts, interrupted/committed-lost-response writes, deletion guards, cleanup and storage caps. No dependency or frontend files changed.
+- Local Node 24 verification and live/deferred state are recorded in VERIFICATION; live Forge/KVS/Jira acceptance remains deferred, and five high-severity dependency findings remain release blockers.
+
 ## Unreleased — Developer 1 Phase 3 local risk and recovery engine
 
 - Extended the existing deterministic engine with owner-concentration and dependency-bottleneck counterfactuals, shared dependency evidence, direct/downstream exposure and conditional scheduling impacts.
