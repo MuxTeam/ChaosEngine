@@ -1,0 +1,24 @@
+export type Issue = {
+  id: string;
+  key: string;
+  summary: string;
+  active: boolean;
+  ownerRef: string | null;
+  durationDays: number | null;
+};
+export type Edge = { from: string; to: string; kind: 'blocks' | 'hierarchy' | 'other' };
+export type Graph = { issues: Issue[]; edges: Edge[]; warnings: string[] };
+export type Disruption =
+  | { kind: 'owner-unavailable'; ownerRef: string; durationDays: number }
+  | { kind: 'issue-delay'; issueId: string; extraDays: number }
+  | { kind: 'issue-blocked'; issueId: string; durationDays: number };
+export type Overlay = { issueId: string; alternativeOwnerRef: string | null; useAbstractFallback: boolean };
+export type Scenario = { disruption: Disruption; overlays: Overlay[]; mode: 'reachability' | 'conditional-timing' };
+export type Impact = { issueId: string; classification: 'direct' | 'downstream'; path: string[] };
+export type Metrics = { activeCount: number; directCount: number; downstreamCount: number; uniqueImpacted: number; blastRadiusPct: number | null; resilienceScore: number | null };
+export type Timing = { mode: 'available'; shifts: { issueId: string; baselineFinish: number; scenarioFinish: number; shiftDays: number }[] } | { mode: 'unavailable'; reason: string };
+export type Simulation = { engineVersion: string; metrics: Metrics; impacts: Impact[]; timing: Timing; warnings: string[] };
+export type Snapshot = { id: string; projectKey: string; createdAt: string; graph: Graph };
+export type Run = { id: string; snapshotId: string; projectKey: string; scenario: Scenario; result: Simulation; createdAt: string };
+export type Comparison = { original: Metrics; recovery: Metrics; reductionCount: number; reductionPercentagePoints: number | null };
+export type Envelope<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };

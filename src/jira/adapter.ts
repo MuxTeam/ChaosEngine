@@ -1,0 +1,68 @@
+import type { Edge, Graph, Issue } from '../domain/types.ts';
+import { DomainError, record } from '../domain/validation.ts';
+export type Search = (jql:string,fields:string[],nextPageToken?:string)=>Promise<unknown>;
+const FIELDS=['summary','status','assignee','issuelinks','parent'];
+export function jqlProject(key:string):string {
+  if(!/^[A-Z][A-Z0-9_]{0,39}$/.test(key))throw new DomainError('INVALID_INPUT','Unsupported project key');
+  return `project = "${key}"`;
+}
+export async function searchAll(search:Search,jql:string,fields=FIELDS,cap=200):Promise<Record<string,unknown>[]>{
+  let token:string|undefined;const pages=new Set<string>(),issues=new Map<string,Record<string,unknown>>();
+  for(let i=0;i<20;i++){
+    const result=record(await search(jql,fields,token));
+    if(!Array.isArray(result.issues))throw new DomainError('UPSTREAM','Jira search response malformed');
+    for(const raw of result.issues){
+      const item=record(raw);
+      if(typeof item.id!=='string')throw new DomainError('UPSTREAM','Invalid issue identifier');
+      issues.set(item.id,item);
+      if(issues.size>cap)throw new DomainError('LIMIT_EXCEEDED',`Project exceeds supported ${cap}-issue scope; no partial import saved.`);
+    }
+    if(result.isLast===true)return [...issues.values()];
+    if(typeof result.nextPageToken!=='string'||!result.nextPageToken)throw new DomainError('UPSTREAM','Missing continuation token');
+    token=result.nextPageToken;
+    if(pages.has(token))throw new DomainError('UPSTREAM','Repeated pagination token');
+    pages.add(token);
+  }
+  throw new DomainError('LIMIT_EXCEEDED','Pagination bound reached; no partial import saved.');
+}
+function object(v:unknown):Record<string,unknown>{return v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};}
+export function normalize(raw:Record<string,unknown>[]):Graph {
+  const issues:Issue[]=raw.map(x=>{
+    const f=object(x.fields), status=object(object(f.status).statusCategory), owner=object(f.assignee);
+    if(typeof x.id!=='string'||typeof x.key!=='string'||typeof f.summary!=='string'||typeof status.key!=='string')throw new DomainError('UPSTREAM','Incomplete Jira issue data');
+    return {id:x.id,key:x.key,summary:f.summary,active:status.key!=='done',ownerRef:typeof owner.accountId==='string'?owner.accountId:null,durationDays:null};
+  });
+  const allowed=new Set(issues.map(x=>x.id)), edges=new Map<string,Edge>();let boundary=0;
+  const add=(from:string,to:unknown,kind:Edge['kind'],reverse=false)=>{
+    if(typeof to!=='string'||!allowed.has(to)){boundary++;return;}
+    const e={from:reverse?to:from,to:reverse?from:to,kind};
+    edges.set(JSON.stringify(e),e);
+  };
+  for(const x of raw){
+    const id=x.id as string,f=object(x.fields), links=Array.isArray(f.issuelinks)?f.issuelinks:[];
+    const p=object(f.parent);
+    if(p.id!==undefined)add(id,p.id,'hierarchy',true);
+    for(const row of links){
+      const l=object(row),type=object(l.type);
+      const recognized=typeof type.outward==='string'&&type.outward.trim().toLowerCase()==='blocks'&&typeof type.inward==='string'&&type.inward.trim().toLowerCase()==='is blocked by';
+      const kind=recognized?'blocks':'other';
+      if(l.outwardIssue)add(id,object(l.outwardIssue).id,kind);
+      if(l.inwardIssue)add(id,object(l.inwardIssue).id,kind,true);
+    }
+  }
+  const warnings=['Only explicit recognized blocking links propagate; Jira estimates are not automatically converted to durations.'];
+  if(boundary)warnings.push(`${boundary} link endpoints outside the accessible scope (references omitted).`);
+  return {issues,edges:[...edges.values()],warnings};
+}
+export async function importProject(search:Search,key:string):Promise<Graph>{return normalize(await searchAll(search,jqlProject(key)));}
+export async function verifyCurrentAccess(search:Search,key:string,ids:string[]):Promise<boolean>{
+  if(ids.some(id=>!/^\d{1,24}$/.test(id)))return false;
+  const unique=[...new Set(ids)];
+  for(let i=0;i<unique.length;i+=50){
+    const group=unique.slice(i,i+50);
+    const rows=await searchAll(search,`${jqlProject(key)} AND id in (${group.join(',')})`,['issuetype'],50);
+    const returned=new Set(rows.map(x=>x.id));
+    if(group.some(id=>!returned.has(id)))return false;
+  }
+  return true;
+}

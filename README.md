@@ -1,1 +1,128 @@
-# ChaosEngine
+# Chaos Engine
+
+**Atlassian Forge hackathon project — organizational resilience simulation for Jira Cloud**
+
+Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
+
+> Status: v0.1.0 **source starter**. Includes a compiled/tested local TypeScript engine, React UI, Jira adapter, Forge resolver and bounded current snapshot repository. The app has not been registered, installed or live-tested in Jira. Full MVP requirements are not complete.
+
+## What the MVP does
+
+1. Open Chaos Engine inside a Jira project.
+2. Import permitted work items via validated JQL into an immutable snapshot.
+3. Build a typed dependency and ownership graph.
+4. Simulate an unavailable owner, delayed task or blocked task.
+5. Calculate the direct and downstream blast radius, explain propagation and optionally model delays when inputs are adequate.
+6. Compare a hypothetical recovery plan against the same disruption and snapshot.
+7. Save and export authorized results.
+
+Live Jira work items are read-only in the MVP. A hypothetical reassignment never becomes a real assignment.
+
+## Documentation
+
+| File | Purpose |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Implementation instructions for developers and coding agents |
+| [docs/FR.md](docs/FR.md) | 80 functional and 12 non-functional requirements |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones, priorities, release gates and delivery plan |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, components, data/security boundaries, error handling |
+| [docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md) | Formal graph, disruption, recovery and conditional timing rules |
+| [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) | Proposed resolver contract and domain types |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | Test cases and Phase 0–5 acceptance checks |
+| [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md) | Actual project state and next checkpoint |
+| [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) | Requirement status and evidence tracking |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Verified changes and documentation revisions |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions and open choices |
+| [docs/RELEASE_MANAGEMENT_POLICY.md](docs/RELEASE_MANAGEMENT_POLICY.md) | Git and release gates |
+| [docs/DEMO.md](docs/DEMO.md) | Hackathon demo script and reproducible sample |
+| [fixtures/golden-project.json](fixtures/golden-project.json) | Synthetic graph and expected reachability results |
+
+## Stack
+
+- **Frontend:** React, TypeScript, Forge Custom UI
+- **Backend:** Forge hosted resolvers, Jira Cloud REST API
+- **Simulation:** framework-independent TypeScript graph engine
+- **Storage:** Forge-managed KVS (bounded chunks, explicit authorization)
+- **Testing:** TypeScript unit/integration suite, UI tests and real Jira development site smoke checks
+- **CI:** npm lockfile, lint, typecheck, test, build
+
+Do not add a dedicated external web server, DB, LLM service or second graph engine for the MVP.
+
+## Local development (Node.js 24)
+
+Extract the ZIP and open the folder containing package.json and manifest.yml.
+
+```sh
+npm ci
+npm run check
+npm run demo
+npm run dev
+```
+
+Open the URL Vite prints (usually http://127.0.0.1:5173). Click **Load sample**, run owner alpha unavailable, select DEMO-A and DEMO-B, then compare recovery. The synthetic sample is explicit and works without a Jira account; the real import requires Forge. The CLI demo prints the same engine's verified 80% → 10% blast radius. The browser interaction itself has not been verified in the current environment.
+
+The `check` script runs lint, node:test tests, strict typecheck and Vite production build. The committed lockfile is the canonical npm graph.
+
+## Register and install in an authorized Jira development site
+
+1. Confirm official contest rules and current Forge runtime/quotas.
+2. Use Node.js 24 and an Atlassian account with an authorized development site.
+3. Install the latest Forge CLI, authenticate and register this new app **once**:
+
+```sh
+npm install -g @forge/cli
+forge login
+forge register chaos-engine
+npm ci
+npm run build
+forge lint
+forge deploy
+forge install
+```
+
+Registration writes the real app ID in manifest.yml. If the app is already registered, preserve its real ID and skip registration; do not create a new identity each time. Select Jira and your development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
+
+Live auth, Forge backend bundling, manifest lint and actual installation remain **unverified**. Never substitute synthetic fixtures for a successful deployment.
+
+## Implemented source structure
+
+```
+src/domain/       TypeScript graph, disruption and result DTOs; validation
+src/engine/       graph normalization, DAG detection, reachability, conditional timing
+src/jira/         project JQL, bounded pagination, typed link mapping, access checks
+src/storage/      scoped snapshot store and safe size cap
+src/resolvers/    Forge resolver wiring, user-scoped Jira requests, scenario/compare/export
+src/reporting/    formula-safe CSV export
+static/app/       React project page and explicit sample mode
+tests/            19 local tests, including synthetic benchmark
+scripts/          CLI demonstration
+.github/workflows CI check workflow (not run on GitHub yet)
+```
+
+## Starter limits and next step
+
+- Current Jira project only, up to 200 visible issues; import refuses partial snapshots. Custom JQL/multi-project and resumable import remain future phases.
+- One current snapshot per user/project, overwritten only on a successful new import. Immutable historical snapshots/run history and comprehensive storage lifecycle remain unimplemented.
+- Reachability UI; conditional duration logic is testable in engine but real Jira estimate mapping/timing configuration remains pending.
+- Dependency links shown as cards and table; advanced graph exploration and full accessibility acceptance remain pending.
+- No actual Jira work-item mutations. Recovery overlays and counts are modeled only.
+- Complete Phase 0 live deployment/auth checks, reconcile architecture contracts with implemented subset, then close FR in roadmap order.
+
+## Two-developer roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) revision 2 for eight-day parallel schedule, FR ownership, handoff gates and separate feature branches. Developer 1 owns platform/engine; Developer 2 owns product UI/quality. Start from the existing source rather than a second scaffold.
+
+## First implementation prompt
+
+> Read AGENTS.md and all docs. Inspect the existing source and run npm ci / npm run check before modifying anything. Preserve the verified local core. Register/install in the authorized Forge development site, verify project permission and Jira import, fix only Phase 0 integration blockers, update Project State, requirement traceability and verification, then follow the standard Git checkpoint workflow. Do not claim remaining P0 work is done or generate a duplicate engine.
+
+## Official developer references
+
+- [Forge getting started](https://developer.atlassian.com/platform/forge/getting-started/)
+- [Jira project page module](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-project-page/)
+- [Jira Cloud issue search](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/)
+- [Jira request authentication](https://developer.atlassian.com/platform/forge/apis-reference/fetch-api-product.requestjira/)
+- [Forge invocation limits](https://developer.atlassian.com/platform/forge/limits-invocation/)
+- [Forge KVS limits](https://developer.atlassian.com/platform/forge/limits-kvs-ce/)
+
+Check live platform and contest rules in Phase 0; quotas and templates may change.

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "golden-reachability-demo",
+  "synthetic": true,
+  "description": "Ten active synthetic work items, with parallel blockers merging at F.",
+  "issues": [
+    {
+      "id": "A",
+      "ownerRef": "alpha",
+      "active": true
+    },
+    {
+      "id": "B",
+      "ownerRef": "alpha",
+      "active": true
+    },
+    {
+      "id": "C",
+      "ownerRef": "alpha",
+      "active": true
+    },
+    {
+      "id": "D",
+      "ownerRef": "beta",
+      "active": true
+    },
+    {
+      "id": "E",
+      "ownerRef": "beta",
+      "active": true
+    },
+    {
+      "id": "F",
+      "ownerRef": "beta",
+      "active": true
+    },
+    {
+      "id": "G",
+      "ownerRef": "gamma",
+      "active": true
+    },
+    {
+      "id": "H",
+      "ownerRef": "gamma",
+      "active": true
+    },
+    {
+      "id": "X",
+      "ownerRef": "gamma",
+      "active": true
+    },
+    {
+      "id": "Y",
+      "ownerRef": "gamma",
+      "active": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "D",
+      "kind": "blocks"
+    },
+    {
+      "from": "D",
+      "to": "F",
+      "kind": "blocks"
+    },
+    {
+      "from": "B",
+      "to": "E",
+      "kind": "blocks"
+    },
+    {
+      "from": "E",
+      "to": "F",
+      "kind": "blocks"
+    },
+    {
+      "from": "F",
+      "to": "G",
+      "kind": "blocks"
+    },
+    {
+      "from": "G",
+      "to": "H",
+      "kind": "blocks"
+    }
+  ],
+  "scenario": {
+    "disruption": {
+      "kind": "owner-unavailable",
+      "ownerRef": "alpha",
+      "durationDays": 5
+    },
+    "mode": "reachability",
+    "expected": {
+      "direct": [
+        "A",
+        "B",
+        "C"
+      ],
+      "downstream": [
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "activeCount": 10,
+      "uniqueImpacted": 8,
+      "blastRadiusPct": 80,
+      "resilienceScore": 20
+    }
+  },
+  "recovery": {
+    "assumptions": {
+      "fallbackCapacityAssumption": "unlimited-explicit"
+    },
+    "overlays": [
+      {
+        "kind": "hypothetical-reassign",
+        "issueId": "A",
+        "alternativeOwnerRef": null,
+        "useAbstractFallback": true
+      },
+      {
+        "kind": "hypothetical-reassign",
+        "issueId": "B",
+        "alternativeOwnerRef": null,
+        "useAbstractFallback": true
+      }
+    ],
+    "expected": {
+      "direct": [
+        "C"
+      ],
+      "downstream": [],
+      "activeCount": 10,
+      "uniqueImpacted": 1,
+      "blastRadiusPct": 10,
+      "resilienceScore": 90,
+      "blastRadiusReductionPercentagePoints": 70
+    }
+  }
+}

@@ -1,0 +1,98 @@
+# Requirements Traceability
+
+Locally implemented subset is PARTIAL pending full acceptance/live integration; P1/P2 are DEFERRED. No product-level VERIFIED claim. Update each row with evidence.
+
+| ID | Priority | Status | Planned evidence | Actual evidence |
+|---|---|---|---|---|
+| FR-001 | P0 | PARTIAL | T-001 | Local source/tests; live/full gate pending |
+| FR-002 | P0 | PARTIAL | T-001 | Local source/tests; live/full gate pending |
+| FR-003 | P0 | PARTIAL | T-001 | Local source/tests; live/full gate pending |
+| FR-004 | P0 | PARTIAL | T-001 | Local source/tests; live/full gate pending |
+| FR-005 | P0 | MISSING | T-002 | — |
+| FR-006 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-007 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-008 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-009 | P0 | PARTIAL | T-002 | Local source/tests; live/full gate pending |
+| FR-010 | P1 | DEFERRED | Define when prioritized | — |
+| FR-011 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-012 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-013 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-014 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-015 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-016 | P0 | PARTIAL | T-003, T-004 | Local source/tests; live/full gate pending |
+| FR-017 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-018 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
+| FR-019 | P0 | PARTIAL | T-005 | Local source/tests; live/full gate pending |
+| FR-020 | P0 | MISSING | T-005 | — |
+| FR-021 | P1 | DEFERRED | Define when prioritized | — |
+| FR-022 | P1 | DEFERRED | Define when prioritized | — |
+| FR-023 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-024 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-025 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-026 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-027 | P1 | DEFERRED | Define when prioritized | — |
+| FR-028 | P1 | DEFERRED | Define when prioritized | — |
+| FR-029 | P1 | DEFERRED | Define when prioritized | — |
+| FR-030 | P1 | DEFERRED | Define when prioritized | — |
+| FR-031 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-032 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-033 | P0 | MISSING | T-006 | — |
+| FR-034 | P1 | DEFERRED | Define when prioritized | — |
+| FR-035 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
+| FR-036 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
+| FR-037 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
+| FR-038 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
+| FR-039 | P0 | PARTIAL | T-007 | Local source/tests; live/full gate pending |
+| FR-040 | P0 | PARTIAL | T-008 | Local source/tests; live/full gate pending |
+| FR-041 | P0 | PARTIAL | T-008 | Local source/tests; live/full gate pending |
+| FR-042 | P0 | PARTIAL | T-008 | Local source/tests; live/full gate pending |
+| FR-043 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
+| FR-044 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
+| FR-045 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
+| FR-046 | P1 | DEFERRED | Define when prioritized | — |
+| FR-047 | P1 | DEFERRED | Define when prioritized | — |
+| FR-048 | P2 | DEFERRED | Define when prioritized | — |
+| FR-049 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-050 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-051 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-052 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-053 | P0 | MISSING | T-010 | — |
+| FR-054 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-055 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-056 | P1 | DEFERRED | Define when prioritized | — |
+| FR-057 | P1 | DEFERRED | Define when prioritized | — |
+| FR-058 | P1 | DEFERRED | Define when prioritized | — |
+| FR-059 | P0 | PARTIAL | T-011 | Local source/tests; live/full gate pending |
+| FR-060 | P0 | PARTIAL | T-011 | Local source/tests; live/full gate pending |
+| FR-061 | P0 | PARTIAL | T-011 | Local source/tests; live/full gate pending |
+| FR-062 | P0 | MISSING | T-011 | — |
+| FR-063 | P1 | DEFERRED | Define when prioritized | — |
+| FR-064 | P1 | DEFERRED | Define when prioritized | — |
+| FR-065 | P1 | DEFERRED | Define when prioritized | — |
+| FR-066 | P2 | DEFERRED | Define when prioritized | — |
+| FR-067 | P0 | MISSING | T-012 | — |
+| FR-068 | P0 | MISSING | T-012 | — |
+| FR-069 | P0 | PARTIAL | T-012, T-013 | Local source/tests; live/full gate pending |
+| FR-070 | P0 | PARTIAL | T-012 | Local source/tests; live/full gate pending |
+| FR-071 | P0 | PARTIAL | T-012 | Local source/tests; live/full gate pending |
+| FR-072 | P0 | PARTIAL | T-012 | Local source/tests; live/full gate pending |
+| FR-073 | P1 | DEFERRED | Define when prioritized | — |
+| FR-074 | P2 | DEFERRED | Define when prioritized | — |
+| FR-075 | P2 | DEFERRED | Define when prioritized | — |
+| FR-076 | P0 | PARTIAL | T-014 | Local source/tests; live/full gate pending |
+| FR-077 | P0 | PARTIAL | T-014, T-020 | Local source/tests; live/full gate pending |
+| FR-078 | P0 | PARTIAL | T-014 | Local source/tests; live/full gate pending |
+| FR-079 | P1 | DEFERRED | Define when prioritized | — |
+| FR-080 | P2 | DEFERRED | Define when prioritized | — |
+| NFR-001 | P0 | PARTIAL | T-004, T-013 | Local source/tests; live/full gate pending |
+| NFR-002 | P0 | PARTIAL | T-015 + scope audit | Local source/tests; live/full gate pending |
+| NFR-003 | P0 | PARTIAL | T-007, T-015 | Local source/tests; live/full gate pending |
+| NFR-004 | P0 | PARTIAL | T-009 | Local source/tests; live/full gate pending |
+| NFR-005 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
+| NFR-006 | P0 | PARTIAL | T-002, T-014 | Local source/tests; live/full gate pending |
+| NFR-007 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
+| NFR-008 | P0 | PARTIAL | T-009, T-010 | Local source/tests; live/full gate pending |
+| NFR-009 | P0 | PARTIAL | T-017 | Local source/tests; live/full gate pending |
+| NFR-010 | P0 | PARTIAL | T-018 | Local source/tests; live/full gate pending |
+| NFR-011 | P0 | PARTIAL | T-019 | Local source/tests; live/full gate pending |
+| NFR-012 | P0 | PARTIAL | T-019 | Local source/tests; live/full gate pending |

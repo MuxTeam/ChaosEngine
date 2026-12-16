@@ -1,0 +1,21 @@
+modules:
+  jira:projectPage:
+    - key: chaos-engine-project
+      resource: main
+      resolver:
+        function: resolver
+      title: Chaos Engine
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/app/dist
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+  # The real app id is added by forge register. No fabricated ARI.
