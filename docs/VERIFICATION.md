@@ -9,21 +9,23 @@
 | T-003 | FR-011–018 | Correct link direction; no propagation via hierarchy/unrelated links; completed excluded | Pending |
 | T-004 | FR-016, NFR-001 | Restricted endpoint creates anonymous boundary; no identifier leaks | Pending |
 | T-005 | FR-019–020 | Graph search/zoom/selection; keyboard-accessible table fallback | Pending |
-| T-006 | FR-023–026, 031–033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | Pending |
-| T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | Pending |
-| T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | Pending |
-| T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | Pending |
-| T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20 | Pending |
-| T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90 | Pending |
-| T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Pending |
-| T-013 | FR-069, NFR-001 | Cross-user/tenant object access denied, revoked read access hides saved metrics too | Pending |
+| T-006 | FR-023–026, 031–033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | PARTIAL — local engine regression passes; UI calendar configuration pending |
+| T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | PARTIAL — synthetic engine regression passes |
+| T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | PARTIAL — synthetic calendar/DAG regression passes |
+| T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | PARTIAL — deterministic regression passes |
+| T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20; risk evidence | PARTIAL — local engine fixture and Phase 3 structural regression pass; live/UI acceptance pending |
+| T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90; immutable variant and recommendations | PARTIAL — local golden comparison and risk/recovery regressions pass; live/UI acceptance pending |
+| T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Phase 4 local persistence tests PASS; UI/live Forge acceptance DEFERRED |
+| T-013 | FR-069, NFR-001 | Cross-user/tenant object access denied, revoked read access hides saved metrics too | PARTIAL — caller/site/install/project scope and permission-denial unit coverage pass; live revocation/isolation DEFERRED |
 | T-014 | FR-076–078 | Empty scope, invalid links, 401/403/429, import limit, retry and fixture | Pending |
 | T-015 | NFR-003 | Manifest no Jira write scopes; transport spy detects no issue-mutating endpoints | Pending |
 | T-016 | NFR-005/007 | Benchmark 1,000 nodes / 5,000 edges; validate actual Forge cap separately | Pending |
 | T-017 | NFR-009 | Keyboard controls, text graph alternative, contrast, screen-reader labels | Pending |
 | T-018 | NFR-010 | No employee performance/skill inference, no sensitive enrichment | Pending |
-| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | Pending |
+| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL — local backend gate passes; live Jira/UI acceptance pending |
 | T-020 | FR-077 | Interrupted staging, reload, repeated request ID; no duplicate completed runs | Pending |
+| T-021 | FR-053, FR-057, FR-059–062, NFR-004/008/010/011/012 | Owner concentration, bottlenecks, shared paths, recovery validation/immutability, independent disruptions, deterministic recommendations | PASS locally; full product/live acceptance pending |
+| T-022 | FR-008/009, FR-067–072, NFR-001/003/007/011/012 | Immutable versioned snapshots; scenario/run/recovery/comparison persistence; idempotency; atomic interruption recovery; scoped access; permission revocation; cleanup/deletion and bounds | Phase 4 local tests PASS; live Forge/KVS acceptance DEFERRED |
 
 ## Negative and edge cases
 
@@ -111,3 +113,41 @@ Git/CI: canonical baseline push workflow [49771336583](https://github.com/MuxTea
 Storage baseline: 38 tracked files / 264,136 bytes; total workspace including `.git` 395,726 bytes before installation. First post-verification measurement: 38 tracked files / 276,252 bytes (before this final evidence/traceability text); workspace 152,861,926 bytes, including ignored `node_modules` 152,203,349 bytes and production dist 250,243 bytes. Dependency/build growth is local generated output; it is excluded from Git. Final staged source size and large-file review are recorded with delivery. Toolchain/browser harness are outside the workspace. No user files, releases or private Jira records were deleted or generated.
 
 Next action: after the user authenticates and supplies the development site/project, register this existing app once, preserve the issued ID, rerun Forge lint, deploy/install explicitly into development, record app/environment/version and test project context, caller identity/consent, permitted reads, forbidden project/issue access, revoked saved-data access and cross-user/installation isolation. Resolve the dependency risk and obtain Developer 2 compatibility review. Remain at Phase 0 until G1 has real evidence.
+
+## Developer 1 Phase 1 local acceptance
+
+Node 24.24.0 / npm 11.20.0, Windows x64.
+pm.cmd run check: PASS (ESLint, 24/24 tests with zero skipped/failed, strict TypeScript, Vite production build). Tests include grouped project-scoped JQL, malicious/oversized/control/order clauses, cross-project result rejection, transient retry/backoff vs non-retryable authorization, Jira metadata/status normalization, pagination/import caps, and canonical snapshot hashes/version retention. git diff --check: PASS. Live Jira integration remains DEFERRED.
+pm audit remains FAIL with five high findings under @forge/bridge; no dependency changes made. This is a release blocker pending compatible remediation/security review.
+
+## Developer 1 Phase 2 local simulation checkpoint
+
+Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Run `npm.cmd run check` with Node 24 on PATH. Phase 2 adds calendar and preview to the existing pure TypeScript engine only; no dependency, lockfile, manifest, resolver operation or frontend file changed. Existing graph/scenario calls remain valid because calendar is optional.
+
+Coverage: linear owner-unavailability and issue-blocked propagation; diamond branching/merge unique counts and deterministic path tie-break; disconnected cycles preserve reachability but withhold scheduling; existing cycle, completed, unassigned, missing-duration, independent recovery, reordered-input and 1,000-node/4,985-edge benchmark assertions remain active. New tests cover weekend plus holiday arithmetic, calendar-aware issue delay, owner-unavailable and blocked releases, scenario preview/validation, malformed calendar input and non-mutating versioned snapshot graph input.
+
+Final `npm.cmd run check` on Node 24.24.0 / npm 11.20.0: PASS; ESLint PASS; 33/33 tests PASS, zero failed/cancelled/skipped/todo; strict TypeScript PASS; Vite production build PASS (155 modules); `git diff --check` PASS. Existing 1,000-node / 4,985-edge test benchmark measured 20.4 ms in this run. Live Jira/Forge acceptance remains DEFERRED. UI calendar controls and an additional resolver preview operation are outside this Developer 1 engine checkpoint. No live Jira verification or release readiness is claimed.
+
+## Developer 1 Phase 3 local risk and recovery checkpoint
+
+Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Implementation extends the existing deterministic engine; no dependency, lockfile, manifest or frontend file changed. Five additive resolver operations are documented; all use the existing authorized-snapshot helper and `Envelope<T>`. Resolver behavior is source-reviewed and strict-typechecked, but Forge invocation/live authorization remains deferred.
+
+Phase 3 regressions: counterfactual owner concentration and per-issue bottlenecks; shared diamond merge exposure without double counting; direct/downstream evidence paths; conditional schedule unavailability on missing estimates; frozen recovery variant and source-scenario immutability; same-disruption/calendar comparison; independent blocked disruption preservation; invalid overlay rejection; stable recommendations and visible capacity assumptions. Golden fixture: original 8/10 (80%), A/B fallback recovery 1/10 (10%), 7 fewer issues and 70 percentage points reduction. Recommendation output is deterministic and contains fallback ownership and conditional dependency-review evidence.
+
+Final gate on Node 24.24.0 / npm 11.20.0: `npm.cmd run check` PASS (ESLint, 39/39 tests, strict TypeScript via build, Vite production build with 155 modules); separate `npm.cmd run typecheck` PASS; `npm.cmd run demo` PASS (synthetic 80%→10%, reduction 7 issues / 70 points); `git diff --check` PASS. Local 1,000-node / 4,985-edge simulation benchmark: 12.8 ms. No skipped or failed tests. No Forge login, registration, deployment, installation or live Jira operation was run; these remain DEFERRED. Existing five high dependency advisories remain unresolved and are a release blocker; package graph was not changed.
+
+Checkpoint delivery/storage: the Phase 2 `f36a334` baseline contained 38 tracked files / 310,026 bytes; the Phase 3 checkpoint contains 39 tracked files / 334,738 bytes (+24,712 bytes; 12 changed files including the new risk engine). No dependencies were added; node_modules and production build output are excluded. Normal push of `15e73025ade04e495c0d597be9f8eef23af46379` to `dev/platform-engine/phase-0` succeeded. GitHub reported no status checks for that commit. No open PR existed; draft PR creation returned HTTP 403, `Resource not accessible by integration`. No repository protection was bypassed.
+
+## Developer 1 Phase 4 local persistence/backend productization checkpoint
+
+Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Existing Forge-native architecture retained; no dependency, lockfile, manifest, simulation engine or Developer 2 frontend file changed. Phase 4 adds KVS transactions to the existing storage adapter and resolver contracts described in API_CONTRACTS.md. Live Forge context/KVS calls, Jira permission checks, deployment and installation remain DEFERRED to Phase 5.
+
+Regression coverage: historical immutable snapshots and content integrity; installation ARI + cloud + user + project scope separation; persistent scenario, recovery scenario, run and comparison; duplicate request reuse/conflict; transaction interrupted before commit and response lost after commit; no incomplete record; referenced snapshot deletion guard; explicit child deletion; bounded expiry cleanup; 180,000-byte snapshot, ten-snapshot, per-snapshot child-count and aggregate storage limits; access denial and fail-closed reads. The existing deterministic engine, adapter and golden recovery tests remain unchanged and pass.
+
+Security advisory review (`npm.cmd audit --json`): five high-severity advisories are reported (one underlying `prosemirror-view` GHSA-c8x8-7fp4-3x9w affecting versions below 1.42.3, surfaced through `@atlaskit/editor-prosemirror`, `@atlaskit/adf-schema-generator`, `@atlaskit/adf-schema` and direct dependency `@forge/bridge`). `@forge/bridge` 7.5.1 is in the package graph; app source uses Forge bridge invocation but has no Atlaskit editor/ADF import. The affected paste-handling code path is not exercised by this app's current features, but dependency presence remains an unresolved high-severity release blocker. npm proposes a major downgrade to `@forge/bridge` 5.8.0; no automatic/forced change was made because this risks Forge API compatibility and requires coordinated review. No dependencies changed.
+
+Final gate on Windows x64, Node 24.24.0 / npm 11.20.0: `npm run check` PASS (ESLint; 46/46 tests, zero failed/cancelled/skipped/todo; strict TypeScript; Vite production build, 155 modules); separate `npm run typecheck` PASS; `npm run demo` PASS (synthetic 80%→10%, 70 percentage points); `git diff --check` PASS. Local 1,000-node / 4,985-edge performance regression PASS. `npm audit --json` exits 1 with the five findings above. No live Jira verification or production readiness is claimed.
+
+Storage review: starting tracked baseline was 39 files / 334,738 bytes (successor of pushed Phase 3 checkpoint); final tree is 40 tracked files / 388,676 bytes (+53,938 bytes), including one 9,946-byte synthetic regression test. Workspace source size excluding `.git`, `node_modules` and `static/app/dist` is 388,676 bytes. No new dependencies or generated/tracked assets were added. No user files, releases or private Jira records were deleted or generated.
+
+Delivery: source commit `8dc755da99a3e9804b36002ab64900351ea56f16` and documentation follow-ups `69f847ad9241f325f0f6e6c37b47e0d3fe3978a9`, `2f19ba47fe7dec4955fa68b6ce6aad500f291c07` were pushed normally to `origin/dev/platform-engine/phase-4`; base `dev/platform-engine/phase-0` was `2a23b46a60c519bf3858d138a8a8190af610346b`. Draft PR creation through the authorized GitHub integration returned HTTP 403 `Resource not accessible by integration`; no open Phase 4 PR existed at the check and protections were not bypassed. GitHub push workflow runs 49875790379 and 49876028724 both completed with conclusion `success`; no push workflow run was associated with the final docs-only commit when queried. No merge or release occurred.

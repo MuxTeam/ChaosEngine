@@ -1,8 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject, JIRA_ISSUE_FIELDS} from '../src/jira/adapter.ts';
-import {snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore} from '../src/storage/snapshot.ts';
-import type {Snapshot} from '../src/domain/types.ts';
+import {searchAll, normalize, importProject, verifyCurrentAccess, jqlProject, scopeJql, withRetries, JIRA_ISSUE_FIELDS} from '../src/jira/adapter.ts';
+import {createSnapshot,historicalSnapshotKey,snapshotKey,loadSnapshot,saveSnapshot,type SnapshotStore,type StorageOperation} from '../src/storage/snapshot.ts';
+function memoryStore(map=new Map<string,unknown>()):SnapshotStore{
+ return {
+  get:async<T>(key:string)=>map.get(key) as T|undefined,
+  setIfAbsent:async(key:string,value:unknown)=>{if(map.has(key))return false;map.set(key,value);return true;},
+  transact:async(operations:StorageOperation[])=>{const staged=new Map(map);for(const op of operations){if(op.kind==='delete')staged.delete(op.key);else staged.set(op.key,op.value);}map.clear();for(const [key,value]of staged)map.set(key,value);},
+ };
+}
 const linkType={outward:'blocks',inward:'is blocked by'};
 const issue=(id:string,links:unknown[]=[])=>({id,key:'TEST-'+id,fields:{summary:id,status:{statusCategory:{key:'new'}},assignee:{accountId:'owner'},issuelinks:links}});
 test('pagination retrieves all and deduplicates',async()=>{
@@ -17,6 +23,22 @@ test('valid direction, deduplication and hidden boundary',()=>{
 test('invalid project key and malformed pagination fail',async()=>{
  assert.throws(()=>jqlProject('TEST" OR 1=1'));
  await assert.rejects(searchAll(async()=>({issues:[issue('1')],isLast:false}),'q'));
+});
+test('JQL is grouped within mandatory project scope',()=>{
+ assert.equal(scopeJql('TEST','assignee = currentUser() OR statusCategory != Done'),'(assignee = currentUser() OR statusCategory != Done) AND project = "TEST"');
+ assert.equal(scopeJql('TEST'),'project = "TEST"');
+ assert.throws(()=>scopeJql('TEST','x'.repeat(2001)));
+ assert.throws(()=>scopeJql('TEST','project = OTHER ORDER BY key'));
+ assert.throws(()=>scopeJql('TEST','status = Open\nOR project = OTHER'));
+});
+test('project import rejects cross-project API results',async()=>{
+ await assert.rejects(importProject(async()=>({issues:[{...issue('1'),key:'OTHER-1'}],isLast:true}),'TEST'),/outside the requested project scope/);
+});
+test('bounded retry retries only transient Jira status codes',async()=>{
+ let calls=0;const waits:number[]=[];
+ const value=await withRetries(async()=>{calls++;if(calls<3)throw Object.assign(new Error('temporary'),{status:429});return 'ok';},3,async ms=>{waits.push(ms)});
+ assert.equal(value,'ok');assert.equal(calls,3);assert.deepEqual(waits,[250,500]);
+ calls=0;await assert.rejects(withRetries(async()=>{calls++;throw Object.assign(new Error('denied'),{status:403});},3,async()=>{}));assert.equal(calls,1);
 });
 test('bounded import refuses partial snapshot',async()=>{
  await assert.rejects(searchAll(async()=>({issues:[issue('1'),issue('2')],isLast:true}),'q',[],1));
@@ -42,13 +64,25 @@ test('saved access revalidation denies missing or invalid IDs',async()=>{
  assert.equal(await verifyCurrentAccess(async()=>({issues:[issue('1')],isLast:true}),'TEST',['1','2']),false);
  assert.equal(await verifyCurrentAccess(async()=>({issues:[issue('1')],isLast:true}),'TEST',['1']),true);
  assert.equal(await verifyCurrentAccess(async()=>{throw Error('not called');},'TEST',['1 OR 1=1']),false);
+ await assert.rejects(verifyCurrentAccess(async()=>{throw new Error('permission revoked');},'TEST',['1']),/permission revoked/);
 });
 test('snapshot private key differs by user and project and wrong ID fails',async()=>{
  assert.notEqual(snapshotKey('a','TEST'),snapshotKey('b','TEST'));
  assert.notEqual(snapshotKey('a','TEST'),snapshotKey('a','OTHER'));
- const map=new Map<string,Snapshot>();const store:SnapshotStore={get:async k=>map.get(k),set:async(k,v)=>{map.set(k,v);},delete:async k=>{map.delete(k);}};
- const snap={id:'s',projectKey:'TEST',createdAt:'t',graph:normalize([issue('1')])};const key=snapshotKey('a','TEST');
- await saveSnapshot(store,key,snap);assert.deepEqual(await loadSnapshot(store,key,'s','TEST'),snap);
+ const store=memoryStore(new Map<string,unknown>());
+ const snap=createSnapshot('TEST',normalize([issue('1')]),'s','t');
+ const saved=await saveSnapshot(store,'a','TEST',snap);assert.deepEqual(await loadSnapshot(store,historicalSnapshotKey('a','TEST','s'),'s','TEST'),saved);
  await assert.rejects(loadSnapshot(store,snapshotKey('b','TEST'),'s','TEST'));
- await assert.rejects(loadSnapshot(store,key,'other','TEST'));
+ await assert.rejects(loadSnapshot(store,historicalSnapshotKey('a','TEST','other'),'other','TEST'));
+});
+test('snapshot content hash is canonical and historical versions coexist',async()=>{
+ const a=normalize([issue('1')]),b=normalize([issue('2')]);
+ const one=createSnapshot('TEST',a,'one','t1'),same=createSnapshot('TEST',{...a,issues:[...a.issues].reverse()},'two','t2'),two=createSnapshot('TEST',b,'three','t3');
+ assert.equal(one.contentHash,same.contentHash);assert.notEqual(one.contentHash,two.contentHash);
+ assert.equal(one.schemaVersion,1);assert.equal(one.issueCount,1);assert.equal(one.complete,true);
+ const map=new Map<string,unknown>(),store=memoryStore(map);
+ await saveSnapshot(store,'user','TEST',one);await saveSnapshot(store,'user','TEST',two);
+ assert.equal((await loadSnapshot(store,historicalSnapshotKey('user','TEST','one'),'one','TEST')).contentHash,one.contentHash);
+ assert.equal((await loadSnapshot(store,historicalSnapshotKey('user','TEST','three'),'three','TEST')).contentHash,two.contentHash);
+ assert.ok(!JSON.stringify([...map.keys()]).includes('user'));
 });

@@ -1,5 +1,5 @@
-﻿# Resolver and domain contracts
-Version 0.1.0 — implemented handoff and proposed target
+# Resolver and domain contracts
+Version 0.1.0 — implemented handoff through persistence productization; proposed target
 
 ## Phase 0 handoff — implemented interface
 
@@ -10,7 +10,7 @@ Use `@forge/bridge.invoke(name, payload)` from the installed project page. The r
 | Operation | Payload | `data` on success |
 |---|---|---|
 | `getContext` | omitted / `{}` | `{ projectKey: string }` |
-| `importProject` | omitted / `{}` | `Snapshot` |
+| `importProject` | `{ jql?: string }` | `Snapshot` |
 | `runScenario` | `{ snapshotId: string, scenario: Scenario }` | `Simulation` |
 | `compareRecovery` | `{ snapshotId: string, scenario: Scenario }` | `{ original: Simulation, recovery: Simulation, comparison: Comparison }` |
 | `exportScenario` | `{ snapshotId: string, scenario: Scenario }` | `{ csv: string }` |
@@ -18,28 +18,72 @@ Use `@forge/bridge.invoke(name, payload)` from the installed project page. The r
 
 The actual envelope is `Envelope<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } }`. There is no top-level warnings array, correlation ID or retryable field. Graph and simulation warnings are inside their respective data objects. Forge invocation/consent failures may reject the bridge promise before an envelope is available; callers must handle rejection too.
 
+## Phase 3 handoff — implemented additive contracts
+
+All operations below use the existing `invoke`/`Envelope<T>` bridge contract. Each resolver calls the same project authorization and per-issue access revalidation as `runScenario`; request payloads cannot select another project or caller. Outputs contain only data from that authorized immutable snapshot. These operations recalculate in memory and do not persist additional snapshots or mutate Jira. Developer 2 should confirm UI wiring against these contracts before use.
+
+| Operation | Request | `data` on success |
+|---|---|---|
+| `analyzeStructuralRisk` | `{ snapshotId: string, scenario: Scenario }` | `RiskAnalysis` |
+| `identifyBottlenecks` | `{ snapshotId: string, scenario: Scenario }` | `StructuralRisk[]` (dependency bottlenecks only) |
+| `createRecoveryVariant` | `{ snapshotId: string, scenario: Scenario, overlays: Overlay \| Overlay[] }` | `RecoveryVariant` |
+| `compareRecovery` | `{ snapshotId: string, scenario: Scenario, recoveryScenario?: Scenario }` | `{ original: Simulation, recovery: Simulation, comparison: Comparison }`; omitting `recoveryScenario` retains the prior behavior, using `scenario` as recovery and its overlay-free form as original |
+| `getRecoveryRecommendations` | `{ snapshotId: string, scenario: Scenario }` | `RecommendationSet` |
+
+`RiskAnalysis` includes engine version, deterministic sorted risks and warnings. Each `StructuralRisk` identifies ownership concentration or a blocking dependency bottleneck; provides direct and downstream IDs, impact paths, shared downstream merge IDs, blast radius, and positive conditional schedule shifts or an explicit unavailable reason. `assignedIssueCount` is populated only for ownership rows and is `null` for dependency bottlenecks. Ownership counts and modeled consequences are structural information, not employee scores.
+
+`RecoveryVariant` is a fresh validated/frozen scenario copy with sorted changed issue IDs and capacity/availability assumptions. Reassignment only affects hypothetical owner-unavailability seeds; it does not remove an independent `issue-blocked` or delay seed. `compareRecovery` requires matching disruption and schedule assumptions and evaluates both results on the one authorized snapshot, reporting absolute issue count and percentage-point blast-radius reductions. The golden fixture yields 80% original, 10% recovery and 70 percentage points when A and B are assigned to the abstract fallback.
+
+`RecommendationSet` is deterministically ordered. Fallback ownership suggestions use a deterministic marginal-reduction rule and state that fallback capacity/availability is assumed. Dependency-review suggestions include propagation paths and quantify no reduction unless a dependency is explicitly modeled. No recommendation infers employee productivity, competence or suitability. Live Forge/Jira behavior and UI integration are still DEFERRED/pending.
+
 Actual DTOs and validation:
 
-- `Snapshot`: `{ id, projectKey, createdAt, graph }`; `graph` contains `issues`, `edges`, `warnings`. Snapshot IDs are generated server-side. There is no content hash, completeness field, capture interval or history endpoint yet.
+- `Snapshot`: `{ id, projectKey, createdAt, schemaVersion, contentHash, issueCount, edgeCount, complete: true, expiresAt, graph }`; graph contains normalized issues, typed edges and data-quality warnings. Metadata fields remain optional in the shared type for compatibility with existing synthetic/UI producers; resolver imports populate them. `contentHash` is SHA-256 over project and canonical sorted graph content, excluding generated ID/time. Import versions use an installation/site/caller/project/snapshot-scoped key; refresh creates a new ID and preserves prior versions. `listSnapshots` returns authorized metadata summaries; expired versions are removed by explicit bounded cleanup.
 - `Issue`: core `{ id, key, summary, active, ownerRef, durationDays }` plus optional `status`, `statusCategory`, `issueType`, `priority`, `createdAt`, `updatedAt`, `dueDate` and `parentRef`. Jira normalization populates these fields; optionality preserves compatibility with existing synthetic graphs. Owner references may be null; imported durations are always null. `Edge` is `{ from, to, kind: 'blocks' | 'hierarchy' | 'other' }`; only recognized blocking links propagate. Unavailable endpoints become a warning count, without their IDs or titles.
-- `Scenario`: `{ disruption, overlays, mode }`; mode is `reachability` or `conditional-timing`. `overlays` may be omitted and defaults to `[]`. The three disruption variants match `src/domain/types.ts`; duration/extraDays must be integers from 1 through 365. Issue targets must be active in the snapshot; an unavailable owner must own active work there. Calendar/date configuration is not implemented.
+- `Scenario`: `{ disruption, overlays, mode, calendar? }`; mode is `reachability` or `conditional-timing`. Existing payloads remain valid; `overlays` may be omitted and defaults to `[]`. Optional calendar is `{ startDate: 'YYYY-MM-DD', workingWeek: number[], holidays: string[] }` with UTC weekday values Sunday 0 through Saturday 6. Dates and weekdays are validated and copied before use. Disruption duration/extraDays must be integers from 1 through 365. Issue targets must be active in the snapshot; an unavailable owner must own active work there. Jira import has no trusted duration mapping, so scheduling remains unavailable for its snapshots unless explicit duration assumptions are present.
 - `Overlay`: `{ issueId, alternativeOwnerRef, useAbstractFallback }`, with no `kind` field. Target issues must be active and unique. An abstract fallback requires `useAbstractFallback: true` and `alternativeOwnerRef: null`; otherwise use `false` and an owner reference present in the snapshot. Availability/capacity is an explicit hypothetical assumption, not a personnel recommendation.
-- `Simulation`: `{ engineVersion, metrics, impacts, timing, warnings }`. Metrics contain `activeCount`, `directCount`, `downstreamCount`, `uniqueImpacted`, `blastRadiusPct`, `resilienceScore`; percentages are null for an empty active universe. Each impact has `issueId`, `classification: 'direct' | 'downstream'`, and one canonical evidence `path` of issue IDs. Timing is either `{ mode: 'unavailable', reason }` or `{ mode: 'available', shifts: [{ issueId, baselineFinish, scenarioFinish, shiftDays }] }`, in conditional working-day offsets. Jira imports currently lack durations, so they cannot produce timing forecasts.
-- `Comparison`: `{ original: Metrics, recovery: Metrics, reductionCount, reductionPercentagePoints }`. The resolver uses one authorized snapshot and the same scenario; it clears overlays for the original and applies submitted overlays to the recovery. Runs are computed on demand and are not saved. CSV is recomputed after reauthorization; the UI supplies the download filename.
+- `Simulation`: `{ engineVersion, metrics, impacts, timing, warnings }`. Metrics contain `activeCount`, `directCount`, `downstreamCount`, `uniqueImpacted`, `blastRadiusPct`, `resilienceScore`; percentages are null for an empty active universe. Each impact has `issueId`, `classification: 'direct' | 'downstream'`, and one canonical shortest evidence `path` of issue IDs (lexicographically tie-broken BFS). Timing is either `{ mode: 'unavailable', reason }` or `{ mode: 'available', shifts: [{ issueId, baselineFinish, scenarioFinish, shiftDays, baselineFinishDate?, scenarioFinishDate? }] }`. Numeric finishes are working-day offsets. Calendar dates are returned only when a calendar is explicit. Cycles or missing/invalid active-task durations withhold the whole-graph schedule while retaining valid impact metrics. Jira imports currently lack durations, so they cannot produce timing forecasts.
+- Pure engine helpers `previewScenario(graph, scenario)` and `addBusinessDays(startDate, offset, calendar)` are exported from `src/engine/simulation.ts`. Preview validates the same scenario and returns sorted direct seed IDs, eligible active count and warnings without running impact propagation. They are engine APIs, not additional Forge resolver operations; current resolver and UI contracts remain unchanged.
+- `Comparison`: `{ original: Metrics, recovery: Metrics, reductionCount, reductionPercentagePoints }`. The legacy `compareRecovery` resolver uses one authorized snapshot and same scenario assumptions, clearing overlays for the original and applying submitted overlays to recovery. New `createComparison` persists the comparable recovery result. CSV exports are computed server-side after reauthorization; the UI supplies the download filename.
 
 Authorization and limits:
 
-- Caller account and project come from resolver context, never payload fields. `getContext` validates project access but returns only its key, not the caller identity or capability flags. Live identity behavior is BLOCKED pending installation.
-- Project lookup is a user-scoped GET; searches and access revalidation use user-scoped `POST /rest/api/3/search/jql`. There is no `asApp()` fallback or Jira mutation. KVS provides app/installation isolation; the app additionally hashes caller/project into a private storage key.
-- Import is current-project only; custom JQL is not accepted. Search requests use 50 results per page, a 20-page bound and a 200-unique-issue cap. Missing/repeated continuation tokens and incomplete/oversized imports fail before saving. Snapshots exceeding 180,000 UTF-8 JSON bytes are rejected.
-- Only one current snapshot exists per caller/project. A successful import replaces it; old IDs then return `NOT_FOUND`. Run, compare and export recheck project access and every stored issue before returning details or aggregates. Failed revalidation hides the entire result. Deletion checks the caller-scoped record and snapshot ID, then deletes only that record; it does not return Jira content or require continued Jira access.
-- Domain errors currently include `INVALID_INPUT`, `ACCESS_DENIED`, `NOT_FOUND`, `RATE_LIMITED`, `UPSTREAM`, `LIMIT_EXCEEDED`. Unexpected errors become `OPERATION_FAILED` with a generic message. There is no automatic retry or run idempotency contract yet.
+- Caller account, installation context, cloud ID and project come from resolver context, never payload fields. `getContext` validates project access but returns only its key, not the caller identity or capability flags. Resolver context has not been exercised live; acceptance is DEFERRED.
+- Project lookup is a user-scoped GET; searches and access revalidation use user-scoped `POST /rest/api/3/search/jql`. There is no `asApp()` fallback or Jira mutation. Storage keys include a digest of trusted installation context, cloud ID, account and project. Actual Forge KVS tenant/installation isolation remains DEFERRED for live verification.
+- Import accepts optional validated JQL, capped at 2,000 characters and rejects control characters and ORDER BY. The adapter groups it as `(<user JQL>) AND project = "<trusted resolver project>"`; it does not interpolate the project key from the payload. Returned issue keys are checked against the active project and any mismatch fails closed. Search requests use 50 results per page, a 20-page bound and a 200-unique-issue cap. Missing/repeated continuation tokens and incomplete/oversized imports fail before saving. Snapshots exceeding 180,000 UTF-8 JSON bytes are rejected. HTTP 429/502/503/504 receive at most three attempts with 250/500 ms backoff; authorization and other errors are not retried.
+- Historical snapshots coexist under installation/site/caller/project/snapshot-ID keys, with scenario, run and comparison history indexed per snapshot. Every disclosure rechecks current project access and every stored issue before returning details or aggregates. Failed revalidation hides the entire result. Explicit delete and bounded expiry cleanup remove records and indexes; snapshots with saved children cannot be deleted. Every create operation requires an idempotency request ID.
+- Domain errors include `INVALID_INPUT`, `ACCESS_DENIED`, `NOT_FOUND`, `RATE_LIMITED`, `UPSTREAM`, `LIMIT_EXCEEDED`, `INCOMPATIBLE_MODEL`, `IDEMPOTENCY_CONFLICT`, `OPERATION_IN_PROGRESS`, `RECORDS_EXIST`, `CORRUPT_RECORD` and `STORAGE_FAILED`. Unexpected errors become `OPERATION_FAILED` with a generic message.
 
-Local engine/adapter tests and a synthetic browser flow are evidence for this subset only; they do not verify Forge invocation, KVS tenant isolation or Jira permissions. Live Forge work is DEFERRED by user until the final integration milestone. Phase 1 extends normalized Jira metadata without changing resolver operations.
+Local engine/adapter tests and a synthetic browser flow are evidence for this subset only; they do not verify Forge invocation, KVS tenant isolation or Jira permissions. Live Forge work is DEFERRED by user until the final integration milestone. Phases 2 and 3 extend the pure engine and keep the resolver operation envelope backward-compatible.
+
+## Phase 4 handoff — local persistence contracts
+
+This additive contract extends Phases 0 and 3 and preserves the existing `Envelope<T>` and resolver payloads. It is implemented locally; Developer 2 should coordinate frontend wiring against these exact operations. Saved data is scoped by trusted Forge installation context, Jira cloud ID, caller account and project. Every read/export resolver reauthorizes the project and all issue IDs in the immutable source snapshot before returning data. Live Forge context and KVS behavior remain DEFERRED until Phase 5.
+
+| Operation | Request | `data` on success |
+|---|---|---|
+| `listSnapshots` | `{ cursor?: string, limit?: number }` | `HistoryPage<SnapshotSummary>` |
+| `getSnapshot` | `{ snapshotId }` | authorized immutable `Snapshot` |
+| `saveScenario` | `{ snapshotId, name, scenario, requestId }` | `SavedScenario` |
+| `createRecoveryScenario` | `{ snapshotId, baseScenarioId, name, overlays, requestId }` | immutable recovery `SavedScenario` |
+| `listScenarios` / `listRuns` / `listComparisons` | `{ snapshotId, cursor?, limit? }` | `HistoryPage<record>` |
+| `getScenario` / `getRun` / `getComparison` | `{ snapshotId, scenarioId \| runId \| comparisonId }` | authorized saved record |
+| `createRun` | `{ snapshotId, scenarioId, requestId }` | immutable `PersistedRun` |
+| `createComparison` | `{ snapshotId, originalScenarioId, recoveryScenarioId, requestId }` | immutable `PersistedComparison` |
+| `deleteScenario` / `deleteRun` / `deleteComparison` | `{ snapshotId, scenarioId \| runId \| comparisonId }` | `{ deleted: true }` |
+| `deleteSnapshot` | `{ snapshotId }` | `{ deleted: true }`; returns `RECORDS_EXIST` until children are explicitly removed |
+| `exportSavedRun` | `{ snapshotId, runId }` | `{ csv: string }` recomputed from freshly authorized snapshot and saved result |
+| `cleanupExpiredStorage` | no payload | `{ deletedRecords, hasMore }`; at most ten expired records per call |
+
+All create operations require a caller-generated `requestId` (validated, operation/snapshot/scope-bound). Repeating it with the same canonical input returns the committed record; reusing it with different input returns `IDEMPOTENCY_CONFLICT`. Records have schema version, immutable content/input and integrity hashes, completion marker/status and a 365-day expiry inherited from their source snapshot. Snapshot metadata and saved results are committed atomically with their indexes; interruption leaves no visible partial record. Run and comparison results come from the existing simulation engine, never browser-supplied result data. The existing `runScenario` and `compareRecovery` operations remain available and retain their prior behavior.
+
+Storage bounds: 180,000 UTF-8 JSON bytes per value; ten snapshots per installation/user/project scope; per snapshot, 100 scenarios, 100 runs and 50 comparisons; 2,000,000 combined indexed child-record bytes; history pages default to 25 and cap at 50. Expired records are cleaned incrementally; deleting a snapshot with saved children is rejected. Keys include a digest of trusted installation ARI, cloud ID and account ID plus project, and never accept scope values from payloads. Forge KVS values are documented to allow 240 KiB; these tighter app limits are a local safeguard, not a live benchmark.
+
+Phase 4 storage errors use the existing safe envelope: `INVALID_INPUT`, `ACCESS_DENIED`, `NOT_FOUND`, `LIMIT_EXCEEDED`, `IDEMPOTENCY_CONFLICT`, `OPERATION_IN_PROGRESS`, `RECORDS_EXIST`, `CORRUPT_RECORD`, `STORAGE_FAILED`, or generic `OPERATION_FAILED`. Error messages contain no Jira issue data. Synchronous operations return only complete records; no partial status is exposed.
 
 ## Proposed target — not the current bridge contract
 
-This is the target logical Forge resolver interface, not an external REST API. The current starter implements getContext, importProject, runScenario, compareRecovery, exportScenario and deleteSnapshot as a smaller subset; proposed operations below are not all implemented. Validate input at runtime with a schema library. Trusted installation, user and project context come from Forge and server-side authorization, not request bodies. Use opaque IDs; every lookup enforces record access.
+This is the target logical Forge resolver interface, not an external REST API. The current implementation provides the original six operations, Phase 3 risk/recovery additions and Phase 4 persistence operations above; other proposed operations below are not yet implemented. Runtime validation currently uses the existing domain validators without adding a schema dependency. Trusted installation, user and project context come from Forge and server-side authorization, not request bodies. Use opaque IDs; every lookup enforces record access.
 
 ## Resolver operations
 
@@ -133,4 +177,3 @@ Run lifecycle: CREATED → RUNNING → COMPLETED or FAILED; a failed run is neve
 - A run result is produced by engine, never supplied as truth by browser.
 - Comparison uses same snapshot contentHash, engine version, disruption and scheduling assumptions, except declared overlays.
 - CSV export quotes text and neutralizes active spreadsheet formulas.
-

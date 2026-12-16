@@ -6,6 +6,21 @@ export function jqlProject(key:string):string {
   if(!/^[A-Z][A-Z0-9_]{0,39}$/.test(key))throw new DomainError('INVALID_INPUT','Unsupported project key');
   return `project = "${key}"`;
 }
+export function scopeJql(key:string,userJql?:string):string {
+ const project=jqlProject(key);
+ if(userJql===undefined||!userJql.trim())return project;
+ const q=userJql.trim();
+ if(q.length>2000||/[\x00-\x1f]/.test(q)||/\border\s+by\b/i.test(q))throw new DomainError('INVALID_INPUT','JQL must be 2,000 characters or fewer and omit ORDER BY');
+ return `(${q}) AND ${project}`;
+}
+export async function withRetries<T>(operation:()=>Promise<T>,attempts=3,wait: (ms:number)=>Promise<void>=ms=>new Promise(resolve=>setTimeout(resolve,ms))):Promise<T>{
+ for(let attempt=0;;attempt++)try{return await operation()}catch(error){
+  const status=(error as {status?:number})?.status;
+  const retryable=status===429||status===502||status===503||status===504;
+  if(!retryable||attempt+1>=attempts)throw error;
+  await wait(250*2**attempt);
+ }
+}
 export async function searchAll(search:Search,jql:string,fields=JIRA_ISSUE_FIELDS,cap=200):Promise<Record<string,unknown>[]>{
   let token:string|undefined;const pages=new Set<string>(),issues=new Map<string,Record<string,unknown>>();
   for(let i=0;i<20;i++){
@@ -61,10 +76,21 @@ export function normalize(raw:Record<string,unknown>[]):Graph {
     }
   }
   const warnings=['Only explicit recognized blocking links propagate; Jira estimates are not automatically converted to durations.'];
+  const unknownCategories=issues.filter(i=>i.statusCategory==='indeterminate').length;
+  if(unknownCategories)warnings.push(`${unknownCategories} issues have an indeterminate workflow category; treated as active.`);
+  const unassigned=issues.filter(i=>i.active&&!i.ownerRef).length;
+  if(unassigned)warnings.push(`${unassigned} active issues have no visible assignee.`);
+  const normalizedEdges=[...edges.values()];
+  const unknownLinks=normalizedEdges.filter(e=>e.kind==='other').length;
+  if(unknownLinks)warnings.push(`${unknownLinks} relationship links are not recognized as blockers and do not propagate.`);
   if(boundary)warnings.push(`${boundary} link endpoints outside the accessible scope (references omitted).`);
-  return {issues,edges:[...edges.values()],warnings};
+  return {issues,edges:normalizedEdges,warnings};
 }
-export async function importProject(search:Search,key:string):Promise<Graph>{return normalize(await searchAll(search,jqlProject(key)));}
+export async function importProject(search:Search,key:string,userJql?:string):Promise<Graph>{
+ const rows=await searchAll(search,scopeJql(key,userJql));
+ if(rows.some(issue=>typeof issue.key!=='string'||!issue.key.startsWith(`${key}-`)))throw new DomainError('ACCESS_DENIED','Jira returned an issue outside the requested project scope');
+ return normalize(rows);
+}
 export async function verifyCurrentAccess(search:Search,key:string,ids:string[]):Promise<boolean>{
   if(ids.some(id=>!/^\d{1,24}$/.test(id)))return false;
   const unique=[...new Set(ids)];

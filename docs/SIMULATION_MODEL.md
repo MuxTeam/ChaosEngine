@@ -23,7 +23,7 @@ Cycles do not prevent reachability analysis. A strongly connected component cann
 
 ## 3. Conditional timing model (not a forecast guarantee)
 
-A separate schedule model may be evaluated when durations, calendar, dependencies, model start and availability are adequate. Use a DAG (otherwise timing is unavailable for the affected component), working-day offsets and a clearly declared unlimited independent-resource assumption in P0. It is not full resource scheduling.
+A separate schedule model may be evaluated when durations, calendar, dependencies, model start and availability are adequate. Use a DAG (otherwise timing is unavailable for the graph), working-day offsets and a clearly declared unlimited independent-resource assumption in P0. It is not full resource scheduling. A scenario may supply `calendar: { startDate: 'YYYY-MM-DD', workingWeek: number[], holidays: string[] }`; weekday values use UTC convention Sunday=0 through Saturday=6. Without a calendar, existing offset-only behavior is retained. Calendar dates are reported only when explicitly supplied.
 
 For each task in topological order, with nonnegative known duration d[v]:
 
@@ -35,7 +35,9 @@ EF_scenario[v] = ES_scenario[v] + d[v] + explicit extra processing delay[v]
 finish_shift[v] = EF_scenario[v] - EF_base[v]
 ```
 
-A temporary owner unavailability from model start is a scenario earliest-start release constraint for their active work; it does not prove that already-started tasks stop. Explicit extra processing delay is an additive duration adjustment. A blocked task is released at a declared working-day offset. More detailed intermittent availability and finite capacity are deferred; do not silently approximate them.
+A temporary owner unavailability from model start is a scenario earliest-start release constraint for their active work; it does not prove that already-started tasks stop. Explicit issue-delay processing is an additive duration adjustment. A blocked task is released at the configured business-day offset. The baseline and scenario schedules use the same immutable graph, durations and calendar. Missing/invalid duration anywhere in the active graph makes the graph schedule unavailable; exposure/reachability remains valid. More detailed intermittent availability and finite capacity are deferred; do not silently approximate them.
+
+`addBusinessDays(startDate, offset, calendar)` advances over non-working weekdays and listed holidays. Offset zero represents the model start date; positive duration offsets advance by working days. It is deterministic UTC date arithmetic without a timezone or daylight-saving adjustment.
 
 Merge parallel dependencies with maximum, not sum. Use explicit manual durations if permitted and tag them as assumed. Jira estimates must be mapped to time units only when the fields and interpretation support it. Story points are not automatically days. Unknown input means unavailable timing for dependent tasks, not zero. Report eligible counts alongside timing coverage.
 
@@ -73,4 +75,4 @@ type Metrics = {
 };
 ```
 
-Input and output contracts must be versioned. Reject unknown node references, nonfinite values, negative duration and invalid overlay values. The test fixture in ../fixtures/golden-project.json defines expected integer counts and percentage scores. Use stable canonical ordering and a declared rounding policy for display only.
+Input and output contracts must be versioned. Reject unknown node references, nonfinite values, negative duration and invalid overlay/calendar values. `previewScenario` performs the same scenario validation and returns sorted direct seed IDs, eligible active count and limitations before execution. Simulations and previews do not mutate their input graph/snapshot. The test fixture in ../fixtures/golden-project.json defines expected integer counts and percentage scores. Use stable canonical ordering and a declared rounding policy for display only.

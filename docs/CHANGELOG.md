@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased — Developer 1 Phase 4 local persistence and backend productization
+
+- Added installation/site/user/project-scoped immutable snapshot catalog and persistent scenario, recovery, run and comparison history using the existing Forge KVS adapter.
+- Added atomic record/index commits, integrity hashes, 365-day retention, request idempotency, explicit safe deletion, bounded expiry cleanup, history pagination, authorization revalidation and freshly authorized saved-run CSV export.
+- Added regression coverage for scope isolation, immutability, idempotency conflicts, interrupted/committed-lost-response writes, deletion guards, cleanup and storage caps. No dependency or frontend files changed.
+- Local Node 24 verification and live/deferred state are recorded in VERIFICATION; live Forge/KVS/Jira acceptance remains deferred, and five high-severity dependency findings remain release blockers.
+
+## Unreleased — Developer 1 Phase 3 local risk and recovery engine
+
+- Extended the existing deterministic engine with owner-concentration and dependency-bottleneck counterfactuals, shared dependency evidence, direct/downstream exposure and conditional scheduling impacts.
+- Added frozen recovery variants, same-snapshot outcome comparison and deterministic fallback/dependency-review recommendations. Recommendations state capacity and availability assumptions and do not score people or modify Jira.
+- Added five additive, authorized resolver contracts and typed DTOs for risk, bottlenecks, recovery creation, comparison and recommendations; prior calls and the `Envelope<T>` contract remain compatible. Engine version is 0.3.0.
+- Added Phase 3 regression tests. Local Node 24 gate: lint, strict typecheck, production build and 39/39 tests pass; golden recovery is 80%→10%, a 70-point reduction. Live Forge/Jira and UI acceptance remain deferred/pending; dependency advisories remain a release blocker.
+
+## Unreleased — Developer 1 Phase 2 local simulation engine
+
+- Extended the existing engine with optional validated working calendars, deterministic business-day/date calculation, explicit baseline and disruption schedules, and scenario preview.
+- Preserved read-only graph propagation and canonical BFS paths; cycle and missing-duration cases withhold unsupported schedules while retaining exposure results. Existing resolver/UI payloads remain valid.
+- Added regression coverage for linear/diamond/disconnected-cycle scenarios, all disruption kinds, holidays/weekends, preview/validation, snapshot graph immutability and the existing large-graph performance gate.
+- Local Node 24 gate: lint, strict typecheck, production build and 33/33 tests pass. Live Jira remains deferred; no release claim.
+
 ## Unreleased — Developer 1 Phase 0 local checkpoint, 16 December 2026
 
 - Preserved all application source, frontend, manifest and package/lockfile content. Inspected/fetched the existing GitHub baseline and used `dev/platform-engine/phase-0`.
@@ -20,3 +41,8 @@
 - Implemented deterministic exposure/conditional schedule engine, Jira adapter, scoped snapshot repository, Forge project page/resolvers, React sample UI, CSV and CI.
 - Local lint, 19 tests, strict typecheck and build passed. CLI synthetic demo passed. Browser runtime and live Forge verification remain blocked/not executed.
 - Original requirements and roadmap remain authoritative; only partial feature coverage.
+
+## Unreleased — Developer 1 Phase 1 local connector
+
+- Added project-scoped caller JQL, cross-project result rejection, bounded retry/pagination, richer Jira normalization and warnings, and immutable content-hashed snapshot versions preserving history.
+- Added deterministic tests; final local gate 24/24 tests, lint, typecheck and production build pass. Live integration remains deferred; five high-severity dependency audit findings remain a release blocker.

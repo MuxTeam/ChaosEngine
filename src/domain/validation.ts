@@ -1,4 +1,4 @@
-import type { Disruption, Graph, Overlay, Scenario } from './types.ts';
+import type { Disruption, Graph, Overlay, Scenario, WorkingCalendar } from './types.ts';
 export class DomainError extends Error {
   readonly code: string;
   constructor(code: string, message: string) { super(message); this.name = 'DomainError'; this.code = code; }
@@ -14,6 +14,11 @@ export function safeId(v: unknown, label = 'ID'): string {
 function days(v: unknown): number {
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 365) throw new DomainError('INVALID_INPUT','Duration must be 1–365 working days');
   return v;
+}
+function isoDate(v:unknown):v is string {
+  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+  const date=new Date(`${v}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===v;
 }
 export function parseScenario(input: unknown, graph: Graph): Scenario {
   const s=record(input), d=record(s.disruption), active=new Set(graph.issues.filter(x=>x.active).map(x=>x.id));
@@ -41,5 +46,13 @@ export function parseScenario(input: unknown, graph: Graph): Scenario {
     return {issueId,alternativeOwnerRef:alt,useAbstractFallback:false};
   });
   if(s.mode!=='reachability'&&s.mode!=='conditional-timing')throw new DomainError('INVALID_INPUT','Unknown model mode');
-  return {disruption,overlays,mode:s.mode};
+  let calendar:WorkingCalendar|undefined;
+  if(s.calendar!==undefined){
+    const c=record(s.calendar);
+    if(!isoDate(c.startDate))throw new DomainError('INVALID_INPUT','Calendar startDate must be a valid ISO date');
+    if(!Array.isArray(c.workingWeek)||c.workingWeek.length===0||c.workingWeek.some(d=>typeof d!=='number'||!Number.isInteger(d)||d<0||d>6)||new Set(c.workingWeek).size!==c.workingWeek.length)throw new DomainError('INVALID_INPUT','workingWeek must contain unique weekday numbers from 0 through 6');
+    if(!Array.isArray(c.holidays)||c.holidays.some(d=>!isoDate(d)))throw new DomainError('INVALID_INPUT','holidays must contain valid ISO dates');
+    calendar={startDate:c.startDate,workingWeek:[...c.workingWeek] as number[],holidays:[...new Set(c.holidays as string[])].sort()};
+  }
+  return {disruption,overlays,mode:s.mode,...(calendar?{calendar}:{})};
 }
