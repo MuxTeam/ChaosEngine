@@ -1,7 +1,7 @@
 import type { Comparison, Graph, Impact, Metrics, ScenarioPreview, Simulation, Timing, WorkingCalendar } from '../domain/types.ts';
 import { parseScenario } from '../domain/validation.ts';
 import { buildGraph } from './graph.ts';
-export const ENGINE_VERSION='0.2.0';
+export const ENGINE_VERSION='0.3.0';
 const DEFAULT_CALENDAR:WorkingCalendar={startDate:'2000-01-03',workingWeek:[1,2,3,4,5],holidays:[]};
 export function addBusinessDays(startDate:string,offset:number,calendar:WorkingCalendar):string {
   if(!Number.isInteger(offset)||offset<0)throw new Error('Business-day offset must be a nonnegative integer');

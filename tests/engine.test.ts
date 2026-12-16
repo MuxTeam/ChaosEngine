@@ -5,6 +5,7 @@ import type {Graph, Scenario} from '../src/domain/types.ts';
 import {simulate, compare, previewScenario, addBusinessDays} from '../src/engine/simulation.ts';
 import {buildGraph} from '../src/engine/graph.ts';
 import {exportCsv} from '../src/reporting/report.ts';
+import {analyzeStructuralRisk, compareRecovery, createRecoveryVariant, generateRecommendations, identifyBottlenecks} from '../src/engine/risk.ts';
 const f=JSON.parse(readFileSync(new URL('../fixtures/golden-project.json',import.meta.url),'utf8'));
 const graph:Graph={issues:f.issues.map((i:{id:string;active:boolean;ownerRef:string})=>({...i,key:'DEMO-'+i.id,summary:i.id,durationDays:null})),edges:f.edges,warnings:[]};
 const base:Scenario={disruption:f.scenario.disruption,overlays:[],mode:'reachability'};
@@ -18,6 +19,56 @@ test('golden fixture: 8 unique exposed, 3 direct, 5 downstream',()=>{
 test('golden recovery: one exposed and 70-point reduction',()=>{
   const r=simulate(graph,{...base,overlays:f.recovery.overlays}),a=simulate(graph,base);
   assert.equal(r.metrics.uniqueImpacted,1);assert.equal(r.metrics.resilienceScore,90);assert.equal(compare(a,r).reductionPercentagePoints,70);
+});
+test('golden recovery variant preserves the source and reports 80% to 10% with 70-point reduction',()=>{
+ const original=structuredClone(base),variant=createRecoveryVariant(graph,base,f.recovery.overlays);
+ const outcome=compareRecovery(graph,base,variant.scenario);
+ assert.equal(outcome.original.metrics.blastRadiusPct,80);assert.equal(outcome.recovery.metrics.blastRadiusPct,10);
+ assert.equal(outcome.comparison.reductionPercentagePoints,70);assert.equal(outcome.comparison.reductionCount,7);
+ assert.deepEqual(base,original);assert.deepEqual(variant.changedIssueIds,['A','B']);
+ assert.throws(()=>{(variant.scenario.overlays as unknown[]).push({});});
+});
+test('structural risks find owner concentration, bottlenecks, shared diamond dependencies and evidence paths',()=>{
+ const diamond:Graph={issues:['A','B','C','D'].map(id=>({id,key:id,summary:id,active:true,ownerRef:['A','B','C'].includes(id)?'team-x':null,durationDays:null})),edges:[{from:'A',to:'B',kind:'blocks'},{from:'A',to:'C',kind:'blocks'},{from:'B',to:'D',kind:'blocks'},{from:'C',to:'D',kind:'blocks'}],warnings:[]};
+ const analysis=analyzeStructuralRisk(diamond,{disruption:{kind:'issue-blocked',issueId:'A',durationDays:1},mode:'reachability',overlays:[]});
+ const owner=analysis.risks.find(x=>x.kind==='ownership-concentration'&&x.subjectRef==='team-x');
+ const bottleneck=identifyBottlenecks(diamond,{disruption:{kind:'issue-blocked',issueId:'A',durationDays:1},mode:'reachability',overlays:[]}).find(x=>x.subjectRef==='A');
+ assert.equal(owner?.assignedIssueCount,3);assert.equal(owner?.downstreamExposure.length,1);
+ assert.deepEqual(bottleneck?.sharedDependencyIds,['D']);assert.deepEqual(bottleneck?.evidencePaths.find(x=>x.issueId==='D')?.path,['A','B','D']);
+});
+test('risk analysis reports conditional schedule limitations without inventing impact',()=>{
+ const result=analyzeStructuralRisk(graph,{...base,mode:'conditional-timing'});
+ assert.ok(result.risks.every(x=>'unavailableReason' in x.conditionalSchedulingImpact));
+ assert.ok(result.warnings.some(x=>x.includes('Missing or invalid duration')));
+});
+test('recovery preserves independent blocked disruption and rejects changed assumptions',()=>{
+ const blocked:Scenario={disruption:{kind:'issue-blocked',issueId:'A',durationDays:2},mode:'reachability',overlays:[]};
+ const variant=createRecoveryVariant(graph,blocked,{issueId:'A',alternativeOwnerRef:null,useAbstractFallback:true});
+ const result=compareRecovery(graph,blocked,variant.scenario);
+ assert.equal(result.recovery.metrics.directCount,1);assert.equal(result.comparison.reductionCount,0);
+ assert.throws(()=>compareRecovery(graph,blocked,{...variant.scenario,mode:'conditional-timing'}),/preserve/);
+ assert.throws(()=>createRecoveryVariant(graph,base,{issueId:'missing',alternativeOwnerRef:null,useAbstractFallback:true}),/Unknown or duplicate/);
+});
+test('recovery permits only snapshot-visible alternative owners',()=>{
+ const g:Graph={issues:[{id:'A',key:'A',summary:'A',active:true,ownerRef:'owner-a',durationDays:1},{id:'B',key:'B',summary:'B',active:true,ownerRef:'owner-b',durationDays:1}],edges:[],warnings:[]};
+ const source:Scenario={disruption:{kind:'owner-unavailable',ownerRef:'owner-a',durationDays:2},mode:'reachability',overlays:[]};
+ const variant=createRecoveryVariant(g,source,{issueId:'A',alternativeOwnerRef:'owner-b',useAbstractFallback:false});
+ assert.deepEqual(variant.scenario.overlays,[{issueId:'A',alternativeOwnerRef:'owner-b',useAbstractFallback:false}]);
+ assert.throws(()=>createRecoveryVariant(g,source,{issueId:'A',alternativeOwnerRef:'outside-snapshot',useAbstractFallback:false}),/Alternative owner must be in snapshot/);
+});
+test('recommendations are deterministic, evidence-backed, and avoid personal suitability claims',()=>{
+ const first=generateRecommendations(graph,base),again=generateRecommendations(graph,base);
+ assert.deepEqual(first,again);
+ const fallback=first.recommendations.find(x=>x.kind==='fallback-ownership');
+ assert.deepEqual(fallback?.issueIds,['A','B','C']);assert.equal(fallback?.riskReductionPercentagePoints,80);
+ assert.ok(fallback?.assumptions.some(x=>x.includes('capacity')));
+ assert.ok(!JSON.stringify(first).toLowerCase().includes('suitable'));
+ assert.ok(first.recommendations.some(x=>x.kind==='dependency-review'&&x.evidencePaths.length>0));
+ const existing={...base,overlays:[{issueId:'A',alternativeOwnerRef:null,useAbstractFallback:true}]};
+ const derived=createRecoveryVariant(graph,existing,{issueId:'B',alternativeOwnerRef:null,useAbstractFallback:true});
+ assert.deepEqual(derived.scenario.overlays.map(x=>x.issueId),['A','B']);
+ const incremental=generateRecommendations(graph,existing).recommendations.find(x=>x.kind==='fallback-ownership');
+ assert.deepEqual(incremental?.issueIds,['B','C']);assert.equal(incremental?.riskReductionPercentagePoints,60);
 });
 test('determinism, no mutation and reordered inputs',()=>{
  const before=JSON.stringify(graph);const a=simulate(graph,base);

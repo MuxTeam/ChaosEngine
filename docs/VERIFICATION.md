@@ -13,8 +13,8 @@
 | T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | PARTIAL — synthetic engine regression passes |
 | T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | PARTIAL — synthetic calendar/DAG regression passes |
 | T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | PARTIAL — deterministic regression passes |
-| T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20 | Pending |
-| T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90 | Pending |
+| T-010 | FR-049–055 | Golden fixture 3 direct, 5 downstream, 8 total, 80%, resilience 20; risk evidence | PARTIAL — local engine fixture and Phase 3 structural regression pass; live/UI acceptance pending |
+| T-011 | FR-059–062 | Recovery fixture 1 direct, 0 downstream, 1 total, 10%, resilience 90; immutable variant and recommendations | PARTIAL — local golden comparison and risk/recovery regressions pass; live/UI acceptance pending |
 | T-012 | FR-067–072 | Save/reopen immutable run, scope revalidation, delete, authorized export | Pending |
 | T-013 | FR-069, NFR-001 | Cross-user/tenant object access denied, revoked read access hides saved metrics too | Pending |
 | T-014 | FR-076–078 | Empty scope, invalid links, 401/403/429, import limit, retry and fixture | Pending |
@@ -22,8 +22,9 @@
 | T-016 | NFR-005/007 | Benchmark 1,000 nodes / 5,000 edges; validate actual Forge cap separately | Pending |
 | T-017 | NFR-009 | Keyboard controls, text graph alternative, contrast, screen-reader labels | Pending |
 | T-018 | NFR-010 | No employee performance/skill inference, no sensitive enrichment | Pending |
-| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | Pending |
+| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL — local backend gate passes; live Jira/UI acceptance pending |
 | T-020 | FR-077 | Interrupted staging, reload, repeated request ID; no duplicate completed runs | Pending |
+| T-021 | FR-053, FR-057, FR-059–062, NFR-004/008/010/011/012 | Owner concentration, bottlenecks, shared paths, recovery validation/immutability, independent disruptions, deterministic recommendations | PASS locally; full product/live acceptance pending |
 
 ## Negative and edge cases
 
@@ -125,3 +126,11 @@ Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Run `npm.cmd run 
 Coverage: linear owner-unavailability and issue-blocked propagation; diamond branching/merge unique counts and deterministic path tie-break; disconnected cycles preserve reachability but withhold scheduling; existing cycle, completed, unassigned, missing-duration, independent recovery, reordered-input and 1,000-node/4,985-edge benchmark assertions remain active. New tests cover weekend plus holiday arithmetic, calendar-aware issue delay, owner-unavailable and blocked releases, scenario preview/validation, malformed calendar input and non-mutating versioned snapshot graph input.
 
 Final `npm.cmd run check` on Node 24.24.0 / npm 11.20.0: PASS; ESLint PASS; 33/33 tests PASS, zero failed/cancelled/skipped/todo; strict TypeScript PASS; Vite production build PASS (155 modules); `git diff --check` PASS. Existing 1,000-node / 4,985-edge test benchmark measured 20.4 ms in this run. Live Jira/Forge acceptance remains DEFERRED. UI calendar controls and an additional resolver preview operation are outside this Developer 1 engine checkpoint. No live Jira verification or release readiness is claimed.
+
+## Developer 1 Phase 3 local risk and recovery checkpoint
+
+Environment: Windows x64, isolated Node 24.24.0 / npm 11.20.0. Implementation extends the existing deterministic engine; no dependency, lockfile, manifest or frontend file changed. Five additive resolver operations are documented; all use the existing authorized-snapshot helper and `Envelope<T>`. Resolver behavior is source-reviewed and strict-typechecked, but Forge invocation/live authorization remains deferred.
+
+Phase 3 regressions: counterfactual owner concentration and per-issue bottlenecks; shared diamond merge exposure without double counting; direct/downstream evidence paths; conditional schedule unavailability on missing estimates; frozen recovery variant and source-scenario immutability; same-disruption/calendar comparison; independent blocked disruption preservation; invalid overlay rejection; stable recommendations and visible capacity assumptions. Golden fixture: original 8/10 (80%), A/B fallback recovery 1/10 (10%), 7 fewer issues and 70 percentage points reduction. Recommendation output is deterministic and contains fallback ownership and conditional dependency-review evidence.
+
+Final gate on Node 24.24.0 / npm 11.20.0: `npm.cmd run check` PASS (ESLint, 39/39 tests, strict TypeScript via build, Vite production build with 155 modules); separate `npm.cmd run typecheck` PASS; `npm.cmd run demo` PASS (synthetic 80%→10%, reduction 7 issues / 70 points); `git diff --check` PASS. Local 1,000-node / 4,985-edge simulation benchmark: 12.8 ms. No skipped or failed tests. No Forge login, registration, deployment, installation or live Jira operation was run; these remain DEFERRED. Existing five high dependency advisories remain unresolved and are a release blocker; package graph was not changed.

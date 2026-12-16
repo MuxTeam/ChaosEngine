@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Developer 1 Phase 3 local risk and recovery engine
+
+- Extended the existing deterministic engine with owner-concentration and dependency-bottleneck counterfactuals, shared dependency evidence, direct/downstream exposure and conditional scheduling impacts.
+- Added frozen recovery variants, same-snapshot outcome comparison and deterministic fallback/dependency-review recommendations. Recommendations state capacity and availability assumptions and do not score people or modify Jira.
+- Added five additive, authorized resolver contracts and typed DTOs for risk, bottlenecks, recovery creation, comparison and recommendations; prior calls and the `Envelope<T>` contract remain compatible. Engine version is 0.3.0.
+- Added Phase 3 regression tests. Local Node 24 gate: lint, strict typecheck, production build and 39/39 tests pass; golden recovery is 80%→10%, a 70-point reduction. Live Forge/Jira and UI acceptance remain deferred/pending; dependency advisories remain a release blocker.
+
 ## Unreleased — Developer 1 Phase 2 local simulation engine
 
 - Extended the existing engine with optional validated working calendars, deterministic business-day/date calculation, explicit baseline and disruption schedules, and scenario preview.

@@ -69,7 +69,7 @@ Adapt to actual Forge scaffold; avoid a second app, fake production data source 
 
 ### Starting point
 
-Phase 0 live operations remain DEFERRED to final integration. Phase 1 completed locally on the platform branch. Developer 1 Phase 2 is now complete locally: deterministic impacts/paths, scenario preview, optional validated working calendar and business-day dates, baseline/disruption timing, cycle and missing-duration handling. Final gate is recorded in VERIFICATION. Engine changes add no Forge/React dependency and retain existing resolver payloads. Stop before Phase 3.
+Phase 0 live operations remain DEFERRED to final integration. Developer 1 Phases 1 and 2 completed locally. Developer 1 Phase 3 is now complete locally: deterministic ownership concentration and dependency bottleneck analysis, evidence paths/shared dependencies, immutable recovery variants, same-snapshot comparison and deterministic recommendations. The golden scenario computes 80% original, 10% recovered and a 70-point reduction. Five backward-compatible resolver contracts are documented for Developer 2. Local verification is recorded in VERIFICATION; Forge/Jira and UI acceptance remain DEFERRED/pending. No new dependency or frontend change. Stop before Phase 4.
 
 Reuse the existing 38-file source starter. Local lint, 24 tests, strict typecheck/build and synthetic CLI demo passed. The engine, adapter, bounded current snapshot store, resolvers and React sample UI exist. Live Forge registration, actual Jira API/permissions and UI browser smoke are not verified. Current code is partial; do not recreate it or mark FR complete on the strength of a local mock.
 

@@ -1,5 +1,5 @@
 # Resolver and domain contracts
-Version 0.1.0 — implemented handoff and proposed target
+Version 0.1.0 — implemented handoff through simulation engine 0.3.0; proposed target
 
 ## Phase 0 handoff — implemented interface
 
@@ -18,6 +18,24 @@ Use `@forge/bridge.invoke(name, payload)` from the installed project page. The r
 
 The actual envelope is `Envelope<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } }`. There is no top-level warnings array, correlation ID or retryable field. Graph and simulation warnings are inside their respective data objects. Forge invocation/consent failures may reject the bridge promise before an envelope is available; callers must handle rejection too.
 
+## Phase 3 handoff — implemented additive contracts
+
+All operations below use the existing `invoke`/`Envelope<T>` bridge contract. Each resolver calls the same project authorization and per-issue access revalidation as `runScenario`; request payloads cannot select another project or caller. Outputs contain only data from that authorized immutable snapshot. These operations recalculate in memory and do not persist additional snapshots or mutate Jira. Developer 2 should confirm UI wiring against these contracts before use.
+
+| Operation | Request | `data` on success |
+|---|---|---|
+| `analyzeStructuralRisk` | `{ snapshotId: string, scenario: Scenario }` | `RiskAnalysis` |
+| `identifyBottlenecks` | `{ snapshotId: string, scenario: Scenario }` | `StructuralRisk[]` (dependency bottlenecks only) |
+| `createRecoveryVariant` | `{ snapshotId: string, scenario: Scenario, overlays: Overlay \| Overlay[] }` | `RecoveryVariant` |
+| `compareRecovery` | `{ snapshotId: string, scenario: Scenario, recoveryScenario?: Scenario }` | `{ original: Simulation, recovery: Simulation, comparison: Comparison }`; omitting `recoveryScenario` retains the prior behavior, using `scenario` as recovery and its overlay-free form as original |
+| `getRecoveryRecommendations` | `{ snapshotId: string, scenario: Scenario }` | `RecommendationSet` |
+
+`RiskAnalysis` includes engine version, deterministic sorted risks and warnings. Each `StructuralRisk` identifies ownership concentration or a blocking dependency bottleneck; provides direct and downstream IDs, impact paths, shared downstream merge IDs, blast radius, and positive conditional schedule shifts or an explicit unavailable reason. `assignedIssueCount` is populated only for ownership rows and is `null` for dependency bottlenecks. Ownership counts and modeled consequences are structural information, not employee scores.
+
+`RecoveryVariant` is a fresh validated/frozen scenario copy with sorted changed issue IDs and capacity/availability assumptions. Reassignment only affects hypothetical owner-unavailability seeds; it does not remove an independent `issue-blocked` or delay seed. `compareRecovery` requires matching disruption and schedule assumptions and evaluates both results on the one authorized snapshot, reporting absolute issue count and percentage-point blast-radius reductions. The golden fixture yields 80% original, 10% recovery and 70 percentage points when A and B are assigned to the abstract fallback.
+
+`RecommendationSet` is deterministically ordered. Fallback ownership suggestions use a deterministic marginal-reduction rule and state that fallback capacity/availability is assumed. Dependency-review suggestions include propagation paths and quantify no reduction unless a dependency is explicitly modeled. No recommendation infers employee productivity, competence or suitability. Live Forge/Jira behavior and UI integration are still DEFERRED/pending.
+
 Actual DTOs and validation:
 
 - `Snapshot`: `{ id, projectKey, createdAt, schemaVersion, contentHash, issueCount, edgeCount, complete: true, graph }`; graph contains normalized issues, typed edges and data-quality warnings. Metadata fields are optional in the shared type for compatibility with existing synthetic/UI snapshot producers; the resolver's imports always populate them. `contentHash` is SHA-256 over project and canonical sorted graph content, excluding generated ID/time. Import versions are immutable and stored at a caller/project/snapshot-ID scoped key; refresh creates a new ID and preserves earlier snapshots. There is not yet a history-list resolver or snapshot garbage collection.
@@ -34,13 +52,13 @@ Authorization and limits:
 - Project lookup is a user-scoped GET; searches and access revalidation use user-scoped `POST /rest/api/3/search/jql`. There is no `asApp()` fallback or Jira mutation. KVS provides app/installation isolation; the app additionally hashes caller/project into a private storage key.
 - Import accepts optional validated JQL, capped at 2,000 characters and rejects control characters and ORDER BY. The adapter groups it as `(<user JQL>) AND project = "<trusted resolver project>"`; it does not interpolate the project key from the payload. Returned issue keys are checked against the active project and any mismatch fails closed. Search requests use 50 results per page, a 20-page bound and a 200-unique-issue cap. Missing/repeated continuation tokens and incomplete/oversized imports fail before saving. Snapshots exceeding 180,000 UTF-8 JSON bytes are rejected. HTTP 429/502/503/504 receive at most three attempts with 250/500 ms backoff; authorization and other errors are not retried.
 - Historical snapshots coexist under caller/project/snapshot-ID keys. Run, compare and export recheck project access and every stored issue before returning details or aggregates. Failed revalidation hides the entire result. Deletion checks the caller-scoped record and snapshot ID, then deletes only that record; it does not return Jira content or require continued Jira access. There is not yet history listing or retention cleanup.
-- Domain errors currently include `INVALID_INPUT`, `ACCESS_DENIED`, `NOT_FOUND`, `RATE_LIMITED`, `UPSTREAM`, `LIMIT_EXCEEDED`. Unexpected errors become `OPERATION_FAILED` with a generic message. There is no automatic retry or run idempotency contract yet.
+- Domain errors currently include `INVALID_INPUT`, `ACCESS_DENIED`, `NOT_FOUND`, `RATE_LIMITED`, `UPSTREAM`, `LIMIT_EXCEEDED` and `INCOMPATIBLE_MODEL` for recovery assumption mismatches. Unexpected errors become `OPERATION_FAILED` with a generic message. There is no automatic retry or run idempotency contract yet.
 
-Local engine/adapter tests and a synthetic browser flow are evidence for this subset only; they do not verify Forge invocation, KVS tenant isolation or Jira permissions. Live Forge work is DEFERRED by user until the final integration milestone. Phase 2 extends the pure engine while keeping the resolver operation envelope backward-compatible.
+Local engine/adapter tests and a synthetic browser flow are evidence for this subset only; they do not verify Forge invocation, KVS tenant isolation or Jira permissions. Live Forge work is DEFERRED by user until the final integration milestone. Phases 2 and 3 extend the pure engine and keep the resolver operation envelope backward-compatible.
 
 ## Proposed target — not the current bridge contract
 
-This is the target logical Forge resolver interface, not an external REST API. The current starter implements getContext, importProject, runScenario, compareRecovery, exportScenario and deleteSnapshot as a smaller subset; proposed operations below are not all implemented. Validate input at runtime with a schema library. Trusted installation, user and project context come from Forge and server-side authorization, not request bodies. Use opaque IDs; every lookup enforces record access.
+This is the target logical Forge resolver interface, not an external REST API. The current implementation provides the six original operations plus the five Phase 3 additions above; other proposed operations below are not yet implemented. Runtime validation currently uses the existing domain validators without adding a schema dependency. Trusted installation, user and project context come from Forge and server-side authorization, not request bodies. Use opaque IDs; every lookup enforces record access.
 
 ## Resolver operations
 

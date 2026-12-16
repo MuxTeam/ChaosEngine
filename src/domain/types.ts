@@ -32,4 +32,27 @@ export type Simulation = { engineVersion: string; metrics: Metrics; impacts: Imp
 export type Snapshot = { id: string; projectKey: string; createdAt: string; schemaVersion?: number; contentHash?: string; issueCount?: number; edgeCount?: number; complete?: true; graph: Graph };
 export type Run = { id: string; snapshotId: string; projectKey: string; scenario: Scenario; result: Simulation; createdAt: string };
 export type Comparison = { original: Metrics; recovery: Metrics; reductionCount: number; reductionPercentagePoints: number | null };
+export type DeepReadonly<T> = T extends readonly (infer Item)[] ? readonly DeepReadonly<Item>[] : T extends object ? { readonly [Key in keyof T]: DeepReadonly<T[Key]> } : T;
+export type StructuralRisk = {
+  kind: 'ownership-concentration' | 'dependency-bottleneck';
+  subjectRef: string;
+  assignedIssueCount: number | null;
+  directExposure: string[];
+  downstreamExposure: string[];
+  blastRadiusPct: number | null;
+  evidencePaths: { issueId: string; path: string[] }[];
+  sharedDependencyIds: string[];
+  conditionalSchedulingImpact: { issueIds: string[] } | { unavailableReason: string };
+};
+export type RiskAnalysis = { engineVersion: string; risks: StructuralRisk[]; warnings: string[] };
+export type RecoveryVariant = { scenario: DeepReadonly<Scenario>; changedIssueIds: readonly string[]; assumptions: readonly string[] };
+export type RecoveryRecommendation = {
+  kind: 'fallback-ownership' | 'dependency-review';
+  issueIds: string[];
+  explanation: string;
+  evidencePaths: { issueId: string; path: string[] }[];
+  riskReductionPercentagePoints: number | null;
+  assumptions: string[];
+};
+export type RecommendationSet = { engineVersion: string; recommendations: RecoveryRecommendation[]; warnings: string[] };
 export type Envelope<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };

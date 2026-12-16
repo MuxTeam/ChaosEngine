@@ -1,8 +1,8 @@
 # Requirements Traceability
 
-Locally implemented subset is PARTIAL pending full acceptance/live integration; P1/P2 are DEFERRED. No product-level VERIFIED claim. Update each row with evidence.
+Locally implemented subset remains PARTIAL pending full acceptance/live integration; P1/P2 requirements outside completed local scope remain DEFERRED. No product-level VERIFIED claim.
 
-Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12da5e6`): local lint, 19 tests, strict typecheck/build and synthetic browser smoke pass. See VERIFICATION for commands. Live integration is DEFERRED by user until the final milestone. API_CONTRACTS records the six existing resolvers for Developer 2; counterpart review is pending. No requirement is promoted to VERIFIED by documentation or synthetic checks. Five high-severity dependency audit findings remain open; no Phase 1 work is included.
+Developer 1 Phase 3 local checkpoint (16 December 2026, successor of `f36a334`): structural risk, recovery and recommendation regressions plus existing connector/engine suite pass under the Node 24 gate. See VERIFICATION. Live integration is DEFERRED by user until final milestone; no product requirement is marked VERIFIED from mocks. Five high-severity dependency audit findings remain open; see VERIFICATION.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
@@ -58,16 +58,16 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | FR-050 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
 | FR-051 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
 | FR-052 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
-| FR-053 | P0 | MISSING | T-010 | — |
+| FR-053 | P0 | PARTIAL | T-010, T-021 | Deterministic owner-concentration and single-issue counterfactuals with path evidence; live/data-quality acceptance pending |
 | FR-054 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
 | FR-055 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
 | FR-056 | P1 | DEFERRED | Define when prioritized | — |
-| FR-057 | P1 | DEFERRED | Define when prioritized | — |
+| FR-057 | P1 | PARTIAL | T-021 | Bottlenecks sorted by modeled blast radius and lexicographic tie-break; broader UI and live acceptance pending |
 | FR-058 | P1 | DEFERRED | Define when prioritized | — |
-| FR-059 | P0 | PARTIAL | T-011 | Local source/tests; live/full gate pending |
-| FR-060 | P0 | PARTIAL | T-011 | Local source/tests; live/full gate pending |
-| FR-061 | P0 | PARTIAL | T-011 | Local source/tests; live/full gate pending |
-| FR-062 | P0 | MISSING | T-011 | — |
+| FR-059 | P0 | PARTIAL | T-011, T-021 | Fresh frozen recovery variant and regression that source scenario remains unchanged; UI/persisted acceptance pending |
+| FR-060 | P0 | PARTIAL | T-011, T-021 | Snapshot-authorized alternative owner/fallback validated; hypothetical only; actual capacity/availability unverified |
+| FR-061 | P0 | PARTIAL | T-011, T-021 | Same graph/disruption/calendar compared; absolute issue and percentage-point reduction; golden 80%→10%→70pp |
+| FR-062 | P0 | PARTIAL | T-021 | Deterministic fallback and dependency-review suggestions with evidence paths and assumptions; UI acceptance pending |
 | FR-063 | P1 | DEFERRED | Define when prioritized | — |
 | FR-064 | P1 | DEFERRED | Define when prioritized | — |
 | FR-065 | P1 | DEFERRED | Define when prioritized | — |
@@ -89,12 +89,12 @@ Developer 1 Phase 0 checkpoint (16 December 2026, unchanged source baseline `12d
 | NFR-001 | P0 | PARTIAL | T-004, T-013 | Local hidden-boundary/scoped-key/access-denial tests pass; live isolation blocked; dependency audit FAIL |
 | NFR-002 | P0 | PARTIAL | T-015 + scope audit | Manifest read:jira-work + storage:app reviewed; Forge lint blocked by missing app ID; live least privilege pending |
 | NFR-003 | P0 | PARTIAL | T-007, T-015 | Existing immutability tests and user-scoped GET/read-only search review pass; transport-spy/live acceptance pending |
-| NFR-004 | P0 | PARTIAL | T-009 | Stable sorted traversal and repeat/reordered-input regression pass |
+| NFR-004 | P0 | PARTIAL | T-009, T-021 | Stable sorted risk/recommendation output and repeated-run regression pass |
 | NFR-005 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
 | NFR-006 | P0 | PARTIAL | T-002, T-014 | Pagination bounds and transient 429/502/503/504 retry tests pass; live behavior deferred |
 | NFR-007 | P0 | PARTIAL | T-016 | Node 24.24.0 + CLI 16.2.0 locally verified; runtime/KVS docs reviewed; deployment/Forge benchmark blocked |
-| NFR-008 | P0 | PARTIAL | T-009, T-010 | Canonical paths, metric split, calendar assumptions and missing-data warnings in engine outputs |
+| NFR-008 | P0 | PARTIAL | T-009, T-010, T-021 | Canonical risk paths, direct/downstream split, shared joins, conditional schedule limitation and assumptions are explicit |
 | NFR-009 | P0 | PARTIAL | T-017 | Local source/tests; live/full gate pending |
-| NFR-010 | P0 | PARTIAL | T-018 | Local source/tests; live/full gate pending |
-| NFR-011 | P0 | PARTIAL | T-019 | 24/24 tests, lint/typecheck/build and synthetic Chrome smoke pass; real Jira E2E blocked |
-| NFR-012 | P0 | PARTIAL | T-019 | Existing strict TypeScript/single-engine boundaries preserved; implemented API documented; live/full gate pending |
+| NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
+| NFR-011 | P0 | PARTIAL | T-019, T-021 | 39/39 tests, lint, strict typecheck and production build pass; live Jira E2E deferred |
+| NFR-012 | P0 | PARTIAL | T-019, T-021 | Strict TypeScript, additive documented resolver contracts and single existing engine; live/full acceptance pending |

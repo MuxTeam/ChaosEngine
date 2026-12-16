@@ -12,6 +12,7 @@
 | ADR-008 | Deferred | Exact runtime, scopes, storage caps, graph library | Validate in Phase 0 rather than inventing versions |
 | ADR-009 | VERIFIED locally; live BLOCKED | Preserve `nodejs24.x`, existing source and dependency graph during Phase 0; use isolated Node 24.24.0 and CLI 16.2.0 | Official manifest reference supports Node 24; local checks pass. Registration/site provisioning are explicitly deferred to the user; manifest lint cannot pass without a real app ID. |
 | ADR-010 | VERIFIED source handoff; counterpart review pending | Document the six current resolver operations separately from target contracts | UI must consume actual `Envelope`, `Scenario`, `Snapshot` and result types without assuming run history, custom JQL or target error metadata exists. No API behavior changed. |
+| ADR-011 | VERIFIED locally; Forge/UI acceptance pending | Compute structural counterfactuals and recommendations by reusing the deterministic simulation engine on the same authorized graph; return frozen, non-persisted recovery variants | Preserves one engine and immutable snapshot assumptions, bounds storage growth, makes every risk traceable, and avoids Jira writes or personnel suitability claims. |
 
 Update a decision only when new evidence or approved scope changes justify it; record the reason and impact.
 

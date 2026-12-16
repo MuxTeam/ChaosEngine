@@ -6,7 +6,8 @@ import { DomainError, record, safeId, parseScenario } from '../domain/validation
 import type { Envelope, Snapshot } from '../domain/types.ts';
 import { importProject, verifyCurrentAccess, jqlProject, withRetries, type Search } from '../jira/adapter.ts';
 import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snapshotKey, type SnapshotStore } from '../storage/snapshot.ts';
-import { simulate, compare } from '../engine/simulation.ts';
+import { simulate } from '../engine/simulation.ts';
+import { analyzeStructuralRisk, compareRecovery as compareRecoveryOnGraph, createRecoveryVariant, generateRecommendations, identifyBottlenecks } from '../engine/risk.ts';
 import { exportCsv } from '../reporting/report.ts';
 
 const resolver=new Resolver();
@@ -61,9 +62,24 @@ resolver.define('runScenario',({context,payload})=>guard(async()=>{
 resolver.define('compareRecovery',({context,payload})=>guard(async()=>{
   const {snapshot,p}=await authorizedSnapshot(context,payload);
   const scenario=parseScenario(p.scenario,snapshot.graph);
-  const base={...scenario,overlays:[]};
-  const original=simulate(snapshot.graph,base),recovery=simulate(snapshot.graph,scenario);
-  return {original,recovery,comparison:compare(original,recovery)};
+  const recoveryScenario=p.recoveryScenario===undefined?scenario:parseScenario(p.recoveryScenario,snapshot.graph);
+  return compareRecoveryOnGraph(snapshot.graph,scenario,recoveryScenario);
+}));
+resolver.define('analyzeStructuralRisk',({context,payload})=>guard(async()=>{
+  const {snapshot,p}=await authorizedSnapshot(context,payload);
+  return analyzeStructuralRisk(snapshot.graph,p.scenario);
+}));
+resolver.define('identifyBottlenecks',({context,payload})=>guard(async()=>{
+  const {snapshot,p}=await authorizedSnapshot(context,payload);
+  return identifyBottlenecks(snapshot.graph,p.scenario);
+}));
+resolver.define('createRecoveryVariant',({context,payload})=>guard(async()=>{
+  const {snapshot,p}=await authorizedSnapshot(context,payload);
+  return createRecoveryVariant(snapshot.graph,p.scenario,p.overlays);
+}));
+resolver.define('getRecoveryRecommendations',({context,payload})=>guard(async()=>{
+  const {snapshot,p}=await authorizedSnapshot(context,payload);
+  return generateRecommendations(snapshot.graph,p.scenario);
 }));
 resolver.define('exportScenario',({context,payload})=>guard(async()=>{
   const {snapshot,p}=await authorizedSnapshot(context,payload);
