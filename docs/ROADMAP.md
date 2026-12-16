@@ -69,6 +69,8 @@ Adapt to actual Forge scaffold; avoid a second app, fake production data source 
 
 ### Starting point
 
+Phase 0 checkpoint, 16 December 2026: Developer 1 reconfirmed all 19 tests, strict typecheck/build and synthetic browser flow; installed CLI 16.2.0 and isolated Node 24.24.0. Source, manifest and package graph are unchanged. The actual six-operation API handoff is documented in API_CONTRACTS; Developer 2 review remains pending. At user direction, live registration/authentication/deployment/installation and G1 are DEFERRED until final integration. Forge lint rejects the missing app ID. Five high-severity baseline dependency findings remain unresolved. See PROJECT_STATE/VERIFICATION; Developer 1 Phase 1 is active.
+
 Reuse the existing 38-file source starter. Local lint, 19 tests, strict typecheck/build and synthetic CLI demo passed. The engine, adapter, bounded current snapshot store, resolvers and React sample UI exist. Live Forge registration, actual Jira API/permissions and UI browser smoke are not verified. Current code is partial; do not recreate it or mark FR complete on the strength of a local mock.
 
 ### Developer allocation

@@ -4,7 +4,7 @@
 
 | Test ID | Coverage | Expected result | State |
 |---|---|---|---|
-| T-001 | FR-001–004 | Installed app opens inside permitted Jira project; server validates user/project context | Pending |
+| T-001 | FR-001–004 | Installed app opens inside permitted Jira project; server validates user/project context | DEFERRED by user to final integration milestone |
 | T-002 | FR-005–009 | Valid JQL and pagination; malformed query rejected; immutable refresh | Pending |
 | T-003 | FR-011–018 | Correct link direction; no propagation via hierarchy/unrelated links; completed excluded | Pending |
 | T-004 | FR-016, NFR-001 | Restricted endpoint creates anonymous boundary; no identifier leaks | Pending |
@@ -52,7 +52,9 @@ Next action:
 
 Link verification output to FR IDs and never record real secrets, raw private work data or authorization tokens. The fixture is synthetic; it does not establish real Jira compatibility.
 
-## Actual source verification — 16 December 2026
+## Imported starter verification — 16 December 2026
+
+Historical evidence supplied with the starter; the Phase 0 rerun below supersedes its environment and Git/browser/tooling status.
 
 Node 24.24.0 / npm 11.21.3; npm dependency installation completed with lockfile.
 
@@ -70,3 +72,42 @@ Node 24.24.0 / npm 11.21.3; npm dependency installation completed with lockfile.
 Tests cover actual local engine and adapter functions with synthetic data: chain/diamond, cycle, missing duration, parallel timing, unknown links, completed issues, invalid values, independent block, CSV, pagination, project scope, scoped storage and reauthorization logic. The Jira API adapter uses injected test responses; live access, cross-user and cross-installation effects must be confirmed on Jira. No live work items were mutated.
 
 Storage: pre-source document package 36,956 bytes; dependency installation and build are temporary and excluded from archive/Git. Source package ships lockfile but no node_modules, dist, private data or credentials.
+
+## Developer 1 Phase 0 local checkpoint — 16 December 2026
+
+**Phase 0 local checks VERIFIED; live G1 DEFERRED by user to final integration milestone.** User confirmed that the app has never been registered and no development site exists. User will authenticate Forge and provision the site manually and explicitly requested preservation of source and manifest. No registration, deployment, installation or live Jira claim is made. Developer 1 Phase 1 is active.
+
+Environment: Windows 10 x64 / PowerShell. Starting clean `main` matched fetched `origin/main` at `12da5e6a062e389d41ab9b11055dac14e266cdf9`; branch `dev/platform-engine/phase-0` starts there. Application source, manifest, package/lockfile, tests and frontend remain unchanged. Initial host Node 26.13.1 / npm 11.20.0 also passed `npm.cmd run check`; final gate used isolated Node 24.24.0 matching `nodejs24.x`. No execution-policy change was needed; Windows `.cmd` shims avoid blocked `.ps1` wrappers.
+
+Tooling setup outside Git:
+
+- `npm.cmd install -g @forge/cli@latest`: exit 0, installed CLI 16.2.0; no repository dependency change. `forge.cmd --version`: exit 0 on Node 24.
+- Downloaded the official Node 24.24.0 Windows x64 ZIP and compared SHA-256 with `https://nodejs.org/dist/v24.24.0/SHASUMS256.txt`: `97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc`, matched. Extracted under `%LOCALAPPDATA%/ChaosEngineTools/node-v24.24.0-win-x64`; did not replace system Node. Prepend that directory to the current process PATH to reproduce the final gate.
+- Forge's first non-interactive invocation requested a usage-analytics setting; `forge.cmd settings set usage-analytics false` completed successfully. Retried lint without changing the manifest.
+
+| Command / check | Exit | Result / evidence |
+|---|---|---|
+| `npm.cmd ci` | 0 | 226 packages installed from the unchanged canonical lockfile; five high-severity audit findings; iframe-resizer postinstall approval warning retained, no blanket approval |
+| `npm.cmd run check` under Node 24.24.0 / npm 11.20.0 | 0 | Existing lint PASS; 19/19 tests PASS, zero failed/cancelled/skipped/todo; `build` runs strict `tsc --noEmit` then Vite 8.4.4 production build, 155 modules |
+| Existing synthetic benchmark in `npm test` | 0 | 1,000 nodes / 4,985 edges / 43.4 ms, under the 2 s local target; not a Forge invocation benchmark |
+| `npm.cmd run demo` under Node 24 | 0 | Synthetic original: 3 direct, 5 downstream, 8/10 impacted, 80%; recovery: 1/10, 10%; reduction 7 issues / 70 percentage points |
+| `forge.cmd --version` under Node 24 | 0 | 16.2.0 |
+| `forge.cmd lint --non-interactive` under Node 24 | 1 | BLOCKED: `Invalid app details in the manifest.yml file. Register your app by running forge register.` No fabricated ID or successful manifest-validation claim |
+| Registration / development deploy / install / real Jira auth and permissions | — | DEFERRED by user until final integration; no live site, app ID, deployment version or installation evidence exists |
+| `npm.cmd audit --json` | 1 | FAIL: 5 high package findings, 0 critical, from ProseMirror paste-handling XSS below; graph preserved |
+| Synthetic browser smoke against production preview | 0 | Headless Chrome 159.0.8154.58; sample → 3 direct / 5 downstream / 80% → fallback on DEMO-A/B → 10% recovery / 70-point reduction → CSV containing DEMO-C; zero page errors |
+| `git diff --exit-code -- src static tests manifest.yml package.json package-lock.json` | 0 | No application, frontend, test, manifest or dependency changes |
+
+Browser reproduction: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort`, then run `%LOCALAPPDATA%/ChaosEngineTools/browser-smoke/smoke.cjs` with Node 24. The temporary harness uses `playwright-core` installed outside the repository and existing `C:/Program Files/Google/Chrome/Application/chrome.exe`; it clicks Load sample, Run simulation, DEMO-A/B checkboxes, Compare recovery and Export impact CSV, asserting the values in the table. The browser harness/downloads are local generated verification artifacts, not app dependencies or Jira evidence. No installed-project browser, visual/accessibility acceptance or consent flow was tested.
+
+Security/source review: both Jira call sites use `api.asUser().requestJira` with safe routes. Project GET and enhanced JQL search POST are read-only; manifest scopes are exactly `read:jira-work` and `storage:app`. No `asApp()` fallback or Jira issue mutation is present. Run/compare/export recheck project access and every snapshot issue before disclosing results/aggregates. Caller/project storage keys and missing-access denial have existing injected tests. KVS installation isolation and authenticated context require live verification; a source review is not T-001/T-013/T-015 completion.
+
+Dependency risk: npm identifies [GHSA-c8x8-7fp4-3x9w](https://github.com/advisories/GHSA-c8x8-7fp4-3x9w), paste-handling XSS in `prosemirror-view <1.42.3`, through `@atlaskit/editor-prosemirror`, `@atlaskit/adf-schema-generator`, `@atlaskit/adf-schema` and direct dependency `@forge/bridge`. The five findings represent the affected chain, not five independent advisories. npm proposes a major downgrade to bridge 5.8.0; no force fix/downgrade was applied. Applicability and a compatible remediation remain unresolved and require shared dependency/UI review before release acceptance.
+
+Platform review: official [manifest/runtime](https://developer.atlassian.com/platform/forge/manifest-reference/) supports the preserved Node 24 runtime; [project page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-project-page/) documents project key/id context; [context security](https://developer.atlassian.com/platform/forge/app-context-security/) distinguishes resolver context from mutable browser context; [Jira requests](https://developer.atlassian.com/platform/forge/apis-reference/fetch-api-product.requestjira/) document user-scoped behavior; [KVS limits](https://developer.atlassian.com/platform/forge/limits-kvs-ce/) document installation isolation and a 240 KiB raw value cap. The starter keeps its lower 180,000-byte cap and 200-issue import cap. Documentation review does not verify actual installed permission scopes, payload sizes, invocation duration or storage behavior. Contest identity/rules/deadline were not supplied and remain unverified; no eligibility claim.
+
+Git/CI: canonical baseline push workflow [49771336583](https://github.com/MuxTeam/ChaosEngine/actions/runs/49771336583) was queried and completed successfully. This is baseline evidence, not evidence for a future checkpoint commit. Checkpoint delivery uses a normal feature-branch push and draft PR; G1 and counterpart review remain outstanding, so no merge/release. Final delivery records actual commit/PR/CI results. `git diff --check` is required again on the staged checkpoint.
+
+Storage baseline: 38 tracked files / 264,136 bytes; total workspace including `.git` 395,726 bytes before installation. First post-verification measurement: 38 tracked files / 276,252 bytes (before this final evidence/traceability text); workspace 152,861,926 bytes, including ignored `node_modules` 152,203,349 bytes and production dist 250,243 bytes. Dependency/build growth is local generated output; it is excluded from Git. Final staged source size and large-file review are recorded with delivery. Toolchain/browser harness are outside the workspace. No user files, releases or private Jira records were deleted or generated.
+
+Next action: after the user authenticates and supplies the development site/project, register this existing app once, preserve the issued ID, rerun Forge lint, deploy/install explicitly into development, record app/environment/version and test project context, caller identity/consent, permitted reads, forbidden project/issue access, revoked saved-data access and cross-user/installation isolation. Resolve the dependency risk and obtain Developer 2 compatibility review. Remain at Phase 0 until G1 has real evidence.
