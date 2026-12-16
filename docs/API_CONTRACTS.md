@@ -177,3 +177,11 @@ Run lifecycle: CREATED → RUNNING → COMPLETED or FAILED; a failed run is neve
 - A run result is produced by engine, never supplied as truth by browser.
 - Comparison uses same snapshot contentHash, engine version, disruption and scheduling assumptions, except declared overlays.
 - CSV export quotes text and neutralizes active spreadsheet formulas.
+
+## Phase 5A frontend integration handoff
+
+The existing Custom UI consumes the implemented operations above without adding or changing resolver payloads. The workflow uses `getContext`, `listSnapshots`, `importProject({ jql? })`, `getSnapshot`, `analyzeStructuralRisk`, `getRecoveryRecommendations`, `saveScenario`, `createRun`, `createRecoveryScenario`, `createComparison`, the `list*`/`get*`/`delete*` history operations, and `exportSavedRun`. Client-side preview calls the existing pure `previewScenario(graph, scenario)` helper; simulation, risk analysis, recovery outcomes and export data remain engine/resolver-owned.
+
+History reads follow `nextCursor` using at most two pages of 50 records, matching the local caps of 100 scenarios/runs and 50 comparisons. The snapshot catalog is bounded by the ten-snapshot storage cap. Each create call retains a request ID while retrying the same payload. Permission and operation errors render from the existing safe `Envelope<T>` error code/message. No backend contract changed in Phase 5A.
+
+The Playwright bridge implementation is test-only and is selected only by Vite's `e2e` mode. It uses synthetic fixture data and calls the existing engine/reporting modules; it is not a live Jira/API contract verification. Forge invocation, KVS isolation and Jira authorization remain DEFERRED.

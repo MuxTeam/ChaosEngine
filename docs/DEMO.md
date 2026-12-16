@@ -20,3 +20,7 @@
 The synthetic fixture in ../fixtures/golden-project.json includes the exact expected counts. Developers must map it into a dedicated Jira demo project with equivalent blocking direction and authorized users, then run the actual integration. The standalone fixture is useful for tests; it is not proof of integration.
 
 The names alpha/beta and A–Y are synthetic. Do not expose real employee data in recording. Reachability-only metrics are distinct from calendar delay estimates.
+
+## Phase 5A browser verification boundary
+
+The local Playwright workflow exercises the existing UI with synthetic `golden-project.json` data and mocked `@forge/bridge` resolver responses. It verifies UI behavior and the existing engine's golden 80% to 10% recovery result. It does not establish an installed app, real JQL compatibility, Jira permissions, Forge KVS behavior or live Jira acceptance. Those checks remain deferred to Phase 5B.

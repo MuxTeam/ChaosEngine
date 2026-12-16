@@ -1,8 +1,8 @@
 # Requirements Traceability
 
-Locally implemented subset remains PARTIAL pending full acceptance/live integration; P1/P2 requirements outside completed local scope remain DEFERRED. No product-level VERIFIED claim.
+Locally implemented subset remains PARTIAL where full product or live acceptance is pending; P1/P2 requirements outside completed local scope remain DEFERRED. Mocked browser evidence does not establish live Jira integration.
 
-Developer 1 Phase 4 local checkpoint (16 December 2026, successor of `2a23b46`): persistence/security regressions and existing connector/engine suite pass locally; live Forge/Jira authorization and storage acceptance remain DEFERRED. Requirements remain PARTIAL where product acceptance/UI/live evidence is incomplete. Five high-severity dependency audit findings remain open and block release; see VERIFICATION.
+Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI workflow, graph interaction, persistence/history, comparison and export are locally implemented and exercised by 3 Playwright tests. Jira/Forge/KVS live acceptance remains DEFERRED; five high-severity dependency findings remain release blockers. Requirement IDs and priorities are unchanged.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
@@ -24,11 +24,11 @@ Developer 1 Phase 4 local checkpoint (16 December 2026, successor of `2a23b46`):
 | FR-016 | P0 | PARTIAL | T-003, T-004 | External endpoint references omitted; count-only warning test passes |
 | FR-017 | P0 | PARTIAL | T-003 | Local source/tests; live/full gate pending |
 | FR-018 | P0 | PARTIAL | T-003 | `done` inactive; `new`/`indeterminate` active; mocked category test passes |
-| FR-019 | P0 | PARTIAL | T-005 | Local source/tests; live/full gate pending |
-| FR-020 | P0 | MISSING | T-005 | — |
+| FR-019 | P0 | PARTIAL | T-005 | React dependency graph renders authorized nodes, blocking arrows, impact states, legend and text details; T-023 browser mock PASS, live Jira pending |
+| FR-020 | P0 | PARTIAL | T-005, T-023 | Search, status/impact filters, zoom, keyboard navigation, selection and issue evidence detail covered by mocked browser verification; pan/large live graph acceptance pending |
 | FR-021 | P1 | DEFERRED | Define when prioritized | — |
 | FR-022 | P1 | DEFERRED | Define when prioritized | — |
-| FR-023 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-023 | P0 | PARTIAL | T-006 | Three-step snapshot/scenario review/run wizard calls existing resolvers; T-023 mocked workflow PASS; live project acceptance pending |
 | FR-024 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
 | FR-025 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
 | FR-026 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
@@ -36,8 +36,8 @@ Developer 1 Phase 4 local checkpoint (16 December 2026, successor of `2a23b46`):
 | FR-028 | P1 | DEFERRED | Define when prioritized | — |
 | FR-029 | P1 | DEFERRED | Define when prioritized | — |
 | FR-030 | P1 | DEFERRED | Define when prioritized | — |
-| FR-031 | P0 | PARTIAL | T-006 | Validated disruption IDs/durations and optional calendar; edge-case tests pass; full acceptance pending |
-| FR-032 | P0 | PARTIAL | T-006 | Local source/tests; live/full gate pending |
+| FR-031 | P0 | PARTIAL | T-006 | Form bounds and required targets are enforced; engine validates full scenario/calendar inputs; T-023 browser workflow plus engine regressions pass; live acceptance pending |
+| FR-032 | P0 | PARTIAL | T-006 | Preview shows seeds, eligible count, warnings, structural risks and recommendations before save/run; T-023 mocked browser PASS |
 | FR-033 | P0 | PARTIAL | T-006 | Optional explicit working week/holidays and business-day arithmetic; UI configuration pending |
 | FR-034 | P1 | DEFERRED | Define when prioritized | — |
 | FR-035 | P0 | PARTIAL | T-007 | Pure engine consumes caller-supplied graph/scenario only; snapshot immutability regression passes |
@@ -54,36 +54,36 @@ Developer 1 Phase 4 local checkpoint (16 December 2026, successor of `2a23b46`):
 | FR-046 | P1 | DEFERRED | Define when prioritized | — |
 | FR-047 | P1 | DEFERRED | Define when prioritized | — |
 | FR-048 | P2 | DEFERRED | Define when prioritized | — |
-| FR-049 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
-| FR-050 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
-| FR-051 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
-| FR-052 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-049 | P0 | PARTIAL | T-010 | Results panel formats engine direct/downstream/unique metrics; T-023 golden browser flow PASS using existing engine through mock |
+| FR-050 | P0 | PARTIAL | T-010 | Blast-radius denominator and percentage shown from engine metrics; T-023 golden browser flow PASS; live project data pending |
+| FR-051 | P0 | PARTIAL | T-010 | Dependency graph and impact table show direct/downstream classification and evidence path; T-023 browser PASS |
+| FR-052 | P0 | PARTIAL | T-010 | Scenario results display reachability/timing caveat and limitations from engine output; T-023 browser PASS for golden scenario; broader cases pending |
 | FR-053 | P0 | PARTIAL | T-010, T-021 | Deterministic owner-concentration and single-issue counterfactuals with path evidence; live/data-quality acceptance pending |
-| FR-054 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
-| FR-055 | P0 | PARTIAL | T-010 | Local source/tests; live/full gate pending |
+| FR-054 | P0 | PARTIAL | T-010 | Risk analysis resolver output is shown with evidence; T-023 mocked browser PASS; live data acceptance pending |
+| FR-055 | P0 | PARTIAL | T-010 | Deterministic recommendations and explicit capacity assumption shown; browser workflow uses existing recommendation resolver via test mock |
 | FR-056 | P1 | DEFERRED | Define when prioritized | — |
 | FR-057 | P1 | PARTIAL | T-021 | Bottlenecks sorted by modeled blast radius and lexicographic tie-break; broader UI and live acceptance pending |
 | FR-058 | P1 | DEFERRED | Define when prioritized | — |
 | FR-059 | P0 | PARTIAL | T-011, T-021 | Fresh frozen recovery variant and regression that source scenario remains unchanged; UI/persisted acceptance pending |
 | FR-060 | P0 | PARTIAL | T-011, T-021 | Snapshot-authorized alternative owner/fallback validated; hypothetical only; actual capacity/availability unverified |
-| FR-061 | P0 | PARTIAL | T-011, T-021 | Same graph/disruption/calendar compared; absolute issue and percentage-point reduction; golden 80%→10%→70pp |
+| FR-061 | P0 | PARTIAL | T-011, T-021 | Persisted recovery and comparison use existing resolver contracts; T-023 golden browser result 80% to 10%, 70 pp; live acceptance pending |
 | FR-062 | P0 | PARTIAL | T-021 | Deterministic fallback and dependency-review suggestions with evidence paths and assumptions; UI acceptance pending |
 | FR-063 | P1 | DEFERRED | Define when prioritized | — |
 | FR-064 | P1 | DEFERRED | Define when prioritized | — |
 | FR-065 | P1 | DEFERRED | Define when prioritized | — |
 | FR-066 | P2 | DEFERRED | Define when prioritized | — |
 | FR-067 | P0 | PARTIAL | T-012, T-022 | Immutable saved scenario/run/result persistence and idempotency regressions pass; Forge storage acceptance pending |
-| FR-068 | P0 | PARTIAL | T-012, T-022 | Scoped snapshot/scenario/run/comparison history and retrieval implemented; UI reopen/history acceptance pending |
+| FR-068 | P0 | PARTIAL | T-012, T-022 | Snapshot/scenario/run/comparison lists, reopen, paging (two bounded 50-record pages), delete actions use existing resolvers; T-023 browser PASS |
 | FR-069 | P0 | PARTIAL | T-012, T-013, T-022 | Every resolver disclosure revalidates project and snapshot issue access; scoped install/site/user tests pass; live revocation/isolation pending |
 | FR-070 | P0 | PARTIAL | T-012, T-022 | Recovery variants and immutable comparisons persist on the same snapshot; full product acceptance pending |
 | FR-071 | P0 | PARTIAL | T-012, T-022 | Child deletion, referenced-snapshot guard and bounded expiry cleanup tested locally; live KVS cleanup pending |
-| FR-072 | P0 | PARTIAL | T-012, T-022 | Saved run export is recomputed after authorization; UI and live Jira export acceptance pending |
+| FR-072 | P0 | PARTIAL | T-012, T-022 | CSV download uses authorized exportSavedRun(snapshotId, runId); T-023 download PASS through mock; live authorization pending |
 | FR-073 | P1 | DEFERRED | Define when prioritized | — |
 | FR-074 | P2 | DEFERRED | Define when prioritized | — |
 | FR-075 | P2 | DEFERRED | Define when prioritized | — |
-| FR-076 | P0 | PARTIAL | T-014 | Local source/tests; live/full gate pending |
-| FR-077 | P0 | PARTIAL | T-014, T-020 | Local source/tests; live/full gate pending |
-| FR-078 | P0 | PARTIAL | T-014 | Local source/tests; live/full gate pending |
+| FR-076 | P0 | PARTIAL | T-014 | Loading, empty, safe error and permission-denied views; T-023 permission denial PASS with no snapshot data disclosure |
+| FR-077 | P0 | PARTIAL | T-014, T-020 | UI keeps create requestId across retry of same payload and reports resolver operation errors; T-023 workflow PASS, resolver idempotency regressions pass |
+| FR-078 | P0 | PARTIAL | T-014 | Snapshot completeness/data warnings and scope helper displayed; synthetic browser fixture is clearly labeled; real Jira demonstration acceptance DEFERRED |
 | FR-079 | P1 | DEFERRED | Define when prioritized | — |
 | FR-080 | P2 | DEFERRED | Define when prioritized | — |
 | NFR-001 | P0 | PARTIAL | T-004, T-013, T-022 | Scoped install/site/user/project storage tests, current-access denial and fail-closed saved reads pass locally; live isolation deferred; dependency audit FAIL |
@@ -94,7 +94,7 @@ Developer 1 Phase 4 local checkpoint (16 December 2026, successor of `2a23b46`):
 | NFR-006 | P0 | PARTIAL | T-002, T-014 | Pagination bounds and transient 429/502/503/504 retry tests pass; live behavior deferred |
 | NFR-007 | P0 | PARTIAL | T-016 | Node 24.24.0 + CLI 16.2.0 locally verified; runtime/KVS docs reviewed; deployment/Forge benchmark blocked |
 | NFR-008 | P0 | PARTIAL | T-009, T-010, T-021 | Canonical risk paths, direct/downstream split, shared joins, conditional schedule limitation and assumptions are explicit |
-| NFR-009 | P0 | PARTIAL | T-017 | Local source/tests; live/full gate pending |
+| NFR-009 | P0 | PARTIAL | T-017 | Responsive layout, named controls, selected states, graph keyboard navigation/focus and reduced-motion support; T-023 browser PASS, assistive-technology review pending |
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
-| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022 | 46/46 tests plus lint, strict typecheck and production build pass locally; live Jira E2E deferred |
-| NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | Strict TypeScript, additive persistence resolver contracts and single existing engine; live/full acceptance pending |
+| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022 | 46 unit/integration tests and 3 Playwright tests plus lint, strict typecheck and build pass locally; live Jira acceptance DEFERRED |
+| NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |

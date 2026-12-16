@@ -46,3 +46,9 @@
 
 - Added project-scoped caller JQL, cross-project result rejection, bounded retry/pagination, richer Jira normalization and warnings, and immutable content-hashed snapshot versions preserving history.
 - Added deterministic tests; final local gate 24/24 tests, lint, typecheck and production build pass. Live integration remains deferred; five high-severity dependency audit findings remain a release blocker.
+
+## Unreleased — Developer 2 Phase 5A frontend integration
+
+- Completed the existing React workflow with project-scoped JQL input, immutable snapshot selection, disruption/calendar wizard, preview, structural risk and recommendations, interactive dependency graph, persistent scenario/run/recovery/comparison history, reopen/delete, and authorized saved-run CSV download.
+- Added responsive accessible graph controls and loading, empty, resolver-error and permission-denied states. The UI consumes existing resolver contracts and the pure preview helper; backend and simulation implementations were not duplicated or changed.
+- Added Playwright browser verification using an `e2e`-mode-only bridge mock over deterministic synthetic fixture data. Live Forge/Jira integration remains deferred; five high-severity dependency audit findings remain release blockers.
