@@ -4,6 +4,8 @@ Locally implemented subset remains PARTIAL where full product or live acceptance
 
 Phase 5A final local integration checkpoint (17 December 2026, based on merged `main` `6c32fde`): frontend and backend contracts are integrated locally; Jira/Forge/KVS live acceptance remains DEFERRED. Requirement IDs and priorities are unchanged.
 
+Zero-cost policy checkpoint (17 December 2026, branch `dev/platform-engine/phase-5b-live`): permanent $0 rules and NFR-013 are documented. Cost-monitoring acceptance is BLOCKED; no MuxTeam aggregate usage snapshot, app resource baseline, or verifiable alert delivery is available. No registration or resource-consuming Forge operation is authorized under this checkpoint.
+
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
 | FR-001 | P0 | DEFERRED | T-001 | Live registration/deployment/install deferred to final integration milestone |
@@ -98,3 +100,4 @@ Phase 5A final local integration checkpoint (17 December 2026, based on merged `
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
 | NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023 | 46 unit/integration tests and 4 Playwright tests plus lint, strict typecheck, production build and dependency audit pass locally; live Jira acceptance DEFERRED |
 | NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |
+| NFR-013 | P0 | BLOCKED | T-024, T-025 | Permanent $0 policy and current official allowance/alert documentation are recorded in `docs/COST_CONTROL.md`; no live MuxTeam Developer Space usage baseline, complete aggregate monitor, alert verification, or app-level usage guard has been established. Registration agreement remains unsigned and no payment method is authorized. |

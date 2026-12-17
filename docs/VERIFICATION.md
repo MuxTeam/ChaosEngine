@@ -1,6 +1,6 @@
 # Verification and acceptance plan
 
-**Status:** Phase 5A final local gates and hosted CI pass; live Atlassian acceptance remains deferred. See dated evidence below.
+**Status:** Phase 5A local gates and hosted CI pass. Phase 5B remains BLOCKED: the project now enforces a strict $0 policy, and live resource monitoring/registration consent have not been approved or verified. See dated evidence below.
 
 | Test ID | Coverage | Expected result | State |
 |---|---|---|---|
@@ -27,6 +27,8 @@
 | T-021 | FR-053, FR-057, FR-059–062, NFR-004/008/010/011/012 | Owner concentration, bottlenecks, shared paths, recovery validation/immutability, independent disruptions, deterministic recommendations | PASS locally; full product/live acceptance pending |
 | T-022 | FR-008/009, FR-067–072, NFR-001/003/007/011/012 | Immutable versioned snapshots; scenario/run/recovery/comparison persistence; idempotency; atomic interruption recovery; scoped access; permission revocation; cleanup/deletion and bounds | Phase 4 local tests PASS; live Forge/KVS acceptance DEFERRED |
 | T-023 | FR-019/020/023/032/049-055/061/068/072/076-078, NFR-009/011/012 | Mocked browser workflow: import, graph, scenario preview/run, recovery, saved history, report download, denial, mobile/keyboard | PARTIAL - Playwright 4/4 PASS in local Chrome; bridge responses are mocked and do not verify Jira, Forge storage or live permissions |
+| T-024 | NFR-013 | Verify official current monthly allowances; capture MuxTeam Developer Space aggregate usage and all-app resource usage; confirm measurement timestamp/freshness before a live operation | BLOCKED - docs/pricing review only; no live usage data or end-to-end monitoring evidence. Do not register/deploy/run until reliable whole-space monitoring is available. |
+| T-025 | NFR-013 | Verify usage alerts and demonstrate stop gates at 50%, 70%, 80%; test projected-operation ceiling and fail-closed behavior when monitoring is stale/unavailable | BLOCKED - Forge native alerts are fixed at 50/75/90/100%; custom 70%/80% thresholds are not supported in current docs. 50% alerts require app assignment and consent. No project-specific alert delivery or app-level guard is verified. |
 
 ## Negative and edge cases
 
