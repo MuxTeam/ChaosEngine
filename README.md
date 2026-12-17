@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Phase 5B final integration blocked by resource monitoring**. Owner authorized the registration checkbox, and `forge context` recognizes app ID `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. No deployment, installation or live Jira verification exists. The strict $0 policy remains; live acceptance must project under 10% of each applicable monthly allowance and reconcile usage before/after. The resolver guard fails closed until a fresh complete usage snapshot is configured. This is not release readiness.
+> Status: v0.1.0 **Phase 5B bounded bootstrap**. Owner authorized one first development deploy/install before historical metrics; bootstrap is limited to CLI deploy/install and verification without opening the app or invoking Jira/resolvers. Existing app ID: `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. Strict $0 budget and 80% hard stop remain; 10% is the operational target. Normal live tests remain blocked until usage monitoring is established after bootstrap. This is not release readiness.
 
 ## What the MVP does
 
@@ -68,7 +68,7 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 
 ## Register and install in an authorized Jira development site
 
-**Current gate: BLOCKED.** The project has a strict $0 policy. The existing app ID is recognized; do not register another app. Do not deploy, install or run resource-consuming commands until NFR-013 is satisfied: verified current whole-MuxTeam usage monitoring and a conservative projection below 10% of each applicable allowance, with immediate pre/post checks. The owner authorized the registration checkbox but did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur. Follow the [cost-control procedure](docs/COST_CONTROL.md).
+**Current gate:** one-time first development deploy/install is authorized under the bounded bootstrap exception in `docs/COST_CONTROL.md`; no resolver/Jira call is part of bootstrap. Normal live testing remains blocked until actual usage monitoring is established. The owner did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur.
 
 1. Confirm official contest rules and current Forge runtime/quotas.
 2. Use Node.js 24 and an Atlassian account with an authorized development site.

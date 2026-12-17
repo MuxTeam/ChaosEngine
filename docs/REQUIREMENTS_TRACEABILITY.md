@@ -4,7 +4,7 @@ Locally implemented subset remains PARTIAL where full product or live acceptance
 
 Phase 5A final local integration checkpoint (17 December 2026, based on merged `main` `6c32fde`): frontend and backend contracts are integrated locally; Jira/Forge/KVS live acceptance remains DEFERRED. Requirement IDs and priorities are unchanged.
 
-Phase 5B final integration preparation (17 December 2026, branch `dev/platform-engine/phase-5b-cost-controls`): app ID is recognized by Forge CLI and manifest lint passes; no deployment/installation exists. Registration-checkbox authorization was provided, but current MuxTeam aggregate and per-resource counters, freshness, and under-10% test projection are unavailable. NFR-013 and live acceptance remain BLOCKED; no app resources were consumed in this checkpoint.
+Phase 5B bootstrap authorization (17 December 2026, branch `dev/platform-engine/phase-5b-cost-controls`): owner-authorized one-time development deploy/install is permitted before historical app metrics, with no resolver/Jira/KVS execution. The 80% limit remains mandatory; 10% is an operational target. Whole-space monitoring and normal live acceptance remain BLOCKED pending current resource counters/freshness.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
