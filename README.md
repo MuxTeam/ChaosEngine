@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Phase 5A locally verified; Phase 5B blocked by strict $0 policy**. The merged frontend/backend workflow passes 46 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. No registration agreement has been accepted; no app ID, deployment or live Jira verification exists. Phase 5B cannot resume until explicit agreement authorization and reliable whole-space cost monitoring satisfy NFR-013. This is not release readiness.
+> Status: v0.1.0 **Phase 5B registration preparation; live integration blocked by strict $0 gate**. Local verification passes 53 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. No registration agreement has been accepted; no app ID, deployment or live Jira verification exists. The new resolver usage guard fails closed until a fresh complete usage snapshot is configured. This is not release readiness.
 
 ## What the MVP does
 
@@ -99,7 +99,7 @@ src/storage/      scoped snapshot store and safe size cap
 src/resolvers/    Forge resolver wiring, user-scoped Jira requests, scenario/compare/export
 src/reporting/    formula-safe CSV export
 static/app/       React project page and explicit sample mode
-tests/            46 unit/integration and 4 mocked browser tests, including synthetic benchmark
+tests/            53 unit/integration and 4 mocked browser tests, including synthetic benchmark and cost guard
 scripts/          CLI demonstration
 .github/workflows CI check workflow (not run on GitHub yet)
 ```

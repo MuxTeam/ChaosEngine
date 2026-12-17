@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 5B registration preparation and local cost guard (17 December 2026)
+
+- Recorded owner-reported MuxTeam observations ($0 extra charges/forecast, no paid subscriptions or payment method, Chaos Engine first app) as unverified baseline; live cost gate remains blocked pending per-resource usage/freshness evidence.
+- Added a resolver-wide fail-closed usage guard with freshness and whole-space checks, conservative per-operation reservations, an expiring installation-local KVS ledger and an 80% inclusive stop. Added five targeted local regression tests.
+- No Forge registration, agreement acceptance, deployment, installation, alert configuration or Jira request occurred. No app ID exists; live usage variable is unset so resolvers block.
+
 ## Unreleased — Permanent zero-cost policy (17 December 2026)
 
 - Added binding $0 project rules to AGENTS.md and added P0 NFR-013 for whole-MuxTeam usage monitoring, 80% resource stop gates, supported alerts and fail-closed monitoring.

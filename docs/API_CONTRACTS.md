@@ -164,7 +164,9 @@ type ResolverResult<T> =
   | { ok: false; error: { code: string; message: string; retryable: boolean }; correlationId: string };
 ```
 
-Suggested safe error codes: INVALID_INPUT, AUTH_REQUIRED, ACCESS_DENIED, NOT_FOUND, RATE_LIMITED, IMPORT_INCOMPLETE, LIMIT_EXCEEDED, INCOMPATIBLE_BASELINE, STORAGE_FAILED, ENGINE_FAILED. Avoid distinction between absent and unauthorized object when it would reveal existence; normalize the public response accordingly.
+Suggested safe error codes: INVALID_INPUT, AUTH_REQUIRED, ACCESS_DENIED, NOT_FOUND, RATE_LIMITED, IMPORT_INCOMPLETE, LIMIT_EXCEEDED, INCOMPATIBLE_BASELINE, STORAGE_FAILED, ENGINE_FAILED, RESOURCE_BUDGET_BLOCKED. Avoid distinction between absent and unauthorized object when it would reveal existence; normalize the public response accordingly.
+
+Every backend resolver checks the strict resource guard before Jira or product-storage work. Until a fresh, complete `CHAOS_ENGINE_USAGE_SNAPSHOT` is provided through the authorized development-environment configuration, it returns the existing error envelope with `RESOURCE_BUDGET_BLOCKED`. The envelope shape and success payloads are unchanged. Frontend callers should show this code as a safe blocked/temporarily unavailable state; they must not retry automatically or start a polling loop. The monitor is owner-supplied and app usage remains blocked until actual Forge usage is reconciled.
 
 Run lifecycle: CREATED → RUNNING → COMPLETED or FAILED; a failed run is never marked completed and a retry is explicit/idempotent. Import lifecycle: STAGING → READY → COMMITTED, or FAILED. Incomplete snapshots must be clearly flagged or denied; no hidden partial commit.
 

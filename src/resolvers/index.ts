@@ -9,6 +9,7 @@ import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snap
 import { simulate } from '../engine/simulation.ts';
 import { analyzeStructuralRisk, compareRecovery as compareRecoveryOnGraph, createRecoveryVariant, generateRecommendations, identifyBottlenecks } from '../engine/risk.ts';
 import { exportCsv } from '../reporting/report.ts';
+import { parseUsageMonitor, reserveResolverUsage } from '../platform/usageBudget.ts';
 
 const resolver=new Resolver();
 const store:SnapshotStore={
@@ -46,7 +47,11 @@ async function authorizeProject(projectKey:string) {
   if(!r.ok)throw new DomainError('ACCESS_DENIED','Project access unavailable');
 }
 async function guard<T>(job:()=>Promise<T>):Promise<Envelope<T>>{
-  try{return {ok:true,data:await job()};}
+  try{
+    const usage=parseUsageMonitor(process.env.CHAOS_ENGINE_USAGE_SNAPSHOT);
+    await reserveResolverUsage(store,usage);
+    return {ok:true,data:await job()};
+  }
   catch(err){return {ok:false,error:{code:err instanceof DomainError?err.code:'OPERATION_FAILED',message:err instanceof DomainError?err.message:'Operation failed; retry or inspect app setup'}};}
 }
 async function authorizedSnapshot(context:unknown,payload:unknown){

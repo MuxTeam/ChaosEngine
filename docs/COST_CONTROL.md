@@ -4,12 +4,16 @@
 
 ## Current status
 
-- **BLOCKED for live Forge work.** The Forge registration prompt requires acceptance of Developer Terms and Privacy Policy and includes agreement to be billed for usage above free allowances. It was cancelled. No app ID was assigned, and no Forge deployment/install or Jira operation occurred.
-- No MuxTeam Developer Space resource/billing data was inspected in this checkpoint. There is no verified usage baseline for the space, its other apps, or Chaos Engine. Payment-method status is not verified; this workflow has not registered one.
+- **BLOCKED for live Forge work.** The prior Forge registration attempt was cancelled at the financial agreement prompt. No app ID was assigned, and no Forge deployment/install or Jira operation occurred.
+- Owner-reported console observations (17 December 2026; exact check time and console export not supplied): current extra usage charges $0, forecasted charges $0, no active paid subscriptions visible, no payment method added, and Chaos Engine would be the first app registered. These are owner-reported baseline observations, **not independently verified billing evidence**. No per-resource counters, measurement-through time, or export were supplied; the usage gate is still blocked.
 - No Forge usage alert has been verified or configured for this app. Native alerts require an app assignment and any applicable consent steps.
 - Current local tests use synthetic data and a mocked Forge bridge; they do not incur Forge platform usage or prove live cost controls.
 
 Do not resume registration/deployment or any Forge resource-consuming operation unless the owner has explicitly authorized the exact registration agreement and the whole-space monitoring gate below is met. Never infer that free quotas or a missing payment method remove billing liability.
+
+## Registration agreement gate
+
+The live agreement must be reviewed at the CLI prompt; do not accept it automatically. The current [Atlassian Developer Terms](https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/) §10.1 permits invoices for usage above each app's free allowance at then-current prices and allows pricing/allowance changes on notice. §10.2 makes fees non-refundable, assigns applicable taxes to the developer, and allows suspension/degradation/termination for overdue payment. §10.3 authorizes recurring charges to a payment method later added to the billing profile. Accepting the current [Forge Terms](https://developer.atlassian.com/platform/forge/developer-terms/) also enters the Forge DPA and Standard Contractual Clauses. The Forge billing docs say that without a payment method, a failed invoice can trigger a 14-day pre-dunning period and eventual enforcement across the Developer Space. No payment method may be added. Present these terms for explicit owner approval before the CLI acceptance step; approval to accept terms does not authorize paid usage or overage.
 
 ## Current official allowance and alert review
 
@@ -21,8 +25,12 @@ Reviewed 17 December 2026 against Atlassian's [Forge platform pricing](https://d
 | KVS reads | 0.1 GB | 0.08 GB | Used by persistence; minimize reads and stop before ceiling. |
 | KVS writes | 0.1 GB | 0.08 GB | Used by persistence; minimize writes and stop before ceiling. |
 | Logs written | 1 GB | 0.8 GB | Keep logs sparse and sanitized; stop before ceiling. |
-| SQL, Object Store | Allowances exist in current pricing | 80% of current official allowance | Not used by this app; do not add or enable these services under this policy. |
-| Forge LLM, Containers | No free monthly allowance | 0 | Prohibited. No Rovo/LLM calls or container service. |
+| SQL compute duration | 1 hour | 0.8 hour | Not used; do not add SQL under this policy. |
+| SQL compute requests | 100,000 requests | 80,000 requests | Not used; do not add SQL under this policy. |
+| SQL data stored | 730 GB-hours | 584 GB-hours | Not used; do not add SQL under this policy. |
+| Object Store requests | 5,000 requests | 4,000 requests | Not used; do not add Object Store under this policy. |
+| Forge LLM input/output | 0 credits | 0 | Prohibited; no free allowance. |
+| Forge Containers compute/memory | 0 vCPU-hours / 0 GiB-hours | 0 | Prohibited; no free allowance. |
 
 The published free allowance is per app/month for the listed Forge capabilities, while Developer Space billing consolidates app usage into a shared billing account. The operational budget is therefore **$0 across the whole MuxTeam Developer Space**, not merely below one app's quota. Every app and any existing usage/charges must be included in the preflight. Any known or projected nonzero amount, charge, or liability blocks this project.
 
@@ -44,11 +52,14 @@ The app resource usage API is per app and requires separate Atlassian Gateway au
 - Keep existing pagination, 200-issue import cap, payload/storage caps, history limits, bounded cleanup, retries and sparse safe logging. Do not raise these limits without reviewing the $0 budget and monitoring evidence.
 - Reuse authorized snapshots and cached in-memory data for a single user operation where correct; avoid redundant Jira/KVS reads and writes. Never trade authorization or correctness for reduced usage.
 - Do not add SQL, Object Store, external telemetry, Rovo/LLM, containers, or new paid/consumption-based services.
-- Current resolver code has no live usage meter or automatic 80% circuit breaker. Do not treat application caps or mock tests as such a guard. NFR-013 remains BLOCKED until preventive ceilings and reliable whole-space monitoring are demonstrated.
+- Every resolver now checks `CHAOS_ENGINE_USAGE_SNAPSHOT` before Jira or product-storage work. Missing, malformed, stale (>26 hours), incomplete, nonzero-charge/forecast, paid-subscription, or payment-method state fails closed with `RESOURCE_BUDGET_BLOCKED`.
+- The trusted operator-supplied JSON must cover all MuxTeam apps and include current-month per-resource usage for this app installation. The backend reserves a conservative 13 GB-seconds, 0.00225 GB KVS read, 0.00225 GB KVS write, and 0.000005 GB log-write bound before each resolver operation. A single expiring ledger and short KVS lock serialize reservations; baseline counters only move upward within a month. Boundary comparison rounds conservatively so an exact 80% projection is denied. The monitor variable is not configured yet, so all live resolver operations currently fail closed.
+- The ledger is installation-scoped because Forge storage is isolated per installation. This milestone permits only the one authorized Jira development installation; any additional site/installation/environment requires a fresh space-wide and app-wide review and a verified shared budget strategy. Forge CLI registration, build, deployment, installation, and alert delivery are outside the resolver guard and require a separate owner-reviewed preflight.
+- Native usage data refreshes daily, so this guard is a conservative reservation mechanism, not a live Forge meter. It cannot independently prove actual resource consumption or account for unobserved platform activity. Reconcile against Developer Console usage after any permitted run; if the snapshot is missing, stale, incomplete, or cannot safely bound the next operation, stop. NFR-013 remains BLOCKED until live monitoring, alert delivery, resource reconciliation, and the no-overage gates pass.
 
 ## Cost-control acceptance tests
 
-These are required acceptance cases, not yet passed:
+These are required acceptance cases; local guard tests are identified separately from live acceptance:
 
 1. **Whole-space preflight:** billing owner produces a sanitized current usage snapshot covering every MuxTeam app, environment, chargeable resource, current invoice/amount, and freshness. Missing apps, resource classes, or stale data fail closed.
 2. **Allowance and thresholds:** verify the official allowance values and stop ceilings above; confirm actual platform alerts at 50/75/90/100 and document that custom 70/80 alerts are unavailable. Verify that 50/75 notifications reach the responsible owner. Do not accept billing consent solely to enable alerts.
@@ -56,5 +67,6 @@ These are required acceptance cases, not yet passed:
 4. **Unknown/stale monitor:** simulate missing, stale, partial, or inconsistent usage values and prove the operation stops with a safe `MONITORING_UNAVAILABLE`/blocked state, without Jira or Forge writes.
 5. **No-cost operation profile:** verify zero calls to paid/no-free-allowance services, no schedules/background activity, bounded resolver/Jira/KVS/log volume, no payment method/subscription changes, and no financial agreement acceptance.
 6. **Space-wide reconciliation:** after a permitted, explicitly authorized test, reconcile before/after whole-space and app-level counters and confirm projected and actual usage stayed below stop ceilings with no charge. If platform data cannot be reliably reconciled, do not run the test.
+7. **Local fail-closed regression (T-026):** test absent/invalid/stale/incomplete snapshots, charge/payment fields, all four 80% resource boundaries, repeated reservations, higher observed baselines, malformed ledger state and lock contention. These tests prove the pure guard logic only, not Forge KVS or billing behavior.
 
-Current result for T-024/T-025: **BLOCKED**. No whole-space usage baseline, app alert delivery, billing dashboard access, or actual 80% guard has been verified. This is a Phase 5B blocker.
+Current result: T-024 and T-025 **BLOCKED**; T-026 **PASS locally**. Owner-reported charges and forecast are $0, but resource counters/freshness, alert delivery, live Forge KVS ledger behavior and after-run reconciliation remain unverified. This is a Phase 5B blocker.
