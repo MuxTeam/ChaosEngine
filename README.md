@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Phase 5A locally verified; Phase 5B blocked by strict $0 policy**. The merged frontend/backend workflow passes 46 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. No registration agreement has been accepted; no app ID, deployment or live Jira verification exists. Phase 5B cannot resume until explicit agreement authorization and reliable whole-space cost monitoring satisfy NFR-013. This is not release readiness.
+> Status: v0.1.0 **Phase 5B deployed, live acceptance blocked**. Forge development version 2.0.0 of app `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9` is installed on `one-atlas-argz.atlassian.net`. The Jira project page has not been opened and no live Jira data or resolver has been exercised. The owner reports zero post-install app resource counters and $0 charges/forecast, but the dashboard capture/data-through time and whole-space coverage are unconfirmed. The one-time bootstrap exception is consumed. Strict $0 budget and 80% hard stop remain; 10% is the operational target. A finite two-call smoke budget is documented, pending explicit approval of its scope assumption. This is not release readiness.
 
 ## What the MVP does
 
@@ -68,26 +68,26 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 
 ## Register and install in an authorized Jira development site
 
-**Current gate: BLOCKED.** The project has a strict $0 policy. Do not run Forge registration, deployment, installation or other resource-consuming commands until NFR-013 is satisfied: explicit owner authorization for the exact financial terms, verified current whole-MuxTeam usage monitoring, and a conservative usage projection below every 80% stop ceiling. Missing payment information is not proof that overage liability cannot occur. Follow the [cost-control procedure](docs/COST_CONTROL.md).
+**Current gate:** the one-time development deployment and Jira installation are complete. Do not repeat either under the consumed bootstrap exception. Do not open the app or perform functional tests until the owner approves the documented finite two-call smoke budget and its owner-reported scope assumption, or provides a timestamped whole-space snapshot. The owner did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur.
 
 1. Confirm official contest rules and current Forge runtime/quotas.
 2. Use Node.js 24 and an Atlassian account with an authorized development site.
-3. Install the latest Forge CLI, authenticate and register this new app **once**:
+3. Install the Forge CLI and authenticate. Register the existing manifest only if it has no app ID and the registration agreement is explicitly authorized. Chaos Engine already has an ID; preserve it and do not register again.
 
 ```sh
 npm install -g @forge/cli
 forge login
-forge register chaos-engine
 npm ci
+npm run build:forge
 npm run build
 forge lint
 forge deploy
 forge install
 ```
 
-Registration writes the real app ID in manifest.yml. If the app is already registered, preserve its real ID and skip registration; do not create a new identity each time. Select Jira and your development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
+If an unregistered app needs registration, it writes the assigned app ID to manifest.yml; preserve that identity thereafter. Select Jira and the development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Forge CLI 16.2.0 is locally verified. `forge whoami` succeeded, but `forge lint --non-interactive` exits 1 because this preserved manifest has no registered app ID. A prior registration attempt was cancelled at the agreement prompt; no app was registered and no app ID exists. Registration, Forge backend bundling, manifest validation and actual installation remain **BLOCKED** by NFR-013. Never substitute synthetic fixtures for a successful deployment. If the gate is later cleared, use an explicit development environment for deploy/install and record authorized live evidence.
+Forge CLI 16.2.0 is locally verified. `forge whoami` and `forge context` succeeded; context recognizes the app ID and confirms development deployment/installation. The owner authorized the Developer Terms/Privacy/conditional overage registration checkbox, while withholding authorization for paid use, overage and payment methods. The CLI cannot independently read the app's Developer Space association with the current token. The owner reports zero post-install app counters, but dashboard freshness and whole-space scope are unknown. The deployment/installation are complete; live Jira acceptance remains **BLOCKED** pending approval of the finite smoke budget/scope assumption or a timestamped whole-space snapshot. Never substitute synthetic fixtures for successful live verification.
 
 ## Implemented source structure
 
@@ -99,7 +99,7 @@ src/storage/      scoped snapshot store and safe size cap
 src/resolvers/    Forge resolver wiring, user-scoped Jira requests, scenario/compare/export
 src/reporting/    formula-safe CSV export
 static/app/       React project page and explicit sample mode
-tests/            46 unit/integration and 4 mocked browser tests, including synthetic benchmark
+tests/            53 unit/integration and 4 mocked browser tests, including synthetic benchmark and cost guard
 scripts/          CLI demonstration
 .github/workflows CI check workflow (not run on GitHub yet)
 ```

@@ -8,5 +8,6 @@ playwright-report/
 !.env.example
 *.log
 .forge/
+src/forge-build/
 *.zip
 *.csv

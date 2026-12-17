@@ -167,7 +167,7 @@ Primary users: project leads, engineering managers, delivery managers, Scrum mas
 | NFR-010 | Privacy and fairness | No individual productivity/layoff recommendations, sensitive enrichment or unexplained employee scores. |
 | NFR-011 | Testing | Unit tests for graph math, integration fixtures for Jira import/auth, end-to-end demo flow and regression suite. |
 | NFR-012 | Maintainability | TypeScript strict mode; separate pure engine, Jira adapter, Forge persistence and UI; no duplicate engines. |
-| NFR-013 | Strict zero-cost operation and resource control | Project spending is $0: no payment method, paid service/subscription, or unauthorized financial terms. Verify current official allowances and actual MuxTeam Developer Space usage across apps before resource-consuming Forge operations. Bound projected use and stop at or before 80% of every relevant free allowance; use 50%/70%/80% alerts where supported, document unsupported native thresholds, and stop if monitoring is stale/incomplete/unavailable. Add preventive application limits and avoid unneeded invocations, API calls, polling, logs and storage. |
+| NFR-013 | Strict zero-cost operation and resource control | Project spending is $0: no payment method, paid service/subscription, paid usage/overage, or unauthorized financial terms. Verify current official allowances and actual MuxTeam Developer Space usage across apps before normal resource-consuming Forge operations. A one-time owner-authorized first development deployment/installation may precede historical metrics only when prior absence is verified, the operation is bounded, and it invokes no app functions, Jira, KVS or logs; immediately establish usage monitoring afterward and stop normal operations if unavailable. The <10% Phase 5B test budget is an operational target, not a gate; the mandatory stop is at or before 80% of any applicable monthly allowance. Check usage immediately before and after every live test. Use supported alerts, document unsupported thresholds, fail closed on stale/incomplete monitoring, minimize calls/logs/storage, and never add a payment method. The bootstrap exception is consumed after its one deployment and one installation.
 
 ## 4. Metric and model specification (MVP)
 
@@ -183,7 +183,7 @@ Let A = eligible active issues in the snapshot; D = unique directly affected; I 
 
 ## 5. Definition of done
 
-A requirement is done only when implemented, tested, demonstrated in a Jira Cloud development site where applicable, and traceable to a test or manual verification record. P0 acceptance is a working Forge app, not a standalone static dashboard. NFR-013 is a hard gate: no Phase 5B resource-consuming operation proceeds without explicit agreement authorization, verified whole-space monitoring, and a projected resource budget below the stop limits.
+A requirement is done only when implemented, tested, demonstrated in a Jira Cloud development site where applicable, and traceable to a test or manual verification record. P0 acceptance is a working Forge app, not a standalone static dashboard. NFR-013 requires reliable whole-space monitoring for normal Phase 5B tests and operations; its narrowly bounded, explicitly authorized first development deploy/install bootstrap is documented in AGENTS.md and COST_CONTROL.md. The 80% stop remains mandatory.
 
 ## 6. Technical references
 

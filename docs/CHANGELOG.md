@@ -1,10 +1,27 @@
 # Changelog
 
+## Unreleased — Phase 5B final integration gate (17 December 2026)
+
+- Recorded explicit owner authorization of the Forge registration checkbox while preserving the strict $0 policy and no-paid-use/no-overage/no-payment-method constraints.
+- Added a narrow owner-authorized bootstrap exception for one first development deployment and installation before historical metrics; it prohibits app invocation during bootstrap and requires immediate monitoring afterward. The 10% target is operational; 80% remains the hard stop.
+- Fixed Forge packaging by compiling the existing backend TypeScript into an ignored `src/forge-build` directory before deploy and pointing the existing resolver handler to that output. This preserves `.ts` source imports for Node tests, emits `.js` for Forge, and adds no duplicate engine or dependency. Full local regression gates pass.
+- Preserved the app identity already present in `manifest.yml`; Forge CLI context recognizes it. Forge development 2.0.0 is now deployed and installed at the authorized site. The exact consent event and app-to-MuxTeam association could not be independently confirmed with the current CLI token.
+- Updated NFR-013 to require live-test projections below 10% of each applicable monthly free allowance and immediate pre/post usage checks, while retaining the existing 80% hard stop.
+- Recorded the owner's post-install report that the Chaos Engine dashboard displayed zero resource counters and $0 charges/forecast, with no payment method added. Missing capture/data-through timestamps and whole-space coverage mean this remains owner-reported and potentially delayed, not verified usage.
+- Documented a proposed two-resolver-call initial-page smoke-test budget (26 GB-s, 0.0045 GB KVS reads, 0.0045 GB KVS writes, 0.00001 GB logs maximum). Explicit approval of the budget and scope assumption remains pending; no page/resolver or Jira/KVS live acceptance ran.
+- Local regression gates pass (53 unit/integration, 4 browser, lint, typecheck, audit, production build and Forge backend compile); hosted CI run `50023120665` passed for `8266581`. Bootstrap deploy/install completed, but no Jira issue/API, resolver, snapshot, persistence or security acceptance ran. Cost-control acceptance and v1.0.0 preparation remain blocked. PR creation remains blocked by GitHub integration HTTP 403.
+
+## Unreleased — Phase 5B registration preparation and local cost guard (17 December 2026)
+
+- Recorded owner-reported MuxTeam observations ($0 extra charges/forecast, no paid subscriptions or payment method, Chaos Engine first app) as unverified baseline; live cost gate remains blocked pending per-resource usage/freshness evidence.
+- Added a resolver-wide fail-closed usage guard with freshness and whole-space checks, conservative per-operation reservations, an expiring installation-local KVS ledger and an 80% inclusive stop. Added five targeted local regression tests.
+- In the earlier registration-preparation checkpoint, no Forge registration/agreement acceptance, deployment, installation, alert configuration or Jira request occurred; the manifest had no app ID and the live usage variable was unset.
+
 ## Unreleased — Permanent zero-cost policy (17 December 2026)
 
 - Added binding $0 project rules to AGENTS.md and added P0 NFR-013 for whole-MuxTeam usage monitoring, 80% resource stop gates, supported alerts and fail-closed monitoring.
 - Documented official Forge allowances, currently supported 50/75/90/100% native alerts, dashboard freshness and cost-control acceptance cases in `docs/COST_CONTROL.md` and VERIFICATION.
-- Phase 5B remains BLOCKED: no registration agreement was accepted, no app ID exists, whole-space billing/usage monitoring is not verified, and no live Forge/Jira operation occurred. No product code or dependency changed.
+- At that earlier checkpoint Phase 5B remained BLOCKED pending authorization and monitoring. Later owner authorization and recognized app ID are recorded in the Phase 5B final integration entry above; whole-space monitoring and live Forge/Jira acceptance remain blocked. No product code or dependency changed.
 
 ## Unreleased — Developer 1 Phase 4 local persistence and backend productization
 
