@@ -10,11 +10,12 @@
     "dev": "vite --host 127.0.0.1",
     "dev:e2e": "vite --mode e2e --host 127.0.0.1 --port 4175",
     "build": "tsc --noEmit && vite build",
+    "build:forge": "tsc -p tsconfig.forge.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run test && npm run test:e2e && npm run audit && npm run build",
+    "check": "npm run lint && npm run test && npm run test:e2e && npm run audit && npm run build && npm run build:forge",
     "audit": "npm audit --omit=optional",
     "demo": "node scripts/demo.ts"
   },

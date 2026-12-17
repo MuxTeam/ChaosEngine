@@ -78,6 +78,7 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 npm install -g @forge/cli
 forge login
 npm ci
+npm run build:forge
 npm run build
 forge lint
 forge deploy

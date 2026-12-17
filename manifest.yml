@@ -7,7 +7,7 @@ modules:
       title: Chaos Engine
   function:
     - key: resolver
-      handler: index.handler
+      handler: forge-build/index.handler
 resources:
   - key: main
     path: static/app/dist
