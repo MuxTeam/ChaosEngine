@@ -87,7 +87,7 @@ forge install
 
 Registration writes the real app ID in manifest.yml. If the app is already registered, preserve its real ID and skip registration; do not create a new identity each time. Select Jira and your development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Forge CLI 16.2.0 is locally verified. `forge whoami` succeeded, but `forge lint --non-interactive` exits 1 because this preserved manifest has no registered app ID. A prior registration attempt was cancelled at the agreement prompt; no app was registered and no app ID exists. Registration, Forge backend bundling, manifest validation and actual installation remain **BLOCKED** by NFR-013. Never substitute synthetic fixtures for a successful deployment. If the gate is later cleared, use an explicit development environment for deploy/install and record authorized live evidence.
+Forge CLI 16.2.0 is locally verified. `forge whoami` succeeded, but `forge lint --non-interactive` exits 1 because this preserved manifest has no registered app ID. Registration reached the Developer Terms/Privacy/overage checkbox and exited `MISSING_INPUT` in the noninteractive shell; it was not accepted and no app ID exists. The checkbox covers overage charges for any Forge app added to MuxTeam. Registration, Forge backend bundling, manifest validation and actual installation remain **BLOCKED** pending explicit owner approval and NFR-013 monitoring evidence. Never substitute synthetic fixtures for a successful deployment.
 
 ## Implemented source structure
 
