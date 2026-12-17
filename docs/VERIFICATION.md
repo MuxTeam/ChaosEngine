@@ -1,6 +1,6 @@
 # Verification and acceptance plan
 
-**Status:** Local source implemented and checked. Full acceptance matrix remains pending; see actual results below.
+**Status:** Phase 5A final local integration gate passes; live Atlassian acceptance and hosted CI remain pending/deferred. See dated evidence below.
 
 | Test ID | Coverage | Expected result | State |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | T-003 | FR-011–018 | Correct link direction; no propagation via hierarchy/unrelated links; completed excluded | Pending |
 | T-004 | FR-016, NFR-001 | Restricted endpoint creates anonymous boundary; no identifier leaks | Pending |
 | T-005 | FR-019-020 | Graph search/zoom/selection; keyboard graph navigation | PARTIAL - Playwright confirms graph rendering, search/filter, issue detail/evidence and keyboard navigation using mocked resolver data; no live Jira |
-| T-006 | FR-023-026, 031-033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | PARTIAL - local engine input/calendar regressions pass; wizard exposes disruption and calendar inputs; mocked browser workflow covers owner disruption, not calendar scenarios |
+| T-006 | FR-023-026, 031-033 | Valid disruption and calendar inputs; invalid IDs/durations rejected | PARTIAL - local engine regressions pass; wizard exposes disruption/calendar inputs; T-023 browser workflow covers issue delay, issue block and calendar assumptions |
 | T-007 | FR-035–039 | Chain, diamond, disconnected nodes; unique blast radius, no mutations | PARTIAL — synthetic engine regression passes |
 | T-008 | FR-040–042 | Correct simple DAG dates; missing duration and cycles prevent unsupported forecast | PARTIAL — synthetic calendar/DAG regression passes |
 | T-009 | FR-043–045 | Stable result across repeated runs; evidence paths, distinct direct/indirect | PARTIAL — deterministic regression passes |
@@ -22,11 +22,11 @@
 | T-016 | NFR-005/007 | Benchmark 1,000 nodes / 5,000 edges; validate actual Forge cap separately | Pending |
 | T-017 | NFR-009 | Keyboard controls, text graph alternative, contrast, screen-reader labels | PARTIAL - Playwright verifies keyboard graph navigation, selected-state labels, labeled controls and responsive view; assistive-technology review pending |
 | T-018 | NFR-010 | No employee performance/skill inference, no sensitive enrichment | Pending |
-| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL - 46 unit/integration tests, 3 mocked browser tests, lint/typecheck/build pass; live Jira acceptance DEFERRED |
+| T-019 | NFR-011/012 | Unit, integration, UI smoke, lint, typecheck, build; single engine | PARTIAL - 46 unit/integration tests, 4 mocked browser tests, lint/typecheck/build pass; live Jira acceptance DEFERRED |
 | T-020 | FR-077 | Interrupted staging, reload, repeated request ID; no duplicate completed runs | Pending |
 | T-021 | FR-053, FR-057, FR-059–062, NFR-004/008/010/011/012 | Owner concentration, bottlenecks, shared paths, recovery validation/immutability, independent disruptions, deterministic recommendations | PASS locally; full product/live acceptance pending |
 | T-022 | FR-008/009, FR-067–072, NFR-001/003/007/011/012 | Immutable versioned snapshots; scenario/run/recovery/comparison persistence; idempotency; atomic interruption recovery; scoped access; permission revocation; cleanup/deletion and bounds | Phase 4 local tests PASS; live Forge/KVS acceptance DEFERRED |
-| T-023 | FR-019/020/023/032/049-055/061/068/072/076-078, NFR-009/011/012 | Mocked browser workflow: import, graph, scenario preview/run, recovery, saved history, report download, denial, mobile/keyboard | PARTIAL - Playwright 3/3 PASS in local Chrome; bridge responses are mocked and do not verify Jira, Forge storage or live permissions |
+| T-023 | FR-019/020/023/032/049-055/061/068/072/076-078, NFR-009/011/012 | Mocked browser workflow: import, graph, scenario preview/run, recovery, saved history, report download, denial, mobile/keyboard | PARTIAL - Playwright 4/4 PASS in local Chrome; bridge responses are mocked and do not verify Jira, Forge storage or live permissions |
 
 ## Negative and edge cases
 
@@ -163,3 +163,15 @@ Delivery: source commit `8dc755da99a3e9804b36002ab64900351ea56f16` and documenta
 - `npm audit --omit=optional` - FAIL, 5 high-severity findings in the transitive ProseMirror paste-handling path under `@forge/bridge`. npm recommends `npm audit fix --force`, which would downgrade `@forge/bridge` from 7.5.1 to 5.8.0 (breaking); not applied. Release blocker remains ADR-013.
 - Live Atlassian registration/authentication/deployment/installation/Jira permission checks and Forge KVS behavior: DEFERRED by user to Phase 5B. This checkpoint is not live acceptance or release readiness.
 - Hosted GitHub CI for source commit `9d2a504b236dc1b05c67311130b5b59cafe8ae1b` completed PASS: run 49887505550 / CI #16. PR creation was attempted through the authorized GitHub integration and rejected HTTP 403 `Resource not accessible by integration`; no PR was created and branch protections were not bypassed. Create link: https://github.com/MuxTeam/ChaosEngine/pull/new/dev/product-ui/phase-5a.
+
+## Phase 5A final local integration and security closure - 17 December 2026
+
+- Base: fetched and synchronized the latest `origin/main` at `6c32fde` (merge PR #3, including Developer 2 commits `9d2a504` and `b2b6adf`). Work branch: `dev/platform-engine/phase-5a-closure`; no pre-existing local changes were present. Frontend and backend contracts were reviewed together; no resolver payload shape changed.
+- Environment: Windows x64, Node v24.24.0, npm 11.20.0, Forge CLI 16.2.0. Clean `npm ci` PASS from canonical package lock (229 packages added, 0 vulnerabilities). npm reported an install-script permission warning for `iframe-resizer`; no install-script approval policy was weakened.
+- Full gate: `npm run check` PASS, exit 0: ESLint PASS; 46/46 unit/integration tests PASS (zero failed/cancelled/skipped); Playwright 4/4 PASS in local Chrome; `npm audit --omit=optional` PASS (zero vulnerabilities); strict TypeScript PASS; Vite production build PASS (154 modules). Browser regressions cover filters, alternative-owner recovery, assumption-bearing reports and delay/block/calendar workflow. Golden result remains 80% original, 10% recovered, 70 percentage points.
+- Dependency finding: npm's five high-severity reports were one GHSA-c8x8-7fp4-3x9w affecting `prosemirror-view` below 1.42.3 on two Atlaskit dependency paths. An npm override pins 1.42.3 without downgrading `@forge/bridge` 7.5.1; clean install and audit pass. Hosted CI confirmation remains pending.
+- Manifest/prerequisites: `manifest.yml` retains the Jira project page, `nodejs24.x`, `read:jira-work` and `storage:app`; package engine is Node >=24. Forge CLI is 16.2.0. `forge lint --non-interactive` exits 1: “Register your app by running forge register” because there is no app ID. This prerequisite is BLOCKED; registration, deployment and installation were not attempted. `docs/DEMO.md` contains the synthetic mapping and live acceptance checklist.
+- Functional audit: every P0 FR and NFR is mapped in REQUIREMENTS_TRACEABILITY. Local gaps in result filters, resilience display, alternative-owner selection, snapshot metadata and report assumptions are closed. Requirements dependent on real Jira identity, permissions, Forge storage/runtime or installed project context remain PARTIAL/DEFERRED; mock evidence is not live VERIFIED.
+- Boundary: browser tests use synthetic fixture data and a test-only Forge bridge mock. No authorized Jira site/project is provisioned; no live data, installation, permission revocation/isolation or deployment evidence exists. Phase 5B remains BLOCKED pending an authorized site/project and explicit integration authorization. No production release/readiness claim.
+- Hosted CI: pending push of this feature branch. Review the normal GitHub workflow result before merging; do not bypass branch protection.
+- Storage control: baseline latest-main tree was 44 tracked files / 458,668 bytes; closure tree is 44 tracked files / 478,178 bytes (+19,510 bytes, about 4.3%). No new tracked artifacts, dependencies beyond the patched transitive package, private Jira records, credentials or generated build/browser output. `git diff --check` passes.

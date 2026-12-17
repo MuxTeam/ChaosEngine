@@ -12,6 +12,7 @@ test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and expor
   await expect(page.getByText(/Imported 10 authorized issues/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dependency graph' })).toBeVisible();
   await expect(page.getByText('DEMO-A', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('[aria-label="Snapshot source and coverage"]')).toContainText('Jira project DEMO');
 
   await page.getByLabel('Scenario name').fill('Golden owner outage');
   await page.getByRole('button', { name: 'Validate and preview' }).click();
@@ -19,6 +20,7 @@ test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and expor
   await expect(page.getByRole('heading', { name: 'Recovery recommendations' })).toBeVisible();
   await page.getByRole('button', { name: 'Save scenario and run simulation' }).click();
   await expect(page.getByText('80%', { exact: true })).toBeVisible();
+  await expect(page.getByText('20/100')).toBeVisible();
   await expect(page.getByText(/Saved run completed with 8 unique impacted issues/)).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Scenarios (1)' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Runs (1)' })).toBeVisible();
@@ -32,8 +34,17 @@ test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and expor
   await expect(page.getByText('DEMO-A → DEMO-D → DEMO-F → DEMO-G → DEMO-H').first()).toBeVisible();
   await page.getByLabel('Search issues').fill('');
 
+  const tableImpact = page.getByLabel('Filter impact table by classification');
+  await tableImpact.selectOption('direct');
+  await expect(page.getByText('Showing 3 of 8 impacted issues.')).toBeVisible();
+  await tableImpact.selectOption('all');
+  await page.getByLabel('Filter impact table by priority').selectOption('Unspecified');
+  await expect(page.getByText('Showing 8 of 8 impacted issues.')).toBeVisible();
+
   await page.getByRole('button', { name: /Use recommendation:/ }).click();
   await page.getByRole('checkbox', { name: /DEMO-C/ }).uncheck();
+  await page.getByLabel('Recovery resource for DEMO-A').selectOption('beta');
+  await page.getByLabel('Recovery resource for DEMO-B').selectOption('beta');
   await page.getByRole('button', { name: 'Save recovery and comparison' }).click();
   await expect(page.getByRole('heading', { name: 'Saved recovery comparison' })).toBeVisible();
   await expect(page.getByText('70 pp')).toBeVisible();
@@ -51,6 +62,27 @@ test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and expor
   await page.getByRole('button', { name: 'Open comparison' }).click();
   await expect(page.getByText('Recovery comparison opened from saved history.')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('scenario wizard supports issue delay, issue block and working calendar assumptions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Import / refresh project' }).click();
+  await page.getByLabel('Disruption type').selectOption('issue-delay');
+  await page.getByLabel('Disruption issue').selectOption('A');
+  await page.getByLabel('Analysis mode').selectOption('conditional-timing');
+  await page.getByLabel('Calendar start date').fill('2026-12-17');
+  await page.getByLabel('Holidays').fill('2026-12-25');
+  await page.getByRole('button', { name: 'Validate and preview' }).click();
+  await expect(page.getByRole('heading', { name: 'Structural risk analysis' })).toBeVisible();
+  await expect(page.getByText(/DEMO-A/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Save scenario and run simulation' }).click();
+  await expect(page.getByText(/Schedule unavailable/)).toBeVisible();
+
+  await page.getByRole('button', { name: '1. Configure' }).click();
+  await page.getByLabel('Disruption type').selectOption('issue-blocked');
+  await page.getByLabel('Disruption issue').selectOption('B');
+  await page.getByRole('button', { name: 'Validate and preview' }).click();
+  await expect(page.getByText(/DEMO-B/).first()).toBeVisible();
 });
 
 test('permission denial is shown without exposing fixture data', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type {
-  Envelope, Graph, HistoryPage, Overlay, PersistedComparison, PersistedRun,
+  Envelope, Graph, HistoryPage, Issue, Overlay, PersistedComparison, PersistedRun,
   RecommendationSet, RiskAnalysis, SavedScenario, Scenario, ScenarioPreview, Snapshot,
   SnapshotSummary,
 } from '../../src/domain/types.ts';
@@ -58,6 +58,7 @@ function App() {
   const [savedScenario, setSavedScenario] = useState<SavedScenario | null>(null);
   const [savedRun, setSavedRun] = useState<PersistedRun | null>(null);
   const [selectedRecoveryIds, setSelectedRecoveryIds] = useState<string[]>([]);
+  const [recoveryOwnerByIssue, setRecoveryOwnerByIssue] = useState<Record<string, string>>({});
   const [, setRecoveryScenario] = useState<SavedScenario | null>(null);
   const [recoveryComparison, setRecoveryComparison] = useState<PersistedComparison | null>(null);
   const [openedComparison, setOpenedComparison] = useState<PersistedComparison | null>(null);
@@ -128,7 +129,7 @@ function App() {
       setSnapshot(imported); setProjectKey(imported.projectKey); setSelectedIssue(imported.graph.issues[0]?.id ?? null);
       setTarget(imported.graph.issues.find(issue => issue.active && issue.ownerRef)?.ownerRef ?? imported.graph.issues.find(issue => issue.active)?.id ?? '');
       setStep(1); setSavedScenario(null); setSavedRun(null); setRecoveryScenario(null); setRecoveryComparison(null); setOpenedComparison(null);
-      setPreview(null); setRisk(null); setRecommendations(null); setSelectedRecoveryIds([]);
+      setPreview(null); setRisk(null); setRecommendations(null); setSelectedRecoveryIds([]); setRecoveryOwnerByIssue({});
       await reloadSnapshots(); await reloadHistory(imported.id);
       setNotice(`Imported ${imported.issueCount ?? imported.graph.issues.length} authorized issues into immutable snapshot ${imported.id}.`);
     });
@@ -145,7 +146,7 @@ function App() {
   }
 
   function clearResult() {
-    setSavedRun(null); setRecoveryScenario(null); setRecoveryComparison(null); setOpenedComparison(null); setSelectedRecoveryIds([]);
+    setSavedRun(null); setRecoveryScenario(null); setRecoveryComparison(null); setOpenedComparison(null); setSelectedRecoveryIds([]); setRecoveryOwnerByIssue({});
   }
 
   function scenarioDraft(): Scenario {
@@ -229,7 +230,12 @@ function App() {
   async function createRecoveryAndCompare() {
     if (!snapshot || !savedScenario || selectedRecoveryIds.length === 0) return;
     await guarded('Saving recovery variant and comparison', async () => {
-      const overlays: Overlay[] = selectedRecoveryIds.map(issueId => ({ issueId, alternativeOwnerRef: null, useAbstractFallback: true }));
+      const overlays: Overlay[] = selectedRecoveryIds.map(issueId => {
+        const ownerRef = recoveryOwnerByIssue[issueId] ?? 'fallback';
+        return ownerRef === 'fallback'
+          ? { issueId, alternativeOwnerRef: null, useAbstractFallback: true }
+          : { issueId, alternativeOwnerRef: ownerRef, useAbstractFallback: false };
+      });
       const recovery = await idempotent<SavedScenario>('createRecoveryScenario', {
         snapshotId: snapshot.id, baseScenarioId: savedScenario!.id, name: `${savedScenario!.name} recovery`, overlays,
       });
@@ -314,6 +320,7 @@ function App() {
         <button className="secondary" type="button" disabled={busy} onClick={() => void guarded('Refreshing snapshot history', reloadSnapshots)}>Refresh history</button>
       </div>
       <p id="jql-help" className="help-text">The server validates JQL and always enforces the current Jira project boundary. Empty JQL imports the visible project scope.</p>
+      {snapshot && <div className="snapshot-summary" aria-label="Snapshot source and coverage"><strong>Snapshot source and coverage</strong><span>Jira project {snapshot.projectKey} · imported {new Date(snapshot.createdAt).toLocaleString()}</span><span>{snapshot.issueCount ?? snapshot.graph.issues.length} issues · {snapshot.edgeCount ?? snapshot.graph.edges.length} relationships · {snapshot.complete === true ? 'complete snapshot' : 'completeness not recorded'}</span>{snapshot.graph.warnings.length > 0 && <WarningList title="Import data-quality warnings" warnings={snapshot.graph.warnings} />}</div>}
       {!snapshot && <div className="empty-state"><h3>Import a project snapshot to begin</h3><p>Only work items available to your Jira account are included. No Jira data is changed.</p></div>}
     </section>
 
@@ -327,7 +334,7 @@ function App() {
         <div className="form-grid">
           <label>Scenario name<input maxLength={80} value={scenarioName} onChange={event => updateDraft(() => setScenarioName(event.target.value))} /></label>
           <label>Disruption type<select value={disruptionKind} onChange={event => updateDraft(() => { setDisruptionKind(event.target.value as Scenario['disruption']['kind']); setTarget(''); })}><option value="owner-unavailable">Owner unavailable</option><option value="issue-delay">Issue delayed</option><option value="issue-blocked">Issue blocked</option></select></label>
-          <label>{disruptionKind === 'owner-unavailable' ? 'Owner' : 'Issue'}<select value={selectedTarget} onChange={event => updateDraft(() => setTarget(event.target.value))}>
+          <label>{disruptionKind === 'owner-unavailable' ? 'Owner' : 'Issue'}<select aria-label={disruptionKind === 'owner-unavailable' ? 'Disruption owner' : 'Disruption issue'} value={selectedTarget} onChange={event => updateDraft(() => setTarget(event.target.value))}>
             {disruptionKind === 'owner-unavailable' ? owners.map(owner => <option key={owner} value={owner}>{owner}</option>) : activeIssues.map(issue => <option key={issue.id} value={issue.id}>{issue.key} — {issue.summary}</option>)}
           </select></label>
           <label>Duration in working days<input type="number" min="1" max="365" step="1" value={duration} onChange={event => updateDraft(() => setDuration(Number(event.target.value)))} /></label>
@@ -368,15 +375,16 @@ function App() {
         <section className="results-panel" aria-labelledby="results-title">
           <div className="section-heading"><div><h2 id="results-title">Results and recovery</h2><p>{runResult ? `Saved result for ${scenarioLabel}` : 'Run a saved scenario to view its results.'}</p></div></div>
           {displayedResult ? <>
-            <div className="metrics-row"><Metric label="Direct impact" value={displayedResult.metrics.directCount} /><Metric label="Downstream impact" value={displayedResult.metrics.downstreamCount} /><Metric label="Blast radius" value={formatPercent(displayedResult.metrics.blastRadiusPct)} /></div>
+            <div className="metrics-row"><Metric label="Direct impact" value={displayedResult.metrics.directCount} /><Metric label="Downstream impact" value={displayedResult.metrics.downstreamCount} /><Metric label="Blast radius" value={formatPercent(displayedResult.metrics.blastRadiusPct)} /><Metric label="Scenario resilience" value={displayedResult.metrics.resilienceScore === null ? 'N/A' : `${displayedResult.metrics.resilienceScore}/100`} /></div>
+            <p className="caveat">Scenario resilience = 100 minus this run's blast-radius percentage. It describes this modeled scenario, not organizational performance.</p>
             {displayedResult.timing.mode === 'unavailable' ? <p className="caveat">Schedule unavailable: {displayedResult.timing.reason}. Reachability results remain available.</p> : <p className="caveat">Timing is conditional on stated assumptions; it is not a delivery guarantee.</p>}
             {displayedResult.warnings.length > 0 && <WarningList title="Result limitations" warnings={displayedResult.warnings} />}
-            {recoveryComparison && <div className="comparison-card"><h3>Saved recovery comparison</h3><div className="metrics-row"><Metric label="Before" value={formatPercent(recoveryComparison.original.metrics.blastRadiusPct)} /><Metric label="After" value={formatPercent(recoveryComparison.recovery.metrics.blastRadiusPct)} /><Metric label="Reduction" value={recoveryComparison.comparison.reductionPercentagePoints === null ? 'N/A' : `${recoveryComparison.comparison.reductionPercentagePoints} pp`} /></div><p>Absolute affected issue reduction: {recoveryComparison.comparison.reductionCount}. Fallback availability and capacity are assumed, not verified.</p></div>}
+            {recoveryComparison && <div className="comparison-card"><h3>Saved recovery comparison</h3><div className="metrics-row"><Metric label="Before" value={formatPercent(recoveryComparison.original.metrics.blastRadiusPct)} /><Metric label="After" value={formatPercent(recoveryComparison.recovery.metrics.blastRadiusPct)} /><Metric label="Reduction" value={recoveryComparison.comparison.reductionPercentagePoints === null ? 'N/A' : `${recoveryComparison.comparison.reductionPercentagePoints} pp`} /></div><p>Absolute affected issue reduction: {recoveryComparison.comparison.reductionCount}. Alternative-owner availability/capacity are unverified; fallback capacity is assumed when selected.</p></div>}
             {displayedResult.impacts.length > 0 && <ImpactTable graph={snapshot.graph} impacts={displayedImpact} />}
           </> : <div className="empty-state"><h3>No results selected</h3><p>Save and run a scenario, or reopen an item from history.</p></div>}
           {runResult && !recoveryComparison && savedScenario?.scenario.disruption.kind === 'owner-unavailable' && <RecoveryBuilder
-            graph={snapshot.graph} result={runResult} selected={selectedRecoveryIds} recommendations={recommendations}
-            setSelected={setSelectedRecoveryIds} onUseRecommendation={useRecommendation} onCompare={() => void createRecoveryAndCompare()}
+            graph={snapshot.graph} owners={owners} result={runResult} selected={selectedRecoveryIds} ownerByIssue={recoveryOwnerByIssue} recommendations={recommendations}
+            setSelected={setSelectedRecoveryIds} setOwnerByIssue={setRecoveryOwnerByIssue} onUseRecommendation={useRecommendation} onCompare={() => void createRecoveryAndCompare()}
             disabled={busy || selectedRecoveryIds.length === 0}
           />}
         </section>
@@ -409,15 +417,22 @@ function RecommendationsPanel({ data, onUse }: { data: RecommendationSet; onUse:
   </section>;
 }
 
-function RecoveryBuilder({ graph, result, selected, recommendations, setSelected, onUseRecommendation, onCompare, disabled }: {
-  graph: Graph; result: PersistedRun['result']; selected: string[]; recommendations: RecommendationSet | null; setSelected: (ids: string[]) => void;
+function RecoveryBuilder({ graph, owners, result, selected, ownerByIssue, recommendations, setSelected, setOwnerByIssue, onUseRecommendation, onCompare, disabled }: {
+  graph: Graph; owners: string[]; result: PersistedRun['result']; selected: string[]; ownerByIssue: Record<string, string>; recommendations: RecommendationSet | null; setSelected: (ids: string[]) => void; setOwnerByIssue: (owners: Record<string, string>) => void;
   onUseRecommendation: (ids: string[]) => void; onCompare: () => void; disabled: boolean;
 }) {
   const direct = result.impacts.filter(item => item.classification === 'direct');
   if (direct.length === 0) return null;
-  return <section className="recovery-builder" aria-labelledby="recovery-title"><h3 id="recovery-title">Create a hypothetical recovery</h3><p>Select directly exposed work to move to an abstract fallback. Capacity and availability are assumed, and no Jira assignment is changed.</p>
+  return <section className="recovery-builder" aria-labelledby="recovery-title"><h3 id="recovery-title">Create a hypothetical recovery</h3><p>Select directly exposed work and choose an alternative snapshot owner or abstract fallback. Alternative owner availability and capacity are unverified. No Jira assignment is changed.</p>
     {recommendations?.recommendations.filter(item => item.kind === 'fallback-ownership').map((item, index) => <button key={index} className="secondary recommendation-shortcut" type="button" onClick={() => onUseRecommendation(item.issueIds)}>Use recommendation: {item.issueIds.map(id => graph.issues.find(issue => issue.id === id)?.key ?? id).join(', ')}</button>)}
-    <div className="recovery-choices">{direct.map(item => { const issue = graph.issues.find(node => node.id === item.issueId)!; return <label className="inline-check" key={item.issueId}><input type="checkbox" checked={selected.includes(item.issueId)} onChange={event => setSelected(event.target.checked ? [...selected, item.issueId] : selected.filter(id => id !== item.issueId))} />{issue.key} — {issue.summary}</label>; })}</div>
+    <div className="recovery-choices">{direct.map(item => {
+      const issue = graph.issues.find(node => node.id === item.issueId)!;
+      const alternatives = owners.filter(owner => owner !== issue.ownerRef);
+      return <div className="recovery-choice" key={item.issueId}>
+        <label className="inline-check"><input type="checkbox" checked={selected.includes(item.issueId)} onChange={event => setSelected(event.target.checked ? [...selected, item.issueId] : selected.filter(id => id !== item.issueId))} />{issue.key} — {issue.summary}</label>
+        <label>Recovery resource for {issue.key}<select value={ownerByIssue[item.issueId] ?? 'fallback'} onChange={event => setOwnerByIssue({ ...ownerByIssue, [item.issueId]: event.target.value })}><option value="fallback">Abstract fallback resource</option>{alternatives.map(owner => <option key={owner} value={owner}>{owner}</option>)}</select></label>
+      </div>;
+    })}</div>
     <button type="button" disabled={disabled} onClick={onCompare}>Save recovery and comparison</button>
   </section>;
 }
@@ -430,8 +445,36 @@ function HistoryList<T extends { id: string }>({ items, empty, getLabel, onOpen,
 }
 
 function ImpactTable({ graph, impacts }: { graph: Graph; impacts: PersistedRun['result']['impacts'] }) {
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
+  const [impactFilter, setImpactFilter] = useState('all');
   const issues = new Map(graph.issues.map(issue => [issue.id, issue]));
-  return <div className="impact-table-wrap"><table><caption>Impacted authorized issues and evidence</caption><thead><tr><th scope="col">Issue</th><th scope="col">Summary</th><th scope="col">Impact</th><th scope="col">Evidence path</th></tr></thead><tbody>{impacts.map(item => { const issue = issues.get(item.issueId); return <tr key={item.issueId}><th scope="row">{issue?.key ?? item.issueId}</th><td>{issue?.summary ?? 'Unavailable issue'}</td><td>{item.classification === 'direct' ? 'Direct impact' : 'Downstream impact'}</td><td>{item.path.map(id => issues.get(id)?.key ?? 'Unavailable').join(' → ')}</td></tr>; })}</tbody></table></div>;
+  const values = (select: (issue: Issue) => string) => [...new Set(impacts.flatMap(item => {
+    const issue = issues.get(item.issueId);
+    return issue ? [select(issue)] : [];
+  }))].sort();
+  const filtered = impacts.filter(item => {
+    const issue = issues.get(item.issueId);
+    if (!issue) return false;
+    return (typeFilter === 'all' || (issue.issueType ?? 'Unknown') === typeFilter)
+      && (statusFilter === 'all' || (issue.status ?? (issue.active ? 'Active' : 'Complete')) === statusFilter)
+      && (priorityFilter === 'all' || (issue.priority ?? 'Unspecified') === priorityFilter)
+      && (impactFilter === 'all' || item.classification === impactFilter);
+  });
+  const types = values(issue => issue.issueType ?? 'Unknown');
+  const statuses = values(issue => issue.status ?? (issue.active ? 'Active' : 'Complete'));
+  const priorities = values(issue => issue.priority ?? 'Unspecified');
+  return <div className="impact-table-wrap">
+    <div className="impact-table-filters" aria-label="Impacted issue filters">
+      <label>Type<select aria-label="Filter impact table by type" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}><option value="all">All types</option>{types.map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>Status<select aria-label="Filter impact table by status" value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statuses.map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>Priority<select aria-label="Filter impact table by priority" value={priorityFilter} onChange={event => setPriorityFilter(event.target.value)}><option value="all">All priorities</option>{priorities.map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>Impact<select aria-label="Filter impact table by classification" value={impactFilter} onChange={event => setImpactFilter(event.target.value)}><option value="all">Direct and downstream</option><option value="direct">Direct</option><option value="downstream">Downstream</option></select></label>
+    </div>
+    <p className="help-text" aria-live="polite">Showing {filtered.length} of {impacts.length} impacted issues.</p>
+    <table><caption>Impacted authorized issues and evidence</caption><thead><tr><th scope="col">Issue</th><th scope="col">Summary</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Impact</th><th scope="col">Evidence path</th></tr></thead><tbody>{filtered.map(item => { const issue = issues.get(item.issueId)!; return <tr key={item.issueId}><th scope="row">{issue.key}</th><td>{issue.summary}</td><td>{issue.issueType ?? 'Unknown'}</td><td>{issue.status ?? (issue.active ? 'Active' : 'Complete')}</td><td>{issue.priority ?? 'Unspecified'}</td><td>{item.classification === 'direct' ? 'Direct impact' : 'Downstream impact'}</td><td>{item.path.map(id => issues.get(id)?.key ?? 'Unavailable').join(' → ')}</td></tr>; })}</tbody></table>
+  </div>;
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

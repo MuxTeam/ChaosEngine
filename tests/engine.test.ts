@@ -155,7 +155,12 @@ test('simulation does not mutate its versioned snapshot graph',()=>{
 });
 test('CSV escapes quoted cell and formulas',()=>{
  const g={...graph,issues:graph.issues.map(i=>i.id==='A'?{...i,summary:'=1+"x"'}:i)};
- assert.ok(exportCsv(g,simulate(g,base)).includes("'=1+"));
+ const csv=exportCsv(g,simulate(g,base),base);
+ assert.ok(csv.includes("'=1+"));
+ assert.match(csv,/Engine version/);assert.match(csv,/Owner unavailable: alpha for 5 working days/);assert.match(csv,/Scenario resilience/);
+ const recovery=createRecoveryVariant(g,base,f.recovery.overlays);
+ const recoveryScenario=structuredClone(recovery.scenario) as Scenario;
+ assert.match(exportCsv(g,simulate(g,recoveryScenario),recoveryScenario),/abstract fallback/);
 });
 test('local bounded graph benchmark: 1,000 nodes / ~5,000 edges',()=>{
  const issues=Array.from({length:1000},(_,i)=>({id:String(i),key:'B-'+i,summary:'Benchmark',active:true,ownerRef:i===0?'seed':'other',durationDays:null}));

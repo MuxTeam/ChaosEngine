@@ -197,3 +197,9 @@ This fixture uses risk/exposure, not measured productivity or a proven delivery-
 Both: read AGENTS.md first, use the separate branches, stop at the milestone gate, and never mark existing partial FR as verified without evidence.
 
 Technical reference: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/
+
+## Phase 5A final integration and security closure — 17 December 2026
+
+The latest verified base is merged `main` `6c32fde`, including Developer 2 commits `9d2a504` and `b2b6adf`. The dedicated closure branch preserves one Forge app, one adapter, one domain model and one simulation engine. Final local gates pass after a clean install: 46 unit/integration tests, 4 Playwright tests, lint, strict typecheck, production build and npm audit. The ProseMirror advisory is locally remediated with a compatible 1.42.3 override; hosted CI must confirm it.
+
+The synthetic Jira demonstration mapping and Phase 5B acceptance checklist are prepared in `docs/DEMO.md`. The site, project and app are not provisioned. Forge lint requires an app ID; no registration, deployment, installation or live Jira validation was performed. P0 requirements requiring live context or permissions remain PARTIAL/DEFERRED. Stop here until authorized Phase 5B access is available.

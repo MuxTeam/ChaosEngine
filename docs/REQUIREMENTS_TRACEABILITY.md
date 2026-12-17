@@ -2,7 +2,7 @@
 
 Locally implemented subset remains PARTIAL where full product or live acceptance is pending; P1/P2 requirements outside completed local scope remain DEFERRED. Mocked browser evidence does not establish live Jira integration.
 
-Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI workflow, graph interaction, persistence/history, comparison and export are locally implemented and exercised by 3 Playwright tests. Jira/Forge/KVS live acceptance remains DEFERRED; five high-severity dependency findings remain release blockers. Requirement IDs and priorities are unchanged.
+Phase 5A final local integration checkpoint (17 December 2026, based on merged `main` `6c32fde`): frontend and backend contracts are integrated locally; Jira/Forge/KVS live acceptance remains DEFERRED. Requirement IDs and priorities are unchanged.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI
 | FR-030 | P1 | DEFERRED | Define when prioritized | — |
 | FR-031 | P0 | PARTIAL | T-006 | Form bounds and required targets are enforced; engine validates full scenario/calendar inputs; T-023 browser workflow plus engine regressions pass; live acceptance pending |
 | FR-032 | P0 | PARTIAL | T-006 | Preview shows seeds, eligible count, warnings, structural risks and recommendations before save/run; T-023 mocked browser PASS |
-| FR-033 | P0 | PARTIAL | T-006 | Optional explicit working week/holidays and business-day arithmetic; UI configuration pending |
+| FR-033 | P0 | PARTIAL | T-006, T-023 | Optional working week/holidays and business-day arithmetic; scenario wizard exposes calendar assumptions and browser regression passes; live acceptance pending |
 | FR-034 | P1 | DEFERRED | Define when prioritized | — |
 | FR-035 | P0 | PARTIAL | T-007 | Pure engine consumes caller-supplied graph/scenario only; snapshot immutability regression passes |
 | FR-036 | P0 | PARTIAL | T-007 | Baseline and scenario DAG schedules share durations/calendar; parallel merge and offsets tested |
@@ -56,18 +56,18 @@ Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI
 | FR-048 | P2 | DEFERRED | Define when prioritized | — |
 | FR-049 | P0 | PARTIAL | T-010 | Results panel formats engine direct/downstream/unique metrics; T-023 golden browser flow PASS using existing engine through mock |
 | FR-050 | P0 | PARTIAL | T-010 | Blast-radius denominator and percentage shown from engine metrics; T-023 golden browser flow PASS; live project data pending |
-| FR-051 | P0 | PARTIAL | T-010 | Dependency graph and impact table show direct/downstream classification and evidence path; T-023 browser PASS |
+| FR-051 | P0 | PARTIAL | T-010, T-023 | Impact table exposes type, status, priority, direct/downstream filters and evidence path; browser regression passes; live data acceptance pending |
 | FR-052 | P0 | PARTIAL | T-010 | Scenario results display reachability/timing caveat and limitations from engine output; T-023 browser PASS for golden scenario; broader cases pending |
 | FR-053 | P0 | PARTIAL | T-010, T-021 | Deterministic owner-concentration and single-issue counterfactuals with path evidence; live/data-quality acceptance pending |
-| FR-054 | P0 | PARTIAL | T-010 | Risk analysis resolver output is shown with evidence; T-023 mocked browser PASS; live data acceptance pending |
+| FR-054 | P0 | PARTIAL | T-010, T-023 | Risk findings and scenario resilience score/formula caveat are displayed; mocked browser regression passes; live data acceptance pending |
 | FR-055 | P0 | PARTIAL | T-010 | Deterministic recommendations and explicit capacity assumption shown; browser workflow uses existing recommendation resolver via test mock |
 | FR-056 | P1 | DEFERRED | Define when prioritized | — |
 | FR-057 | P1 | PARTIAL | T-021 | Bottlenecks sorted by modeled blast radius and lexicographic tie-break; broader UI and live acceptance pending |
 | FR-058 | P1 | DEFERRED | Define when prioritized | — |
 | FR-059 | P0 | PARTIAL | T-011, T-021 | Fresh frozen recovery variant and regression that source scenario remains unchanged; UI/persisted acceptance pending |
-| FR-060 | P0 | PARTIAL | T-011, T-021 | Snapshot-authorized alternative owner/fallback validated; hypothetical only; actual capacity/availability unverified |
+| FR-060 | P0 | PARTIAL | T-011, T-021, T-023 | Recovery UI selects a snapshot-visible alternative owner or abstract fallback per issue; mocked 80% to 10% workflow passes; capacity/availability and live authorization remain unverified |
 | FR-061 | P0 | PARTIAL | T-011, T-021 | Persisted recovery and comparison use existing resolver contracts; T-023 golden browser result 80% to 10%, 70 pp; live acceptance pending |
-| FR-062 | P0 | PARTIAL | T-021 | Deterministic fallback and dependency-review suggestions with evidence paths and assumptions; UI acceptance pending |
+| FR-062 | P0 | PARTIAL | T-021, T-023 | Deterministic fallback/dependency-review recommendations show evidence and assumptions; mocked browser integration passes; live acceptance pending |
 | FR-063 | P1 | DEFERRED | Define when prioritized | — |
 | FR-064 | P1 | DEFERRED | Define when prioritized | — |
 | FR-065 | P1 | DEFERRED | Define when prioritized | — |
@@ -77,7 +77,7 @@ Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI
 | FR-069 | P0 | PARTIAL | T-012, T-013, T-022 | Every resolver disclosure revalidates project and snapshot issue access; scoped install/site/user tests pass; live revocation/isolation pending |
 | FR-070 | P0 | PARTIAL | T-012, T-022 | Recovery variants and immutable comparisons persist on the same snapshot; full product acceptance pending |
 | FR-071 | P0 | PARTIAL | T-012, T-022 | Child deletion, referenced-snapshot guard and bounded expiry cleanup tested locally; live KVS cleanup pending |
-| FR-072 | P0 | PARTIAL | T-012, T-022 | CSV download uses authorized exportSavedRun(snapshotId, runId); T-023 download PASS through mock; live authorization pending |
+| FR-072 | P0 | PARTIAL | T-012, T-022, T-023 | Authorized CSV includes model/version, disruption, metrics, calendar and capacity assumptions; download passes mocked browser test; live authorization pending |
 | FR-073 | P1 | DEFERRED | Define when prioritized | — |
 | FR-074 | P2 | DEFERRED | Define when prioritized | — |
 | FR-075 | P2 | DEFERRED | Define when prioritized | — |
@@ -86,7 +86,7 @@ Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI
 | FR-078 | P0 | PARTIAL | T-014 | Snapshot completeness/data warnings and scope helper displayed; synthetic browser fixture is clearly labeled; real Jira demonstration acceptance DEFERRED |
 | FR-079 | P1 | DEFERRED | Define when prioritized | — |
 | FR-080 | P2 | DEFERRED | Define when prioritized | — |
-| NFR-001 | P0 | PARTIAL | T-004, T-013, T-022 | Scoped install/site/user/project storage tests, current-access denial and fail-closed saved reads pass locally; live isolation deferred; dependency audit FAIL |
+| NFR-001 | P0 | PARTIAL | T-004, T-013, T-022 | Scoped install/site/user/project tests and fail-closed saved reads pass locally; `npm audit --omit=optional` reports zero findings after compatible ProseMirror override; live isolation deferred |
 | NFR-002 | P0 | PARTIAL | T-015 + scope audit | Manifest read:jira-work + storage:app reviewed; Forge lint blocked by missing app ID; live least privilege pending |
 | NFR-003 | P0 | PARTIAL | T-007, T-015, T-022 | Immutable snapshots/results, hypothetical-only overlays and read-only Jira source review pass; transport-spy/live acceptance pending |
 | NFR-004 | P0 | PARTIAL | T-009, T-021 | Stable sorted risk/recommendation output and repeated-run regression pass |
@@ -96,5 +96,5 @@ Developer 2 Phase 5A local checkpoint (16 December 2026, based on `4b708e2`): UI
 | NFR-008 | P0 | PARTIAL | T-009, T-010, T-021 | Canonical risk paths, direct/downstream split, shared joins, conditional schedule limitation and assumptions are explicit |
 | NFR-009 | P0 | PARTIAL | T-017 | Responsive layout, named controls, selected states, graph keyboard navigation/focus and reduced-motion support; T-023 browser PASS, assistive-technology review pending |
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
-| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022 | 46 unit/integration tests and 3 Playwright tests plus lint, strict typecheck and build pass locally; live Jira acceptance DEFERRED |
+| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023 | 46 unit/integration tests and 4 Playwright tests plus lint, strict typecheck, production build and dependency audit pass locally; live Jira acceptance DEFERRED |
 | NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |
