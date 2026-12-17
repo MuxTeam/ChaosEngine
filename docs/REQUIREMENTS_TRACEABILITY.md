@@ -4,11 +4,11 @@ Locally implemented subset remains PARTIAL where full product or live acceptance
 
 Phase 5A final local integration checkpoint (17 December 2026, based on merged `main` `6c32fde`): frontend and backend contracts are integrated locally; Jira/Forge/KVS live acceptance remains DEFERRED. Requirement IDs and priorities are unchanged.
 
-Phase 5B bootstrap authorization (17 December 2026, branch `dev/platform-engine/phase-5b-cost-controls`): owner-authorized one-time development deploy/install is permitted before historical app metrics, with no resolver/Jira/KVS execution. The 80% limit remains mandatory; 10% is an operational target. Whole-space monitoring and normal live acceptance remain BLOCKED pending current resource counters/freshness.
+Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-5b-cost-controls`): Forge development 2.0.0 is deployed and installed on the authorized Jira site; the app page was not opened and no resolver/Jira/KVS operation ran. The one-time exception is consumed. Owner reports zero post-install app counters and $0 current/forecast charges, but precise capture/data-through times and whole-space coverage are missing. The proposed two-call smoke budget and its scope assumption await explicit approval; normal live acceptance remains BLOCKED. The 80% limit remains mandatory; 10% is an operational target.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
-| FR-001 | P0 | DEFERRED | T-001 | Live registration/deployment/install deferred to final integration milestone |
+| FR-001 | P0 | PARTIAL | T-001, T-027, T-028 | Forge development 2.0.0 deployment and Jira installation verified by CLI context; project page was not opened and live workflow is unverified |
 | FR-002 | P0 | DEFERRED | T-001 | Live project context deferred to final integration milestone |
 | FR-003 | P0 | DEFERRED | T-001 | Live authentication/consent deferred to final integration milestone |
 | FR-004 | P0 | DEFERRED | T-001 | Live project permission acceptance deferred to final integration milestone |
@@ -100,4 +100,4 @@ Phase 5B bootstrap authorization (17 December 2026, branch `dev/platform-engine/
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
 | NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023, T-026 | 53 unit/integration tests and 4 Playwright tests plus lint, strict typecheck, production build and dependency audit pass locally; live Jira acceptance BLOCKED |
 | NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |
-| NFR-013 | P0 | BLOCKED | T-024–T-027 | Owner-reported $0 charge/forecast baseline is not independently verified and lacks per-resource counters/freshness. Registration checkbox was explicitly authorized; app identity is recognized, but Developer Space association/consent evidence is unavailable. Local guard passes; <10% preflight, live alerts, Forge KVS behavior and pre/post reconciliation remain unverified. |
+| NFR-013 | P0 | BLOCKED | T-024–T-028 | One-time deploy/install bootstrap completed without opening the app. Post-install whole-space/app counters and freshness are unavailable; Developer Space association/consent evidence, live alerts, Forge KVS behavior and reconciliation remain unverified. Local guard passes. 10% is a target; the 80% hard stop remains mandatory. |

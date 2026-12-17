@@ -27,14 +27,14 @@ The local Playwright workflow exercises the existing UI with synthetic `golden-p
 
 ## Final integration checkpoint: dataset and live acceptance preparation
 
-**Prepared, not live-tested:** the authorized Jira site `https://one-atlas-argz.atlassian.net` is available and Forge CLI recognizes app `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. Development has no deployment or installation; no Jira project was inspected and no issue was created or read. Owner authorized the registration checkbox only. Keep Phase 5B blocked until fresh whole-space resource counters are reviewed and the live-test budget is projected below 10% for every applicable allowance.
+**Installed, not live-tested:** Forge CLI confirms development version 2.0.0 of app `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9` is installed on `https://one-atlas-argz.atlassian.net`. The app page has not been opened; no Jira project was inspected and no issue was created or read. Owner reports the post-install app dashboard displayed zero counters, but freshness and whole-space coverage are unknown. The two-call initial-page smoke budget is documented and awaits explicit approval of the budget and scope assumption. The 10% target is operational; 80% is the hard stop.
 
 The synthetic demonstration dataset is `fixtures/golden-project.json` (10 issues; 6 directed blocking links). Its mapping is A/B/C→alpha, D/E/F→beta, G/H/X/Y→gamma; the critical paths are A→D→F→G→H and B→E→F, while C/X/Y are disconnected. With alpha unavailable for five working days, expected exposure is 3 direct + 5 downstream = 8/10 (80%). Assigning A and B hypothetically to beta or an abstract fallback leaves C exposed: 1/10 (10%), a 70 percentage-point reduction. This fixture and its browser mock are not live Jira evidence.
 
 ### Phase 5B live acceptance checklist
 
 - [ ] Record authorized Forge app ID, development site, Jira project key, installer and permitted test accounts.
-- [ ] Pass the $0 cost preflight in `docs/COST_CONTROL.md`: explicit authorization for any registration agreement, no payment method, current whole-MuxTeam usage and billing baseline, verified freshness, alert delivery, and projected usage below each 80% stop ceiling. Stop if any evidence is unavailable.
+- [ ] Pass the $0 cost preflight in `docs/COST_CONTROL.md`: no payment method, current whole-MuxTeam usage and billing baseline, verified freshness, alert delivery, and projected usage below each 80% stop ceiling. Target below 10%. Stop if mandatory monitoring evidence is unavailable.
 - [ ] Verify manifest module, `nodejs24.x` runtime, declared Jira/storage scopes, and Forge lint after registration; deploy/install only after explicit authorization.
 - [ ] Confirm the project page receives the expected cloud/project context and the caller identity is trusted from Forge context.
 - [ ] Import a small, owner-approved synthetic Jira dataset with equivalent issue statuses, assignees and blocking links; verify project-scoped JQL cannot escape the project.

@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Phase 5B bounded bootstrap**. Owner authorized one first development deploy/install before historical metrics; bootstrap is limited to CLI deploy/install and verification without opening the app or invoking Jira/resolvers. Existing app ID: `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. Strict $0 budget and 80% hard stop remain; 10% is the operational target. Normal live tests remain blocked until usage monitoring is established after bootstrap. This is not release readiness.
+> Status: v0.1.0 **Phase 5B deployed, live acceptance blocked**. Forge development version 2.0.0 of app `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9` is installed on `one-atlas-argz.atlassian.net`. The Jira project page has not been opened and no live Jira data or resolver has been exercised. The owner reports zero post-install app resource counters and $0 charges/forecast, but the dashboard capture/data-through time and whole-space coverage are unconfirmed. The one-time bootstrap exception is consumed. Strict $0 budget and 80% hard stop remain; 10% is the operational target. A finite two-call smoke budget is documented, pending explicit approval of its scope assumption. This is not release readiness.
 
 ## What the MVP does
 
@@ -68,7 +68,7 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 
 ## Register and install in an authorized Jira development site
 
-**Current gate:** one-time first development deploy/install is authorized under the bounded bootstrap exception in `docs/COST_CONTROL.md`; no resolver/Jira call is part of bootstrap. Normal live testing remains blocked until actual usage monitoring is established. The owner did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur.
+**Current gate:** the one-time development deployment and Jira installation are complete. Do not repeat either under the consumed bootstrap exception. Do not open the app or perform functional tests until the owner approves the documented finite two-call smoke budget and its owner-reported scope assumption, or provides a timestamped whole-space snapshot. The owner did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur.
 
 1. Confirm official contest rules and current Forge runtime/quotas.
 2. Use Node.js 24 and an Atlassian account with an authorized development site.
@@ -87,7 +87,7 @@ forge install
 
 If an unregistered app needs registration, it writes the assigned app ID to manifest.yml; preserve that identity thereafter. Select Jira and the development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Forge CLI 16.2.0 is locally verified. `forge whoami` and `forge context` succeeded; context recognizes the app ID and reports development is not deployed or installed. `forge lint` passes. The owner authorized the Developer Terms/Privacy/conditional overage registration checkbox, while withholding authorization for paid use, overage and payment methods. The CLI cannot independently read the app's Developer Space association with the current token. Deployment, installation and live Jira acceptance remain **BLOCKED** pending fresh whole-space resource data and an under-10% live-test projection. Never substitute synthetic fixtures for a successful deployment.
+Forge CLI 16.2.0 is locally verified. `forge whoami` and `forge context` succeeded; context recognizes the app ID and confirms development deployment/installation. The owner authorized the Developer Terms/Privacy/conditional overage registration checkbox, while withholding authorization for paid use, overage and payment methods. The CLI cannot independently read the app's Developer Space association with the current token. The owner reports zero post-install app counters, but dashboard freshness and whole-space scope are unknown. The deployment/installation are complete; live Jira acceptance remains **BLOCKED** pending approval of the finite smoke budget/scope assumption or a timestamped whole-space snapshot. Never substitute synthetic fixtures for successful live verification.
 
 ## Implemented source structure
 
