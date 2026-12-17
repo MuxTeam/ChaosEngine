@@ -34,6 +34,7 @@ The synthetic demonstration dataset is `fixtures/golden-project.json` (10 issues
 ### Phase 5B live acceptance checklist
 
 - [ ] Record authorized Forge app ID, development site, Jira project key, installer and permitted test accounts.
+- [ ] Pass the $0 cost preflight in `docs/COST_CONTROL.md`: explicit authorization for any registration agreement, no payment method, current whole-MuxTeam usage and billing baseline, verified freshness, alert delivery, and projected usage below each 80% stop ceiling. Stop if any evidence is unavailable.
 - [ ] Verify manifest module, `nodejs24.x` runtime, declared Jira/storage scopes, and Forge lint after registration; deploy/install only after explicit authorization.
 - [ ] Confirm the project page receives the expected cloud/project context and the caller identity is trusted from Forge context.
 - [ ] Import a small, owner-approved synthetic Jira dataset with equivalent issue statuses, assignees and blocking links; verify project-scoped JQL cannot escape the project.

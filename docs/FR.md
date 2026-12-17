@@ -151,7 +151,7 @@ Primary users: project leads, engineering managers, delivery managers, Scrum mas
 | FR-079 | P1 | Historical dashboard | Display comparable run metrics over time; show snapshot/coverage changes explicitly. |
 | FR-080 | P2 | Scheduled scans | Authorized opt-in read-only resilience scans with controlled frequency and actionable alerts. |
 
-## 3. Non-functional requirements (12)
+## 3. Non-functional requirements (13)
 
 | ID | Requirement | Proposed acceptance target |
 |---|---|---|
@@ -167,6 +167,7 @@ Primary users: project leads, engineering managers, delivery managers, Scrum mas
 | NFR-010 | Privacy and fairness | No individual productivity/layoff recommendations, sensitive enrichment or unexplained employee scores. |
 | NFR-011 | Testing | Unit tests for graph math, integration fixtures for Jira import/auth, end-to-end demo flow and regression suite. |
 | NFR-012 | Maintainability | TypeScript strict mode; separate pure engine, Jira adapter, Forge persistence and UI; no duplicate engines. |
+| NFR-013 | Strict zero-cost operation and resource control | Project spending is $0: no payment method, paid service/subscription, or unauthorized financial terms. Verify current official allowances and actual MuxTeam Developer Space usage across apps before resource-consuming Forge operations. Bound projected use and stop at or before 80% of every relevant free allowance; use 50%/70%/80% alerts where supported, document unsupported native thresholds, and stop if monitoring is stale/incomplete/unavailable. Add preventive application limits and avoid unneeded invocations, API calls, polling, logs and storage. |
 
 ## 4. Metric and model specification (MVP)
 
@@ -182,7 +183,7 @@ Let A = eligible active issues in the snapshot; D = unique directly affected; I 
 
 ## 5. Definition of done
 
-A requirement is done only when implemented, tested, demonstrated in a Jira Cloud development site where applicable, and traceable to a test or manual verification record. P0 acceptance is a working Forge app, not a standalone static dashboard.
+A requirement is done only when implemented, tested, demonstrated in a Jira Cloud development site where applicable, and traceable to a test or manual verification record. P0 acceptance is a working Forge app, not a standalone static dashboard. NFR-013 is a hard gate: no Phase 5B resource-consuming operation proceeds without explicit agreement authorization, verified whole-space monitoring, and a projected resource budget below the stop limits.
 
 ## 6. Technical references
 

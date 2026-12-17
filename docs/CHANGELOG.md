@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Permanent zero-cost policy (17 December 2026)
+
+- Added binding $0 project rules to AGENTS.md and added P0 NFR-013 for whole-MuxTeam usage monitoring, 80% resource stop gates, supported alerts and fail-closed monitoring.
+- Documented official Forge allowances, currently supported 50/75/90/100% native alerts, dashboard freshness and cost-control acceptance cases in `docs/COST_CONTROL.md` and VERIFICATION.
+- Phase 5B remains BLOCKED: no registration agreement was accepted, no app ID exists, whole-space billing/usage monitoring is not verified, and no live Forge/Jira operation occurred. No product code or dependency changed.
+
 ## Unreleased — Developer 1 Phase 4 local persistence and backend productization
 
 - Added installation/site/user/project-scoped immutable snapshot catalog and persistent scenario, recovery, run and comparison history using the existing Forge KVS adapter.

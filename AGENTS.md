@@ -17,6 +17,16 @@ Applies to every agent, developer, task, sprint and release in this repository. 
 - Permanent Storage Control: baseline workspace and tracked size at milestone start and end; inspect large-file growth. Exclude node_modules, .env, caches, logs, build outputs, temporary exports, raw private Jira data, credentials and generated artifacts from Git. Keep necessary versioned fixtures small and synthetic. Clean only clearly generated artifacts of the current task, never user files or unclassified assets. Report size before/after, material growth, and any justified exception. No silent deletion of releases or user data.
 - Do not generate redundant documentation. Update canonical files in place, keeping entries accurate and concise.
 
+### Strict zero-cost and resource policy
+
+- Project budget is **$0**. Never register a payment method, activate a paid service/subscription, enable billable capabilities, or knowingly incur Forge overage.
+- Never accept Forge, Developer Space, or hackathon terms that create a financial obligation without explicit project-owner authorization. A free allowance or absent payment method does not remove liability; never assume otherwise.
+- Before any Forge registration, deployment, installation, test, or other resource-consuming operation, verify current official pricing/free allowances and inspect actual MuxTeam Developer Space usage across all apps plus this app's metered resources. Record the date, data freshness, source and thresholds. If monitoring is unavailable, stale, incomplete or cannot cover the whole Developer Space, stop and report the blocker.
+- Stop resource-consuming work before any billable capability reaches 80% of its applicable monthly free allowance, including projected usage of the operation about to run. Use a lower stop point when data freshness or uncertainty requires it. Do not perform an operation if its worst-case usage cannot be bounded below the stop point.
+- Configure platform usage alerts at 50%, 70% and 80% where the platform supports configurable alerts. Record unsupported thresholds and use an available, reliable monitor. Do not claim alerts are configured unless tested.
+- Prevent avoidable consumption: no polling/background jobs/scheduled scans in P0, no unnecessary Forge invocations, Jira calls, storage reads/writes or logs, no Rovo/LLM, containers, SQL or Object Store unless free, monitored and explicitly authorized. Keep existing import, payload, retention, execution and storage bounds; add app-level usage guards where feasible without creating greater metered overhead.
+- Apply these constraints to both developers and all phases. They take precedence over feature completion, integration, deployment, release, contest deadlines and other milestones. Report actual usage, alert/monitor limitations, and remaining risk at every live checkpoint.
+
 ## 3. Product and security invariants
 
 - Requirements IDs are stable. Read-only Jira P0: no issue creation, reassignment, transition, deletion or other mutation. Write hypothetical data only to app-owned storage. Jira issue search can use POST because it is read-only.
@@ -32,6 +42,7 @@ Applies to every agent, developer, task, sprint and release in this repository. 
 - docs/PROJECT_STATE.md: actual verified state, version, checkpoint, known blockers and next step.
 - docs/REQUIREMENTS_TRACEABILITY.md: status per FR/NFR, test/evidence reference and exceptions. Preserve IDs; new requirements receive new unique IDs.
 - docs/VERIFICATION.md: real commands, test totals, pass/fail/blocked, environment and live results. No fabricated evidence.
+- docs/COST_CONTROL.md: strict $0 policy, current official Forge allowances, whole-space monitoring, resource ceilings and cost-control acceptance evidence.
 - docs/CHANGELOG.md: only actual completed changes and known limitations; documents may have a revision independent of product version.
 - docs/DECISIONS.md: short durable architecture/security decisions; mark proposals vs verified.
 - docs/RELEASE_MANAGEMENT_POLICY.md: SemVer, tagged verified releases, release evidence and rollback.

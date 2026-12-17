@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **local Phase 5A integration checkpoint**. The merged frontend/backend workflow passes 46 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. Forge CLI is installed; Forge lint, registration, deployment, installation and live Jira acceptance remain DEFERRED/BLOCKED until an authorized app ID and development site are provided. No deployment or live Jira verification is claimed; this is not release readiness.
+> Status: v0.1.0 **Phase 5A locally verified; Phase 5B blocked by strict $0 policy**. The merged frontend/backend workflow passes 46 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. No registration agreement has been accepted; no app ID, deployment or live Jira verification exists. Phase 5B cannot resume until explicit agreement authorization and reliable whole-space cost monitoring satisfy NFR-013. This is not release readiness.
 
 ## What the MVP does
 
@@ -23,7 +23,7 @@ Live Jira work items are read-only in the MVP. A hypothetical reassignment never
 | File | Purpose |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Implementation instructions for developers and coding agents |
-| [docs/FR.md](docs/FR.md) | 80 functional and 12 non-functional requirements |
+| [docs/FR.md](docs/FR.md) | 80 functional and 13 non-functional requirements |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones, priorities, release gates and delivery plan |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, components, data/security boundaries, error handling |
 | [docs/SIMULATION_MODEL.md](docs/SIMULATION_MODEL.md) | Formal graph, disruption, recovery and conditional timing rules |
@@ -35,6 +35,7 @@ Live Jira work items are read-only in the MVP. A hypothetical reassignment never
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions and open choices |
 | [docs/RELEASE_MANAGEMENT_POLICY.md](docs/RELEASE_MANAGEMENT_POLICY.md) | Git and release gates |
 | [docs/DEMO.md](docs/DEMO.md) | Hackathon demo script and reproducible sample |
+| [docs/COST_CONTROL.md](docs/COST_CONTROL.md) | Permanent $0 policy, Forge resource budgets, monitoring and stop gates |
 | [fixtures/golden-project.json](fixtures/golden-project.json) | Synthetic graph and expected reachability results |
 
 ## Stack
@@ -67,6 +68,8 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 
 ## Register and install in an authorized Jira development site
 
+**Current gate: BLOCKED.** The project has a strict $0 policy. Do not run Forge registration, deployment, installation or other resource-consuming commands until NFR-013 is satisfied: explicit owner authorization for the exact financial terms, verified current whole-MuxTeam usage monitoring, and a conservative usage projection below every 80% stop ceiling. Missing payment information is not proof that overage liability cannot occur. Follow the [cost-control procedure](docs/COST_CONTROL.md).
+
 1. Confirm official contest rules and current Forge runtime/quotas.
 2. Use Node.js 24 and an Atlassian account with an authorized development site.
 3. Install the latest Forge CLI, authenticate and register this new app **once**:
@@ -84,7 +87,7 @@ forge install
 
 Registration writes the real app ID in manifest.yml. If the app is already registered, preserve its real ID and skip registration; do not create a new identity each time. Select Jira and your development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Forge CLI 16.2.0 is locally verified. `forge lint --non-interactive` currently exits 1 because this preserved manifest has no registered app ID. The user will authenticate and provision the development site before registration. Live auth, Forge backend bundling, manifest validation and actual installation remain **BLOCKED**. Never substitute synthetic fixtures for a successful deployment. After registration, use an explicit development environment for deploy/install and record the authorized site and live evidence.
+Forge CLI 16.2.0 is locally verified. `forge whoami` succeeded, but `forge lint --non-interactive` exits 1 because this preserved manifest has no registered app ID. A prior registration attempt was cancelled at the agreement prompt; no app was registered and no app ID exists. Registration, Forge backend bundling, manifest validation and actual installation remain **BLOCKED** by NFR-013. Never substitute synthetic fixtures for a successful deployment. If the gate is later cleared, use an explicit development environment for deploy/install and record authorized live evidence.
 
 ## Implemented source structure
 
