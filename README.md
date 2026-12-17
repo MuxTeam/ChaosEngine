@@ -63,7 +63,7 @@ Open the URL Vite prints (usually http://127.0.0.1:5173). Click **Load sample**,
 
 The `check` script runs lint, node:test tests, Playwright browser tests, `npm audit --omit=optional`, strict TypeScript checking and Vite production build. The committed lockfile is the canonical npm graph.
 
-On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no execution-policy change is needed. The final local checkpoint used Node 24.24.0 and Forge CLI 16.2.0 outside the repository, preserving `nodejs24.x` runtime compatibility. The five high-severity transitive findings are remediated by a pinned `prosemirror-view` 1.42.3 override; hosted CI confirmation is required. See [verification evidence](docs/VERIFICATION.md).
+On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no execution-policy change is needed. The final checkpoint used Node 24.24.0 and Forge CLI 16.2.0 outside the repository, preserving `nodejs24.x` runtime compatibility. The five high-severity transitive findings are remediated by a pinned `prosemirror-view` 1.42.3 override; the full npm audit and hosted CI pass. See [verification evidence](docs/VERIFICATION.md).
 
 ## Register and install in an authorized Jira development site
 

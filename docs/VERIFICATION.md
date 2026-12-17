@@ -1,6 +1,6 @@
 # Verification and acceptance plan
 
-**Status:** Phase 5A final local integration gate passes; live Atlassian acceptance and hosted CI remain pending/deferred. See dated evidence below.
+**Status:** Phase 5A final local gates and hosted CI pass; live Atlassian acceptance remains deferred. See dated evidence below.
 
 | Test ID | Coverage | Expected result | State |
 |---|---|---|---|
@@ -173,5 +173,6 @@ Delivery: source commit `8dc755da99a3e9804b36002ab64900351ea56f16` and documenta
 - Manifest/prerequisites: `manifest.yml` retains the Jira project page, `nodejs24.x`, `read:jira-work` and `storage:app`; package engine is Node >=24. Forge CLI is 16.2.0. `forge lint --non-interactive` exits 1: “Register your app by running forge register” because there is no app ID. This prerequisite is BLOCKED; registration, deployment and installation were not attempted. `docs/DEMO.md` contains the synthetic mapping and live acceptance checklist.
 - Functional audit: every P0 FR and NFR is mapped in REQUIREMENTS_TRACEABILITY. Local gaps in result filters, resilience display, alternative-owner selection, snapshot metadata and report assumptions are closed. Requirements dependent on real Jira identity, permissions, Forge storage/runtime or installed project context remain PARTIAL/DEFERRED; mock evidence is not live VERIFIED.
 - Boundary: browser tests use synthetic fixture data and a test-only Forge bridge mock. No authorized Jira site/project is provisioned; no live data, installation, permission revocation/isolation or deployment evidence exists. Phase 5B remains BLOCKED pending an authorized site/project and explicit integration authorization. No production release/readiness claim.
-- Hosted CI: pending push of this feature branch. Review the normal GitHub workflow result before merging; do not bypass branch protection.
-- Storage control: baseline latest-main tree was 44 tracked files / 458,668 bytes; closure tree is 44 tracked files / 478,178 bytes (+19,510 bytes, about 4.3%). No new tracked artifacts, dependencies beyond the patched transitive package, private Jira records, credentials or generated build/browser output. `git diff --check` passes.
+- Hosted CI: GitHub Actions CI run `49994375852` for source commit `69fcbfad6fcfa1000eeb274e73b7f00f72ea5d01` completed SUCCESS. Jobs ran `npm ci`, Playwright Chromium setup, `npm run check` and `git diff --check`.
+- Git delivery: commit `69fcbfad6fcfa1000eeb274e73b7f00f72ea5d01` was pushed normally to `origin/dev/platform-engine/phase-5a-closure`, based on `origin/main` `6c32fde`. PR creation returned HTTP 403 `Resource not accessible by integration`; no protection was bypassed. Manual create link: https://github.com/MuxTeam/ChaosEngine/pull/new/dev/platform-engine/phase-5a-closure. No merge or release occurred.
+- Storage control: baseline latest-main tree was 44 tracked files / 458,668 bytes; final closure tree is 44 tracked files / 479,090 bytes (+20,422 bytes, about 4.4%). No new tracked artifacts, private Jira records, credentials or generated build/browser output. The only package graph change is the patched transitive dependency; `git diff --check` passes.
