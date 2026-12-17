@@ -52,3 +52,9 @@
 - Completed the existing React workflow with project-scoped JQL input, immutable snapshot selection, disruption/calendar wizard, preview, structural risk and recommendations, interactive dependency graph, persistent scenario/run/recovery/comparison history, reopen/delete, and authorized saved-run CSV download.
 - Added responsive accessible graph controls and loading, empty, resolver-error and permission-denied states. The UI consumes existing resolver contracts and the pure preview helper; backend and simulation implementations were not duplicated or changed.
 - Added Playwright browser verification using an `e2e`-mode-only bridge mock over deterministic synthetic fixture data. Live Forge/Jira integration remains deferred; five high-severity dependency audit findings remain release blockers.
+## Unreleased — Phase 5A final integration and security closure (17 December 2026)
+
+- Integrated the merged Developer 2 workflow with existing backend contracts; added issue type/status/priority/impact filtering, snapshot source metadata, scenario resilience disclosure, snapshot-visible alternative-owner recovery and explicit assumptions in exported CSV reports.
+- Added browser/regression coverage for the complete mocked import-to-export workflow, calendar and disruption inputs, permission denial, recovery and report assumptions. Preserved all 46 existing unit/integration tests and all prior 3 browser tests; final browser suite is 4/4.
+- Remediated GHSA-c8x8-7fp4-3x9w without a breaking `@forge/bridge` downgrade by pinning transitive `prosemirror-view` to 1.42.3. Clean install and local audit report zero vulnerabilities; hosted CI confirmation pending.
+- Updated requirements, project state, roadmap, contracts, demo checklist, decisions and verification. Forge registration/deployment and live Jira acceptance remain deferred; this checkpoint is not release readiness.

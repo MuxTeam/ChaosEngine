@@ -24,3 +24,21 @@ The names alpha/beta and A–Y are synthetic. Do not expose real employee data i
 ## Phase 5A browser verification boundary
 
 The local Playwright workflow exercises the existing UI with synthetic `golden-project.json` data and mocked `@forge/bridge` resolver responses. It verifies UI behavior and the existing engine's golden 80% to 10% recovery result. It does not establish an installed app, real JQL compatibility, Jira permissions, Forge KVS behavior or live Jira acceptance. Those checks remain deferred to Phase 5B.
+
+## Final integration checkpoint: dataset and live acceptance preparation
+
+**Prepared, not provisioned:** the authorized Jira site, project and Forge app are not yet available. No Jira issues have been created or read. Keep Phase 5B blocked until the owner provisions a development site/project and authorizes app registration, deployment and installation.
+
+The synthetic demonstration dataset is `fixtures/golden-project.json` (10 issues; 6 directed blocking links). Its mapping is A/B/C→alpha, D/E/F→beta, G/H/X/Y→gamma; the critical paths are A→D→F→G→H and B→E→F, while C/X/Y are disconnected. With alpha unavailable for five working days, expected exposure is 3 direct + 5 downstream = 8/10 (80%). Assigning A and B hypothetically to beta or an abstract fallback leaves C exposed: 1/10 (10%), a 70 percentage-point reduction. This fixture and its browser mock are not live Jira evidence.
+
+### Phase 5B live acceptance checklist
+
+- [ ] Record authorized Forge app ID, development site, Jira project key, installer and permitted test accounts.
+- [ ] Verify manifest module, `nodejs24.x` runtime, declared Jira/storage scopes, and Forge lint after registration; deploy/install only after explicit authorization.
+- [ ] Confirm the project page receives the expected cloud/project context and the caller identity is trusted from Forge context.
+- [ ] Import a small, owner-approved synthetic Jira dataset with equivalent issue statuses, assignees and blocking links; verify project-scoped JQL cannot escape the project.
+- [ ] Reconcile imported issue/link counts and warnings with Jira; test pagination, throttling/retry bounds and incomplete-import behavior.
+- [ ] Verify allowed and denied project/issue permissions, revoked access, cross-user and cross-installation saved-data isolation, exports and deletion.
+- [ ] Re-run the golden disruption/recovery locally against the live imported snapshot and compare expected 80%→10% (70 pp); record any data-model differences without mutating Jira.
+- [ ] Verify Forge storage limits, idempotency and interrupted-write behavior in the installed environment; retain historical snapshots across refresh.
+- [ ] Capture sanitized commands, timestamps, app/site versions and results in `docs/VERIFICATION.md`; do not record private issue contents or credentials.

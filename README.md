@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **source starter**. Developer 1 Phase 0 local checks pass, including all 19 tests, production build and synthetic browser smoke. Forge CLI is installed; registration, manifest lint and live Jira acceptance remain BLOCKED pending manual authentication and development-site provisioning. The app has not been deployed or installed. Full MVP requirements are not complete.
+> Status: v0.1.0 **local Phase 5A integration checkpoint**. The merged frontend/backend workflow passes 46 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. Forge CLI is installed; Forge lint, registration, deployment, installation and live Jira acceptance remain DEFERRED/BLOCKED until an authorized app ID and development site are provided. No deployment or live Jira verification is claimed; this is not release readiness.
 
 ## What the MVP does
 
@@ -61,9 +61,9 @@ npm run dev
 
 Open the URL Vite prints (usually http://127.0.0.1:5173). Click **Load sample**, run owner alpha unavailable, select DEMO-A and DEMO-B, then compare recovery. The synthetic sample is explicit and works without a Jira account; the real import requires Forge. CLI and headless Chrome smoke checks verify the same engine's 80% → 10% blast radius and CSV download locally; they do not verify live Jira integration.
 
-The `check` script runs lint, node:test tests, strict typecheck and Vite production build. The committed lockfile is the canonical npm graph.
+The `check` script runs lint, node:test tests, Playwright browser tests, `npm audit --omit=optional`, strict TypeScript checking and Vite production build. The committed lockfile is the canonical npm graph.
 
-On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no execution-policy change is needed. The Phase 0 checkpoint used Node 24.24.0 and Forge CLI 16.2.0 outside the repository, preserving the runtime and dependency graph. `npm audit` currently reports five high-severity package findings through `@forge/bridge`; see [verification evidence](docs/VERIFICATION.md) before release acceptance.
+On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no execution-policy change is needed. The final checkpoint used Node 24.24.0 and Forge CLI 16.2.0 outside the repository, preserving `nodejs24.x` runtime compatibility. The five high-severity transitive findings are remediated by a pinned `prosemirror-view` 1.42.3 override; the full npm audit and hosted CI pass. See [verification evidence](docs/VERIFICATION.md).
 
 ## Register and install in an authorized Jira development site
 
@@ -96,7 +96,7 @@ src/storage/      scoped snapshot store and safe size cap
 src/resolvers/    Forge resolver wiring, user-scoped Jira requests, scenario/compare/export
 src/reporting/    formula-safe CSV export
 static/app/       React project page and explicit sample mode
-tests/            19 local tests, including synthetic benchmark
+tests/            46 unit/integration and 4 mocked browser tests, including synthetic benchmark
 scripts/          CLI demonstration
 .github/workflows CI check workflow (not run on GitHub yet)
 ```

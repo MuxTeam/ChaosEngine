@@ -173,14 +173,14 @@ resolver.define('deleteComparison',({context,payload})=>guard(async()=>{
 }));
 resolver.define('exportSavedRun',({context,payload})=>guard(async()=>{
   const {snapshot,p,s}=await authorizedSnapshot(context,payload),run=await getRunRecord(store,s.accountId,s.projectKey,snapshot.id,safeId(p.runId));
-  return {csv:exportCsv(snapshot.graph,run.result)};
+  return {csv:exportCsv(snapshot.graph,run.result,run.scenario)};
 }));
 resolver.define('cleanupExpiredStorage',({context})=>guard(async()=>{
   const s=scope(context);await authorizeProject(s.projectKey);return cleanupExpired(store,s.accountId,s.projectKey);
 }));
 resolver.define('exportScenario',({context,payload})=>guard(async()=>{
-  const {snapshot,p}=await authorizedSnapshot(context,payload);
-  return {csv:exportCsv(snapshot.graph,simulate(snapshot.graph,p.scenario))};
+  const {snapshot,p}=await authorizedSnapshot(context,payload),scenario=parseScenario(p.scenario,snapshot.graph);
+  return {csv:exportCsv(snapshot.graph,simulate(snapshot.graph,scenario),scenario)};
 }));
 resolver.define('deleteSnapshot',({context,payload})=>guard(async()=>{
   const s=scope(context);const p=record(payload);await authorizeProject(s.projectKey);

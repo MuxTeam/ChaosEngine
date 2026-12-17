@@ -100,9 +100,9 @@ export async function invoke<T>(name: string, payload: Record<string, unknown> =
   if (name === 'getComparison') return complete(comparisons.get(String(payload.comparisonId))!) as Envelope<T>;
   if (name === 'exportSavedRun') {
     const run = runs.get(String(payload.runId));
-    return run ? complete({ csv: exportCsv(source.graph, run.result) }) as Envelope<T> : fail('NOT_FOUND', 'Saved run unavailable') as Envelope<T>;
+    return run ? complete({ csv: exportCsv(source.graph, run.result, run.scenario) }) as Envelope<T> : fail('NOT_FOUND', 'Saved run unavailable') as Envelope<T>;
   }
-  if (name === 'exportScenario') return complete({ csv: exportCsv(source.graph, simulate(source.graph, payload.scenario)) }) as Envelope<T>;
+  if (name === 'exportScenario') return complete({ csv: exportCsv(source.graph, simulate(source.graph, payload.scenario), payload.scenario as Scenario) }) as Envelope<T>;
   if (name === 'deleteScenario') { scenarios.delete(String(payload.scenarioId)); return complete({ deleted: true }) as Envelope<T>; }
   if (name === 'deleteRun') { runs.delete(String(payload.runId)); return complete({ deleted: true }) as Envelope<T>; }
   if (name === 'deleteComparison') { comparisons.delete(String(payload.comparisonId)); return complete({ deleted: true }) as Envelope<T>; }

@@ -185,3 +185,7 @@ The existing Custom UI consumes the implemented operations above without adding 
 History reads follow `nextCursor` using at most two pages of 50 records, matching the local caps of 100 scenarios/runs and 50 comparisons. The snapshot catalog is bounded by the ten-snapshot storage cap. Each create call retains a request ID while retrying the same payload. Permission and operation errors render from the existing safe `Envelope<T>` error code/message. No backend contract changed in Phase 5A.
 
 The Playwright bridge implementation is test-only and is selected only by Vite's `e2e` mode. It uses synthetic fixture data and calls the existing engine/reporting modules; it is not a live Jira/API contract verification. Forge invocation, KVS isolation and Jira authorization remain DEFERRED.
+
+### Phase 5A final integration note
+
+No resolver payload or envelope changed during frontend integration. `exportSavedRun` continues to return `{ csv }`; the CSV now includes engine version, mode, disruption, impact/resilience metrics, calendar and hypothetical recovery/capacity assumptions, plus warnings and authorized issue rows. It is recomputed from the freshly authorized stored snapshot/run. Alternative owners selected in recovery UI must be visible in the source snapshot; they remain hypothetical and do not mutate Jira. Live contract behavior remains unverified until Phase 5B.
