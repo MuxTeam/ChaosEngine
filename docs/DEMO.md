@@ -27,7 +27,7 @@ The local Playwright workflow exercises the existing UI with synthetic `golden-p
 
 ## Final integration checkpoint: dataset and live acceptance preparation
 
-**Prepared, not provisioned:** the authorized Jira site, project and Forge app are not yet available. No Jira issues have been created or read. Keep Phase 5B blocked until the owner provisions a development site/project and authorizes app registration, deployment and installation.
+**Prepared, not live-tested:** the authorized Jira site `https://one-atlas-argz.atlassian.net` is available and Forge CLI recognizes app `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. Development has no deployment or installation; no Jira project was inspected and no issue was created or read. Owner authorized the registration checkbox only. Keep Phase 5B blocked until fresh whole-space resource counters are reviewed and the live-test budget is projected below 10% for every applicable allowance.
 
 The synthetic demonstration dataset is `fixtures/golden-project.json` (10 issues; 6 directed blocking links). Its mapping is A/B/C→alpha, D/E/F→beta, G/H/X/Y→gamma; the critical paths are A→D→F→G→H and B→E→F, while C/X/Y are disconnected. With alpha unavailable for five working days, expected exposure is 3 direct + 5 downstream = 8/10 (80%). Assigning A and B hypothetically to beta or an abstract fallback leaves C exposed: 1/10 (10%), a 70 percentage-point reduction. This fixture and its browser mock are not live Jira evidence.
 

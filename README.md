@@ -4,7 +4,7 @@
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Phase 5B registration preparation; live integration blocked by strict $0 gate**. Local verification passes 53 unit/integration tests, 4 mocked Playwright tests, lint, strict typecheck, production build and npm audit under Node 24. No registration agreement has been accepted; no app ID, deployment or live Jira verification exists. The new resolver usage guard fails closed until a fresh complete usage snapshot is configured. This is not release readiness.
+> Status: v0.1.0 **Phase 5B final integration blocked by resource monitoring**. Owner authorized the registration checkbox, and `forge context` recognizes app ID `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. No deployment, installation or live Jira verification exists. The strict $0 policy remains; live acceptance must project under 10% of each applicable monthly allowance and reconcile usage before/after. The resolver guard fails closed until a fresh complete usage snapshot is configured. This is not release readiness.
 
 ## What the MVP does
 
@@ -68,16 +68,15 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 
 ## Register and install in an authorized Jira development site
 
-**Current gate: BLOCKED.** The project has a strict $0 policy. Do not run Forge registration, deployment, installation or other resource-consuming commands until NFR-013 is satisfied: explicit owner authorization for the exact financial terms, verified current whole-MuxTeam usage monitoring, and a conservative usage projection below every 80% stop ceiling. Missing payment information is not proof that overage liability cannot occur. Follow the [cost-control procedure](docs/COST_CONTROL.md).
+**Current gate: BLOCKED.** The project has a strict $0 policy. The existing app ID is recognized; do not register another app. Do not deploy, install or run resource-consuming commands until NFR-013 is satisfied: verified current whole-MuxTeam usage monitoring and a conservative projection below 10% of each applicable allowance, with immediate pre/post checks. The owner authorized the registration checkbox but did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur. Follow the [cost-control procedure](docs/COST_CONTROL.md).
 
 1. Confirm official contest rules and current Forge runtime/quotas.
 2. Use Node.js 24 and an Atlassian account with an authorized development site.
-3. Install the latest Forge CLI, authenticate and register this new app **once**:
+3. Install the Forge CLI and authenticate. Register the existing manifest only if it has no app ID and the registration agreement is explicitly authorized. Chaos Engine already has an ID; preserve it and do not register again.
 
 ```sh
 npm install -g @forge/cli
 forge login
-forge register chaos-engine
 npm ci
 npm run build
 forge lint
@@ -85,9 +84,9 @@ forge deploy
 forge install
 ```
 
-Registration writes the real app ID in manifest.yml. If the app is already registered, preserve its real ID and skip registration; do not create a new identity each time. Select Jira and your development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
+If an unregistered app needs registration, it writes the assigned app ID to manifest.yml; preserve that identity thereafter. Select Jira and the development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Forge CLI 16.2.0 is locally verified. `forge whoami` succeeded, but `forge lint --non-interactive` exits 1 because this preserved manifest has no registered app ID. Registration reached the Developer Terms/Privacy/overage checkbox and exited `MISSING_INPUT` in the noninteractive shell; it was not accepted and no app ID exists. The checkbox covers overage charges for any Forge app added to MuxTeam. Registration, Forge backend bundling, manifest validation and actual installation remain **BLOCKED** pending explicit owner approval and NFR-013 monitoring evidence. Never substitute synthetic fixtures for a successful deployment.
+Forge CLI 16.2.0 is locally verified. `forge whoami` and `forge context` succeeded; context recognizes the app ID and reports development is not deployed or installed. `forge lint` passes. The owner authorized the Developer Terms/Privacy/conditional overage registration checkbox, while withholding authorization for paid use, overage and payment methods. The CLI cannot independently read the app's Developer Space association with the current token. Deployment, installation and live Jira acceptance remain **BLOCKED** pending fresh whole-space resource data and an under-10% live-test projection. Never substitute synthetic fixtures for a successful deployment.
 
 ## Implemented source structure
 

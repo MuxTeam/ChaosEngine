@@ -18,4 +18,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  # The real app id is added by forge register. No fabricated ARI.
+  id: ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9

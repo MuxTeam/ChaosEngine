@@ -4,7 +4,7 @@ Locally implemented subset remains PARTIAL where full product or live acceptance
 
 Phase 5A final local integration checkpoint (17 December 2026, based on merged `main` `6c32fde`): frontend and backend contracts are integrated locally; Jira/Forge/KVS live acceptance remains DEFERRED. Requirement IDs and priorities are unchanged.
 
-Zero-cost policy checkpoint (17 December 2026, branch `dev/platform-engine/phase-5b-live`): permanent $0 rules and NFR-013 are documented. Cost-monitoring acceptance is BLOCKED; no MuxTeam aggregate usage snapshot, app resource baseline, or verifiable alert delivery is available. No registration or resource-consuming Forge operation is authorized under this checkpoint.
+Phase 5B final integration preparation (17 December 2026, branch `dev/platform-engine/phase-5b-cost-controls`): app ID is recognized by Forge CLI and manifest lint passes; no deployment/installation exists. Registration-checkbox authorization was provided, but current MuxTeam aggregate and per-resource counters, freshness, and under-10% test projection are unavailable. NFR-013 and live acceptance remain BLOCKED; no app resources were consumed in this checkpoint.
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
@@ -100,4 +100,4 @@ Zero-cost policy checkpoint (17 December 2026, branch `dev/platform-engine/phase
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
 | NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023, T-026 | 53 unit/integration tests and 4 Playwright tests plus lint, strict typecheck, production build and dependency audit pass locally; live Jira acceptance BLOCKED |
 | NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |
-| NFR-013 | P0 | BLOCKED | T-024, T-025, T-026 | Owner-reported $0 charge/forecast baseline is recorded but not independently verified and lacks per-resource counters/freshness. Local resolver guard and T-026 tests pass; monitor variable is unset, Forge KVS behavior and live alert/reconciliation remain unverified. |
+| NFR-013 | P0 | BLOCKED | T-024–T-027 | Owner-reported $0 charge/forecast baseline is not independently verified and lacks per-resource counters/freshness. Registration checkbox was explicitly authorized; app identity is recognized, but Developer Space association/consent evidence is unavailable. Local guard passes; <10% preflight, live alerts, Forge KVS behavior and pre/post reconciliation remain unverified. |
