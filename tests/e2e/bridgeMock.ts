@@ -40,11 +40,27 @@ function summaries(): SnapshotSummary[] {
   return snapshot ? [{ id: snapshot.id, projectKey: snapshot.projectKey, createdAt: snapshot.createdAt, expiresAt: snapshot.expiresAt, schemaVersion: snapshot.schemaVersion, contentHash: snapshot.contentHash, issueCount: snapshot.issueCount, edgeCount: snapshot.edgeCount, complete: true }] : [];
 }
 
+let inFlight = 0;
+
 export async function invoke<T>(name: string, payload: Record<string, unknown> = {}): Promise<Envelope<T>> {
+  const calls = JSON.parse(sessionStorage.getItem('mockCalls') ?? '[]') as string[];
+  sessionStorage.setItem('mockCalls', JSON.stringify([...calls, name]));
+  inFlight++;
+  try {
+    if (inFlight > Number(sessionStorage.getItem('mockPeak'))) {
+      sessionStorage.setItem('mockPeak', String(inFlight));
+    }
+    // Keep the mock pending across a task boundary so parallel requests overlap.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return respond<T>(name, payload);
+  } finally {
+    inFlight--;
+  }
+}
+
+function respond<T>(name: string, payload: Record<string, unknown>): Envelope<T> {
   const url = new URL(window.location.href);
   if (url.searchParams.has('budgetBlocked')) {
-    const calls = JSON.parse(sessionStorage.getItem('mockCalls') ?? '[]') as string[];
-    sessionStorage.setItem('mockCalls', JSON.stringify([...calls, name]));
     return fail('RESOURCE_BUDGET_BLOCKED', 'Synthetic demonstration only. Live Jira unverified.') as Envelope<T>;
   }
   if (url.searchParams.get('fail') === name) return fail('ACCESS_DENIED', 'Mocked permission denial for browser test.') as Envelope<T>;

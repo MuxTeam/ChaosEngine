@@ -25,6 +25,14 @@ async function request<T>(name: string, payload: Record<string, unknown> = {}): 
   return envelope.data;
 }
 
+// The installation budget guard admits one reservation at a time.
+async function loadScenarioAnalysis(snapshotId: string, scenario: Scenario) {
+  const payload = { snapshotId, scenario };
+  const analysis = await request<RiskAnalysis>('analyzeStructuralRisk', payload);
+  const advice = await request<RecommendationSet>('getRecoveryRecommendations', payload);
+  return { analysis, advice };
+}
+
 const issueOptions = (graph: Graph): IssueOption[] => graph.issues.filter(issue => issue.active).map(issue => ({ id: issue.id, key: issue.key, summary: issue.summary, active: issue.active, ownerRef: issue.ownerRef }));
 const formatPercent = (value: number | null) => value === null ? 'N/A' : `${Number(value.toFixed(1))}%`;
 const newRequestId = () => globalThis.crypto.randomUUID();
@@ -107,11 +115,9 @@ function App() {
   }
 
   async function reloadHistory(snapshotId: string) {
-    const [scenarioPage, runPage, comparisonPage] = await Promise.all([
-      loadHistoryPages<SavedScenario>('listScenarios', snapshotId),
-      loadHistoryPages<PersistedRun>('listRuns', snapshotId),
-      loadHistoryPages<PersistedComparison>('listComparisons', snapshotId),
-    ]);
+    const scenarioPage = await loadHistoryPages<SavedScenario>('listScenarios', snapshotId);
+    const runPage = await loadHistoryPages<PersistedRun>('listRuns', snapshotId);
+    const comparisonPage = await loadHistoryPages<PersistedComparison>('listComparisons', snapshotId);
     setScenarios(scenarioPage); setRuns(runPage); setComparisons(comparisonPage);
   }
 
@@ -168,10 +174,7 @@ function App() {
     await guarded('Validating scenario and analyzing structural risk', async () => {
       const draft = scenarioDraft();
       const checked = previewScenario(snapshot.graph, draft);
-      const [analysis, advice] = await Promise.all([
-        request<RiskAnalysis>('analyzeStructuralRisk', { snapshotId: snapshot.id, scenario: draft }),
-        request<RecommendationSet>('getRecoveryRecommendations', { snapshotId: snapshot.id, scenario: draft }),
-      ]);
+      const { analysis, advice } = await loadScenarioAnalysis(snapshot.id, draft);
       setSavedScenario(null); clearResult(); setPreview(checked); setRisk(analysis); setRecommendations(advice); setStep(2);
       setNotice(`Preview ready: ${checked.directSeeds.length} direct seed issue${checked.directSeeds.length === 1 ? '' : 's'} across ${checked.eligibleActiveCount} active issues.`);
     });
@@ -204,10 +207,7 @@ function App() {
       setMode(saved.scenario.mode); setStartDate(saved.scenario.calendar?.startDate ?? new Date().toISOString().slice(0, 10));
       setWorkingWeek(saved.scenario.calendar?.workingWeek ?? [1, 2, 3, 4, 5]); setHolidaysText(saved.scenario.calendar?.holidays.join(', ') ?? '');
       const checked = previewScenario(snapshot.graph, saved.scenario);
-      const [analysis, advice] = await Promise.all([
-        request<RiskAnalysis>('analyzeStructuralRisk', { snapshotId: snapshot.id, scenario: saved.scenario }),
-        request<RecommendationSet>('getRecoveryRecommendations', { snapshotId: snapshot.id, scenario: saved.scenario }),
-      ]);
+      const { analysis, advice } = await loadScenarioAnalysis(snapshot.id, saved.scenario);
       setPreview(checked); setRisk(analysis); setRecommendations(advice); setStep(2); clearResult();
       setNotice('Preview ready for the saved scenario.');
     });
@@ -218,10 +218,7 @@ function App() {
     await guarded('Reopening saved run', async () => {
       const run = await request<PersistedRun>('getRun', { snapshotId: snapshot.id, runId });
       const base = scenarios.find(item => item.id === run.scenarioId) ?? null;
-      const [analysis, advice] = await Promise.all([
-        request<RiskAnalysis>('analyzeStructuralRisk', { snapshotId: snapshot.id, scenario: run.scenario }),
-        request<RecommendationSet>('getRecoveryRecommendations', { snapshotId: snapshot.id, scenario: run.scenario }),
-      ]);
+      const { analysis, advice } = await loadScenarioAnalysis(snapshot.id, run.scenario);
       setSavedScenario(base); setSavedRun(run); setRecoveryScenario(null); setRecoveryComparison(null); setOpenedComparison(null);
       setPreview(previewScenario(snapshot.graph, run.scenario)); setRisk(analysis); setRecommendations(advice); setStep(3);
     });
