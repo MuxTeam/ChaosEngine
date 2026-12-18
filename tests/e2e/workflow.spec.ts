@@ -1,4 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+function mockCalls(page: Page): Promise<string[]> {
+  return page.evaluate(() => JSON.parse(sessionStorage.getItem('mockCalls') ?? '[]'));
+}
+
+test.afterEach(async ({ page }) => {
+  const peak = await page.evaluate(() => Number(sessionStorage.getItem('mockPeak')));
+  expect(peak, 'Peak simultaneous mock resolver calls').toBe(1);
+});
 
 test('synthetic budget block stops startup without retry or polling', async ({ page }) => {
   await page.clock.install();
@@ -8,8 +17,7 @@ test('synthetic budget block stops startup without retry or polling', async ({ p
   await expect(alert).toContainText('Pause until the project owner verifies resource usage.');
   await page.clock.runFor(60_000);
   await expect(alert).toBeVisible();
-  const calls = await page.evaluate(() => sessionStorage.getItem('mockCalls'));
-  expect(calls).toBe(JSON.stringify(['getContext']));
+  expect(await mockCalls(page)).toEqual(['getContext']);
 });
 
 test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and exports', async ({ page }) => {
@@ -73,6 +81,15 @@ test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and expor
   await page.getByRole('tab', { name: 'Comparisons (1)' }).click();
   await page.getByRole('button', { name: 'Open comparison' }).click();
   await expect(page.getByText('Recovery comparison opened from saved history.')).toBeVisible();
+  const calls = await mockCalls(page);
+  const history = ['listScenarios', 'listRuns', 'listComparisons'];
+  const analysis = ['analyzeStructuralRisk', 'getRecoveryRecommendations'];
+  expect(calls).toEqual([
+    'getContext', 'listSnapshots', 'importProject', 'listSnapshots', ...history, ...analysis,
+    'saveScenario', 'createRun', ...history, 'createRecoveryScenario', 'createComparison', ...history,
+    'exportSavedRun', 'getScenario', ...analysis, 'getComparison',
+  ]);
+  console.log('Golden workflow resolver calls:', calls.length);
   expect(errors).toEqual([]);
 });
 
@@ -90,11 +107,24 @@ test('scenario wizard supports issue delay, issue block and working calendar ass
   await page.getByRole('button', { name: 'Save scenario and run simulation' }).click();
   await expect(page.getByText(/Schedule unavailable/)).toBeVisible();
 
+  await page.getByRole('tab', { name: 'Runs (1)' }).click();
+  await page.getByRole('button', { name: '1. Configure' }).click();
+  await page.getByRole('button', { name: 'Reopen run' }).click();
+  await expect(page.getByRole('button', { name: '3. Run and recover' })).toHaveAttribute('aria-current', 'step');
+  expect((await mockCalls(page)).slice(-3)).toEqual(['getRun', 'analyzeStructuralRisk', 'getRecoveryRecommendations']);
+
   await page.getByRole('button', { name: '1. Configure' }).click();
   await page.getByLabel('Disruption type').selectOption('issue-blocked');
   await page.getByLabel('Disruption issue').selectOption('B');
   await page.getByRole('button', { name: 'Validate and preview' }).click();
   await expect(page.getByText(/DEMO-B/).first()).toBeVisible();
+});
+
+test('history permission denial stops the remaining reads', async ({ page }) => {
+  await page.goto('/?fail=listScenarios');
+  await page.getByRole('button', { name: 'Import / refresh project' }).click();
+  await expect(page.getByRole('alert')).toContainText('Permission denied');
+  expect(await mockCalls(page)).toEqual(['getContext', 'listSnapshots', 'importProject', 'listSnapshots', 'listScenarios']);
 });
 
 test('permission denial is shown without exposing fixture data', async ({ page }) => {
