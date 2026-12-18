@@ -42,6 +42,11 @@ function summaries(): SnapshotSummary[] {
 
 export async function invoke<T>(name: string, payload: Record<string, unknown> = {}): Promise<Envelope<T>> {
   const url = new URL(window.location.href);
+  if (url.searchParams.has('budgetBlocked')) {
+    const calls = JSON.parse(sessionStorage.getItem('mockCalls') ?? '[]') as string[];
+    sessionStorage.setItem('mockCalls', JSON.stringify([...calls, name]));
+    return fail('RESOURCE_BUDGET_BLOCKED', 'Synthetic demonstration only. Live Jira unverified.') as Envelope<T>;
+  }
   if (url.searchParams.get('fail') === name) return fail('ACCESS_DENIED', 'Mocked permission denial for browser test.') as Envelope<T>;
   if (name === 'getContext') return complete({ projectKey: 'DEMO' }) as Envelope<T>;
   if (name === 'importProject') { snapshot = createSnapshot(); return complete(snapshot) as Envelope<T>; }
