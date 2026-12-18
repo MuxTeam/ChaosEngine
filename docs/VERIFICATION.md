@@ -1,5 +1,15 @@
 # Verification and acceptance plan
 
+## Developer 2 Phase 0 catch-up — 19 December 2026
+
+Local synthetic verification on Windows, base `8787594`, Node 24.11.1, npm 11.6.4, Chrome 159.0.8154.58. Using npm.cmd, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (53 passed, none skipped), `npm run test:e2e` (5 passed, none skipped), `npm audit` (0 vulnerabilities), `npm run build`, `npm run build:forge` (local compile only) and `git diff --check` passed with exit 0.
+
+- T-023 / FR-076–077. The first browser run passed four tests but the new mock counter failed to capture performance marks under the simulated clock. With a session-local mock log, all five passed. The budget alert appeared and only mock getContext ran over 60 simulated seconds. Screenshot review showed results side by side with history at 1280 px and stacked metrics at 390 px, no page overflow and a readable mobile alert.
+- Synthetic demonstration results from `npm run demo` using the existing engine showed 8 of 10 affected before recovery and 1 after, reducing blast radius from 80% to 10% (70 percentage points).
+- Live Jira acceptance remains BLOCKED and unverified. Authorized Jira golden dataset unconfirmed. No live Forge, Jira, resolver or KVS calls. Complete, fresh whole-space usage evidence remains unavailable.
+
+## Phase 5B bootstrap status
+
 **Status:** Local gates pass. Phase 5B bootstrap is verified: Forge development 2.0.0 is deployed and installed at the authorized site. Owner reports the post-install Usage and Charges dashboard for Chaos Engine displayed zero resource counters, $0 current charges/forecast and no payment method. Capture/data-through timestamps and full Developer Space coverage are absent, so this remains owner-reported and potentially delayed; no usage values were independently verified. The app page has not been opened and no live Jira test has run. A two-resolver-call initial-page smoke budget is documented and awaits explicit owner approval of its scope assumption; functional, persistence, permission, and release acceptance remain BLOCKED.
 
 | Test ID | Coverage | Expected result | State |

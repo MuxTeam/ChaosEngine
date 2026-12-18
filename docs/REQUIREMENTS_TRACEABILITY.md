@@ -83,8 +83,8 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 | FR-073 | P1 | DEFERRED | Define when prioritized | — |
 | FR-074 | P2 | DEFERRED | Define when prioritized | — |
 | FR-075 | P2 | DEFERRED | Define when prioritized | — |
-| FR-076 | P0 | PARTIAL | T-014 | Loading, empty, safe error and permission-denied views; T-023 permission denial PASS with no snapshot data disclosure |
-| FR-077 | P0 | PARTIAL | T-014, T-020 | UI keeps create requestId across retry of same payload and reports resolver operation errors; T-023 workflow PASS, resolver idempotency regressions pass |
+| FR-076 | P0 | PARTIAL | T-014, T-023 | Loading, empty, safe error and permission-denied views. Synthetic browser checks pass for denial without snapshot disclosure and the dedicated budget alert. Live Jira BLOCKED. |
+| FR-077 | P0 | PARTIAL | T-014, T-020, T-023 | Same-payload retries retain create requestId. Idempotency regressions and synthetic workflow pass. Blocked startup makes one mock call with no automatic retry or polling over 60 simulated seconds. Live Jira BLOCKED. |
 | FR-078 | P0 | PARTIAL | T-014 | Snapshot completeness/data warnings and scope helper displayed; synthetic browser fixture is clearly labeled; real Jira demonstration acceptance DEFERRED |
 | FR-079 | P1 | DEFERRED | Define when prioritized | — |
 | FR-080 | P2 | DEFERRED | Define when prioritized | — |

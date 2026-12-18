@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+test('synthetic budget block stops startup without retry or polling', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/?budgetBlocked');
+  const alert = page.getByRole('alert');
+  await expect(alert.getByRole('strong')).toHaveText('Resource budget blocked');
+  await expect(alert).toContainText('Pause until the project owner verifies resource usage.');
+  await page.clock.runFor(60_000);
+  await expect(alert).toBeVisible();
+  const calls = await page.evaluate(() => sessionStorage.getItem('mockCalls'));
+  expect(calls).toBe(JSON.stringify(['getContext']));
+});
+
 test('mocked Jira workflow imports, analyzes, saves, recovers, reopens and exports', async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];

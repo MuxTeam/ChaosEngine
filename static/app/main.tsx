@@ -301,10 +301,15 @@ function App() {
   const displayedResult = openedComparison ? openedComparison.original : runResult;
   const displayedImpact = displayedResult?.impacts ?? [];
   const scenarioLabel = savedScenario?.name ?? scenarioName;
+  const budgetBlocked = error?.code === 'RESOURCE_BUDGET_BLOCKED';
 
   return <main>
     <header className="app-header"><div><h1>Chaos Engine</h1><p>Read-only Jira resilience analysis</p></div><div className="context-badge">{projectKey ? `Project ${projectKey}` : 'Project context unavailable'}{snapshot ? ` · ${snapshot.graph.issues.length} snapshot issues` : ''}</div></header>
-    {error && <div className="error-banner" role="alert"><strong>{error.code === 'ACCESS_DENIED' ? 'Permission denied' : 'Could not complete this operation'}</strong><span>{error.message}</span>{error.code === 'ACCESS_DENIED' && <span>Ask a Jira project administrator to confirm your current issue access, then import a fresh snapshot.</span>}</div>}
+    {error && <div className="error-banner" role="alert">
+      <strong>{budgetBlocked ? 'Resource budget blocked' : error.code === 'ACCESS_DENIED' ? 'Permission denied' : 'Could not complete this operation'}</strong>
+      <span>{budgetBlocked ? 'Pause until the project owner verifies resource usage. This operation will not retry automatically.' : error.message}</span>
+      {error.code === 'ACCESS_DENIED' && <span>Ask a Jira project administrator to confirm your current issue access, then import a fresh snapshot.</span>}
+    </div>}
     {notice && <p className="notice" role="status">{notice}</p>}
     {busy && <p className="busy" role="status" aria-live="polite">{busyLabel}…</p>}
 
