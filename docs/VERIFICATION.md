@@ -1,5 +1,17 @@
 # Verification and acceptance plan
 
+## Latest controlled development smoke — 19 December 2026
+
+This result supersedes the pending-smoke checkpoint below (branch `dev/platform-engine/live-smoke-acceptance`, parent `32f1e49`, merged-main base `48054fe`).
+
+- Developer Console confirms successful Development deployment at 17:46:44 UTC (2.3.0 per preceding Forge CLI checkpoint). Refreshed preflight at 17:58:11 UTC: 3.0185/200000 GB-seconds compute; all other displayed counters zero; one MuxTeam app, zero shared apps; USD 0 current/forecast at 17:59:50 UTC. The earlier billing observation confirms no payment method and active Forge hosting with USD 0 estimated bill. Official free allowances rechecked. Exact data-through cutoff unavailable; reported one-hour delay is not a measurement.
+- Prior development logs establish four constructor errors at 15:16:13.593, 15:53:12.745, 16:41:43.040 and 17:29:56.424 UTC, all before the corrected deploy. Conservatively reserve two additional full operations for the latter two errors beyond the configured derived cutoff (16:31:34 UTC), plus the two authorized calls: 55.0185/200000 GB-seconds including displayed baseline (0.02750925%), 0.009 GB each KVS read/write (9%), 0.00002 GB logs (0.002%). These are projections, not measured use; below the 80% hard stop.
+- **Actual smoke FAIL:** exactly one authorized PLAT page navigation initiated `2026-12-19T18:00:06.082Z`. At `18:00:28.596Z`, the live app displayed `Project context unavailable` and `Resource budget blocked` with no automatic retry. `getContext` returned `RESOURCE_BUDGET_BLOCKED`; `listSnapshots` was not reached (source awaits a successful context before calling history). The prior constructor initialization exception was not reproduced. The guard failed closed before Jira project access. Precise rejection cause (runtime monitor validation/configuration or regular KVS reservation) and actual KVS/ledger consumption remain unverified. No click, refresh, import, retry, Jira mutation, redeploy, reinstall, registration or configuration change. The test tab was closed. Old one-time ledger not reset or deliberately reused.
+- Immediate post-attempt Console `18:00:54.196Z`: compute 3.0185 GB-seconds, other displayed values zero, USD 0 current/forecast. Development logs read at 18:01:16 UTC showed only the prior 17:29:56 error during the 17:01–18:01 window. Delayed/rounded reporting cannot establish actual post-attempt use; reconciliation PENDING.
+- T-019 PARTIAL; T-024/T-029 PARTIAL (cutoff/reconciliation unavailable); T-030 FAIL (first resolver blocked). Keep development and production acceptance BLOCKED, $0 budget and 80% hard stop. Inspect the configured usage snapshot privately and review hosted KVS lock/transaction behavior without another resolver call. No unchanged local tests repeated. Further live test/deploy requires separate authorization and reconciled budget.
+
+
+
 ## Latest bounded development acceptance — 19 December 2026
 
 - Started from merged `origin/main` `48054fe` (PR #13); branch `dev/platform-engine/live-smoke-acceptance`. Working tree was clean. No regression suite was repeated; this checkpoint only performs the specifically authorized deployment and two-resolver smoke.
