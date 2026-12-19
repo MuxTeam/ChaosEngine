@@ -9,7 +9,7 @@
 - Regression tests `tests/forge-store.test.ts` cover expired-but-unswept lease reclamation, single-winner concurrent reclamation, and conditional release preserving a successor token. No deployed lock, prior smoke ledger, or environment variable was reset or modified.
 - Verification: full `npm.cmd run check` PASS at 59 unit/integration and 6 Playwright tests, lint, strict typecheck, npm audit (0 vulnerabilities), production build (154 modules) and Forge compile. After adding the concurrent-reclaim regression, `npm.cmd test` passes 60/60, and lint/typecheck pass again. Production source did not change after the full check; no live Forge/Jira service was invoked.
 - No deployment, reinstall, additional resolver call, KVS access to the live installation, or Jira operation was performed. Live cause verification and retry remain **BLOCKED** until separately authorized; production remains undeployed.
-- Delivery: commit `ad3dae9` was pushed to `dev/platform-engine/budget-guard-root-cause`. GitHub PR creation returned HTTP 403 `Resource not accessible by integration`; no permission or branch protection was bypassed. Manual PR URL: https://github.com/MuxTeam/ChaosEngine/pull/new/dev/platform-engine/budget-guard-root-cause .
+- Delivery: commits `ad3dae9` and `dcc4b55` were pushed to `dev/platform-engine/budget-guard-root-cause`. GitHub PR creation returned HTTP 403 `Resource not accessible by integration`; no permission or branch protection was bypassed. GitHub Actions returned no push-triggered run for `dcc4b55`. Manual PR URL: https://github.com/MuxTeam/ChaosEngine/pull/new/dev/platform-engine/budget-guard-root-cause .
 
 ## Previous controlled development smoke — 19 December 2026
 
