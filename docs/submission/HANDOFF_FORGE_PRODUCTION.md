@@ -1,5 +1,9 @@
 # Production handoff for the authorized Forge teammate
 
+## Current guard status — 19 December 2026
+
+The existing development 2.3.0 PLAT app returned `RESOURCE_BUDGET_BLOCKED` from `getContext`; `listSnapshots` was not reached. The encrypted usage variable cannot be inspected through Forge CLI, and the public error does not distinguish parser rejection from reservation failure. A confirmed stale-lock defect is fixed locally: KVS TTL cleanup is asynchronous, so `FAIL_IF_EXISTS` may reject expired leases until cleanup; locks now use owner-conditional custom-entity transactions. Full local check passed 59 unit/integration and 6 browser tests plus lint/typecheck/audit/build/Forge compile. After adding the concurrency regression, unit tests pass 60/60 and lint/typecheck pass again; production source was unchanged. No redeploy/retry/reinstall or production deploy occurred; live cause verification and release gates remain blocked.
+
 ## Latest development status — 19 December 2026
 
 Existing app development deployment 2.3.0 succeeded and the pre-existing PLAT installation is current. The live two-resolver smoke remains pending the already-authorized one-time page open. Owner-provided Developer Console baseline observed at 2026-12-19T17:31:34Z: one app, 2.3225/200000 GB-seconds, other displayed counters zero, current/forecast USD 0, no payment method; active Forge hosting subscription with January 1 estimated bill USD 0. Exact metric cutoff unavailable. Official App Resource Usage API docs have no freshness watermark or documented lag; the console-reported one-hour maximum is recorded only as a derived conservative lower bound, not an actual cutoff. No production deployment or release authorization is implied. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.

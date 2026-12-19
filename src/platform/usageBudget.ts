@@ -131,9 +131,10 @@ export async function reserveResolverUsage(
   const lockKey = 'resource-budget:v1:lock';
   const ledgerKey = 'resource-budget:v1:ledger';
   const token = randomUUID();
+  const leaseUntil = now + LOCK_TTL_SECONDS * 1000;
   let acquired = false;
   try {
-    acquired = await store.setIfAbsent(lockKey, { token }, LOCK_TTL_SECONDS);
+    acquired = await store.acquireLease(lockKey, token, leaseUntil, LOCK_TTL_SECONDS);
     if (!acquired) throw budgetBlocked();
     const existing = await store.get<unknown>(ledgerKey);
     let ledger: UsageLedger;
@@ -153,10 +154,8 @@ export async function reserveResolverUsage(
     throw budgetBlocked();
   } finally {
     if (acquired) {
-      try {
-        const lock = await store.get<{ token?: string }>(lockKey);
-        if (lock?.token === token) await store.transact([{ kind: 'delete', key: lockKey }]);
-      } catch { /* The short lock TTL releases the budget gate after interruption. */ }
+      try { await store.releaseLease(lockKey, token); }
+      catch { /* Lease expiry permits recovery after an interrupted invocation. */ }
     }
   }
 }
@@ -170,9 +169,10 @@ export async function reservePhase5BSmokeUsage(
   if (authorization !== SMOKE_AUTHORIZATION || !SMOKE_CALL_ORDER.includes(resolverName as SmokeCallName)) throw budgetBlocked();
   const callName = resolverName as SmokeCallName;
   const token = randomUUID();
+  const leaseUntil = Date.now() + SMOKE_LOCK_TTL_SECONDS * 1000;
   let acquired = false;
   try {
-    acquired = await store.setIfAbsent(SMOKE_LOCK_KEY, { token }, SMOKE_LOCK_TTL_SECONDS);
+    acquired = await store.acquireLease(SMOKE_LOCK_KEY, token, leaseUntil, SMOKE_LOCK_TTL_SECONDS);
     if (!acquired) throw budgetBlocked();
     const existing = await store.get<unknown>(SMOKE_LEDGER_KEY);
     let ledger: SmokeLedger;
@@ -196,10 +196,8 @@ export async function reservePhase5BSmokeUsage(
     throw budgetBlocked();
   } finally {
     if (acquired) {
-      try {
-        const lock = await store.get<{ token?: string }>(SMOKE_LOCK_KEY);
-        if (lock?.token === token) await store.transact([{ kind: 'delete', key: SMOKE_LOCK_KEY }]);
-      } catch { /* The short lock TTL releases the gate after interruption. */ }
+      try { await store.releaseLease(SMOKE_LOCK_KEY, token); }
+      catch { /* Lease expiry permits recovery after an interrupted invocation. */ }
     }
   }
 }

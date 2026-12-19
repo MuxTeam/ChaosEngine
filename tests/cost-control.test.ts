@@ -24,10 +24,13 @@ function monitor(overrides: Record<string, unknown> = {}): string {
 function memoryStore(seed = new Map<string, unknown>()): SnapshotStore {
   return {
     get: async <T>(key: string) => seed.get(key) as T | undefined,
-    setIfAbsent: async (key, value) => {
+    acquireLease: async (key, token, leaseUntil) => {
       if (seed.has(key)) return false;
-      seed.set(key, value);
+      seed.set(key, { token, leaseUntil });
       return true;
+    },
+    releaseLease: async (key, token) => {
+      if ((seed.get(key) as { token?: string } | undefined)?.token === token) seed.delete(key);
     },
     transact: async (operations: StorageOperation[]) => {
       for (const operation of operations) {

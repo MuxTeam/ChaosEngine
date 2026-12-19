@@ -5,7 +5,8 @@ import type { Comparison, Graph, HistoryPage, PersistedComparison, PersistedRun,
 export type StorageOperation = { kind: 'set'; key: string; value: unknown; ttlSeconds?: number } | { kind: 'delete'; key: string };
 export interface SnapshotStore {
   get<T>(key: string): Promise<T | undefined>;
-  setIfAbsent(key: string, value: unknown, ttlSeconds: number): Promise<boolean>;
+  acquireLease(key: string, token: string, leaseUntil: number, ttlSeconds: number): Promise<boolean>;
+  releaseLease(key: string, token: string): Promise<void>;
   transact(operations: StorageOperation[]): Promise<void>;
 }
 
@@ -60,16 +61,15 @@ async function transact(store: SnapshotStore, operations: StorageOperation[]): P
 
 async function withScopeLock<T>(store: SnapshotStore, accountId: string, projectKey: string, job: () => Promise<T>): Promise<T> {
   const key = lockKey(accountId, projectKey), token = randomUUID();
+  const leaseUntil = Date.now() + LOCK_TTL_SECONDS * 1000;
   let acquired = false;
-  try { acquired = await store.setIfAbsent(key, { token }, LOCK_TTL_SECONDS); }
+  try { acquired = await store.acquireLease(key, token, leaseUntil, LOCK_TTL_SECONDS); }
   catch { throw storageFailure(); }
   if (!acquired) throw safeError('OPERATION_IN_PROGRESS', 'Another storage operation is in progress; retry');
   try { return await job(); }
   finally {
-    try {
-      const current = await store.get<{ token?: string }>(key);
-      if (current?.token === token) await transact(store, [{ kind: 'delete', key }]);
-    } catch { /* Lock TTL permits recovery after an interrupted invocation. */ }
+    try { await store.releaseLease(key, token); }
+    catch { /* Lease expiry permits recovery after an interrupted invocation. */ }
   }
 }
 

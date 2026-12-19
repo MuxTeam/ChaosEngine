@@ -5,7 +5,8 @@ import {createSnapshot,historicalSnapshotKey,snapshotKey,loadSnapshot,saveSnapsh
 function memoryStore(map=new Map<string,unknown>()):SnapshotStore{
  return {
   get:async<T>(key:string)=>map.get(key) as T|undefined,
-  setIfAbsent:async(key:string,value:unknown)=>{if(map.has(key))return false;map.set(key,value);return true;},
+  acquireLease:async(key:string,token:string,leaseUntil:number)=>{if(map.has(key))return false;map.set(key,{token,leaseUntil});return true;},
+  releaseLease:async(key:string,token:string)=>{if((map.get(key) as {token?:string}|undefined)?.token===token)map.delete(key);},
   transact:async(operations:StorageOperation[])=>{const staged=new Map(map);for(const op of operations){if(op.kind==='delete')staged.delete(op.key);else staged.set(op.key,op.value);}map.clear();for(const [key,value]of staged)map.set(key,value);},
  };
 }

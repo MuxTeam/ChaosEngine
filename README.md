@@ -1,12 +1,12 @@
 # Chaos Engine
 
-> **Current release gate (19 December 2026): BLOCKED.** PR #12 merged the resolver initialization fix into main. Forge CLI verifies the existing development 2.2.0 installation; no staging/production installation is listed. PR #12 records a Developer Console observation of 0.8005 GB-seconds compute, zero displayed KVS reads/writes, and $0 charges/forecast, but its capture/data-through time and complete app/resource coverage are missing. The temporary smoke authorization and usage-monitor variables are absent. No deployment or live app call was made in the latest preflight; usage headroom remains unverified.
+> **Current release gate (19 December 2026): BLOCKED.** PR #14 is merged. The existing development 2.3.0 PLAT installation returned `RESOURCE_BUDGET_BLOCKED` from `getContext`; `listSnapshots` was not reached. The local budget lease used KVS TTL as immediate lock expiry, but Forge deletes expired entries asynchronously. A local fix and regression test are complete; no redeploy or live retry has occurred. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
 
 **Atlassian Forge hackathon project — organizational resilience simulation for Jira Cloud**
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Production readiness blocked**. Forge development 2.2.0 remains installed on the authorized Jira site; production and staging are not deployed or installed. The latest available usage observation is recorded in PR #12 but lacks freshness and whole-space coverage. The one-time authorization is unset, and no new resolver call or deployment has occurred. Live smoke and aggregate multi-installation enforcement remain unresolved; see `docs/COST_CONTROL.md`.
+> Status: v0.1.0 **Production readiness blocked**. Forge development 2.3.0 is installed on the authorized Jira site; production and staging are not deployed or installed. The configured usage monitor is encrypted and Forge CLI hides its value, so it cannot be independently parsed offline. The runtime result does not distinguish monitor validation from reservation errors. The stale-lock defect is fixed locally but not deployed. Live acceptance and aggregate multi-installation enforcement remain unresolved; see `docs/COST_CONTROL.md`.
 
 ## What the MVP does
 
