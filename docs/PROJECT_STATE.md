@@ -1,6 +1,26 @@
 # Project State
 
-## Latest checkpoint — Final development acceptance preflight (19 December 2026)
+## Latest checkpoint — live 2.3.0 smoke blocked (19 December 2026)
+
+This checkpoint supersedes the pending-smoke record below. Parent `32f1e49`, branch `dev/platform-engine/live-smoke-acceptance`, base `48054fe` (merged PR #13).
+
+- Developer Console confirmed successful Development deploy at 17:46:44 UTC, 2.3.0 per prior CLI evidence. Refreshed MuxTeam preflight: one app, zero shared apps; 3.0185/200000 GB-seconds compute, other displayed counters zero, current/forecast USD 0. Exact cutoff not exposed; previous error events and conservative additional reservations are recorded in VERIFICATION.
+- **One authorized page opening** at 18:00:06.082 UTC on existing PLAT; at 18:00:28.596 UTC the app displayed `Project context unavailable` and `Resource budget blocked`. `getContext` returned RESOURCE_BUDGET_BLOCKED; `listSnapshots` was not reached. Prior constructor error not reproduced; the new guard rejection cause and normal hosted KVS/ledger state are unverified.
+- No retry, refresh, import, Jira mutation, variable change, new deployment, registration, reinstall, or old-authorization reset/reuse. Test tab closed. Immediate post-attempt at 18:00:54 UTC showed 3.0185 GB-seconds and USD 0 current/forecast, but delayed metrics prevent actual reconciliation.
+- Development acceptance FAIL/BLOCKED. Production remains undeployed; no release or sharing before current guard diagnosis and cost reconciliation, live security/KVS/Jira acceptance and enforceable aggregate monitoring. Preserve $0 and 80% hard stop. No unchanged local tests repeated. Further live work requires separate authorization.
+
+
+
+## Latest checkpoint — bounded development smoke pending (19 December 2026)
+
+- Starting from merged `origin/main` `48054fe` (PR #13), branch `dev/platform-engine/live-smoke-acceptance`.
+- Existing Forge app deployed once to the development environment as version 2.3.0; Forge CLI confirms the pre-existing PLAT installation is current. No reinstall, registration, staging/production deploy, Jira issue mutation, or old smoke-ledger reuse/reset occurred.
+- Preflight used the independently verified, owner-provided MuxTeam Console observation at `2026-12-19T17:31:34Z` (one app, zero shared apps; compute 2.3225/200000 GB-seconds; all other counters zero; $0 current/forecast; no payment method; active Forge hosting subscription, January 1 estimate $0). Exact metric cutoff is not exposed. The official App Resource Usage API has no documented completeness watermark/freshness bound; the Console states up to one-hour delay. The guard baseline uses `16:31:34Z` only as a conservative lower bound derived from the observation, not as an exact data-through measurement.
+- Two-resolver projection is within budget: 28.3225 GB-seconds total estimate (0.01416125% of allowance), 4.5% of each KVS read/write allowance, and 0.001% of log allowance. This is a reservation projection, not measured actual usage. The $0 budget and 80% hard stop remain active.
+- Live smoke awaits the already-authorized single user page open. No resolver result or post-deployment app usage reconciliation is yet known. Production remains undeployed and blocked pending development functional acceptance, actual post-test usage reconciliation, security/isolation checks and remaining release gates.
+- No unchanged regression suites were repeated for this bounded deployment checkpoint. Build, Forge build and Forge lint passed before deployment; see `docs/VERIFICATION.md`.
+
+## Superseded checkpoint — Final development acceptance preflight (19 December 2026)
 
 - PR #12, containing commits `33a317d` and `b7d0a37`, is merged. Latest `origin/main` is `f2ff4b4`; this checkpoint is on `dev/platform-engine/final-acceptance` based on that commit. The merged resolver fix has passed hosted CI, but has not been deployed.
 - Forge CLI 16.2.0 authenticated successfully. `forge context` at `2026-12-19T16:53:51.078Z` confirms the existing app ID, Node 24 runtime, read-only scopes, and development 2.2.0 installed/up-to-date on the authorized site. Staging and production are not deployed/installed; Developer Space association remains unavailable through this CLI token.

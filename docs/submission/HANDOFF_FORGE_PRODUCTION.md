@@ -1,8 +1,12 @@
 # Production handoff for the authorized Forge teammate
 
+## Latest development status — 19 December 2026
+
+Existing app development deployment 2.3.0 succeeded and the pre-existing PLAT installation is current. The live two-resolver smoke remains pending the already-authorized one-time page open. Owner-provided Developer Console baseline observed at 2026-12-19T17:31:34Z: one app, 2.3225/200000 GB-seconds, other displayed counters zero, current/forecast USD 0, no payment method; active Forge hosting subscription with January 1 estimated bill USD 0. Exact metric cutoff unavailable. Official App Resource Usage API docs have no freshness watermark or documented lag; the console-reported one-hour maximum is recorded only as a derived conservative lower bound, not an actual cutoff. No production deployment or release authorization is implied. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
+
 **HOLD — Live Jira functionality is UNVERIFIED.** No Forge CLI command, Developer Console operation, deployment, installation, smoke test or Jira/KVS call was performed for this documentation stage. Melis has no Forge or Developer Console access. Every command below is for a teammate with the appropriate access and separate authorization. This handoff grants no permission to run it.
 
-## Latest authorized operator preflight — 19 December 2026
+## Historical authorized operator preflight — 19 December 2026
 
 - This status supersedes the historic preflight note above. Forge CLI 16.2.0 is authenticated; `forge context` confirms the existing app ID and development 2.2.0 installation on `one-atlas-argz.atlassian.net`, `nodejs24.x`, and scopes `read:jira-work` / `storage:app`. The CLI cannot read the app's Developer Space association or usage metrics with the current modern token.
 - Production and staging deployment/install lists are empty. Development has the previously approved one-time smoke authorization configured and the sentinel was verified without printing it. `CHAOS_ENGINE_USAGE_SNAPSHOT` is absent; staging and production have no environment variables. Do not register or reinstall.

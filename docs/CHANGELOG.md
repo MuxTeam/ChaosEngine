@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — bounded development deployment (19 December 2026)
+
+- Deployed the existing Chaos Engine application once to development as 2.3.0 and verified the existing PLAT installation is current; no reinstall, new registration, staging/production deployment or Jira mutation occurred.
+- Reviewed the official App Resource Usage API: the documented response has no completeness watermark or freshness guarantee. Recorded the owner-verified Console baseline and a one-hour-delay-derived coverage lower bound without representing it as an exact data-through timestamp.
+- The approved one-page-open/two-resolver smoke is still pending; no functional success or post-run measured usage is claimed. The prior smoke ledger was not reset or reused. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
+
 ## Unreleased — Development acceptance preflight (19 December 2026)
 
 - Confirmed PR #12 and the resolver initialization fix are merged to `main` at `f2ff4b4`; Forge development still runs 2.2.0.
