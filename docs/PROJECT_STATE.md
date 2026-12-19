@@ -2,7 +2,7 @@
 
 ## Latest checkpoint — post-PR #15 usage preflight (19 December 2026)
 
-- Starting point: merged `main` PR #15 at `1ffc1b1`; hosted CI run `50531671303` completed successfully. Work branch: `dev/platform-engine/post-pr15-usage-preflight`.
+- Starting point: merged `main` PR #15 at `1ffc1b1`; hosted CI run `50531671303` completed successfully. Checkpoint commit `4ff0b3c` is pushed to `dev/platform-engine/post-pr15-usage-preflight`. PR creation returned 403 `Resource not accessible by integration`; review is pending the manual PR path in VERIFICATION.
 - Owner reports development is installed on 2.3.0; staging and production are undeployed. These environment states were not independently queried in this preflight.
 - Owner-reported Console snapshot at `2026-12-19T19:47:26.232Z`: one app, zero shared apps, 4.0955/200000 GB-seconds compute, other counters displayed zero (log precision uncertain), $0 charges/forecast, no payment method. Exact KVS/log totals and data-through time unavailable; not independently measured.
 - The one-hour console-delay note derives `18:47:26.232Z` only as a possible coverage lower bound. Official Forge guidance says daily metrics refresh at 12:00 UTC and the metrics API has no completeness watermark; reliable freshness remains BLOCKED.
