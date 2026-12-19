@@ -1,5 +1,15 @@
 # Zero-cost and Forge resource control
 
+## Post-PR #15 development deployment preflight — 19 December 2026
+
+- Merged source: `main` `1ffc1b1`; hosted CI `50531671303` completed successfully (read-only GitHub API check). Forge CLI `whoami` succeeds. `CHAOS_ENGINE_USAGE_SNAPSHOT` is configured for development and encrypted; CLI values were not emitted.
+- The owner reports development is installed on 2.3.0 and staging/production are undeployed. No new install/deploy context query was needed for this blocked preflight.
+- Owner-reported Console evidence captured at `2026-12-19T19:47:26.232Z`: one app and zero shared apps; 4.0955/200000 GB-seconds compute; other counters display zero, with possible log rounding; $0 current and forecast charges; no payment method. These are not independently verified billing or usage records. Exact KVS/log amounts and metric data-through timestamp are unavailable.
+- Compute baseline is 0.00204775%. The prior two-resolver reservation bounds imply 26 GB-seconds compute, 0.0045 GB KVS reads, 0.0045 GB KVS writes, and 0.00001 GB logs. Projected compute is 30.0955/200000 GB-seconds, 0.01504775%. Exact KVS/log totals cannot be projected against 80% because the display-zero values have no documented precision in the supplied evidence.
+- The owner's Console note says data may lag up to one hour, deriving `2026-12-19T18:47:26.232Z` as a lower bound from observation time only. This is not an actual `dataThrough`. Official Forge usage documentation instead describes a daily 12:00 UTC refresh; the published App Resource Usage API returns period/resolution/usage but no completeness watermark. The data cannot be certified fresh enough for a live resolver preflight.
+- The runtime parser requires distinct parseable `observedAt` and `dataThrough` values, both at most 26 hours old, plus current-month scope, all-app review and zero-cost/payment assertions. The encrypted configured JSON cannot be independently checked against that parser without accessing its plaintext or invoking a resolver. No secret was revealed and no resolver was invoked.
+- **Decision: hold the authorized development deployment and do not open PLAT.** Fail-closed preflight is not satisfied: exact storage/log counters, reliable freshness, and configured monitor parser acceptance are unavailable. No deploy, reinstall, registration, payment change, resolver call, Jira operation, or old smoke-ledger operation occurred. The single deployment authorization is held; wait for a complete sanitized usage export with a reliable cutoff and a private parser-validation result before execution.
+
 ## Previous live smoke outcome and resource reconciliation — 19 December 2026
 
 - Preflight Console 17:58:11 UTC: 3.0185/200000 GB-seconds compute, other displayed counters zero. MuxTeam inventory one app and zero shared apps; USD 0 current/forecast confirmed 17:59:50 UTC; earlier billing showed no payment method and USD 0 estimated bill. Exact cutoff still absent.

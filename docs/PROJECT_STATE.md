@@ -1,5 +1,14 @@
 # Project State
 
+## Latest checkpoint — post-PR #15 usage preflight (19 December 2026)
+
+- Starting point: merged `main` PR #15 at `1ffc1b1`; hosted CI run `50531671303` completed successfully. Work branch: `dev/platform-engine/post-pr15-usage-preflight`.
+- Owner reports development is installed on 2.3.0; staging and production are undeployed. These environment states were not independently queried in this preflight.
+- Owner-reported Console snapshot at `2026-12-19T19:47:26.232Z`: one app, zero shared apps, 4.0955/200000 GB-seconds compute, other counters displayed zero (log precision uncertain), $0 charges/forecast, no payment method. Exact KVS/log totals and data-through time unavailable; not independently measured.
+- The one-hour console-delay note derives `18:47:26.232Z` only as a possible coverage lower bound. Official Forge guidance says daily metrics refresh at 12:00 UTC and the metrics API has no completeness watermark; reliable freshness remains BLOCKED.
+- Forge CLI authentication succeeds; the development usage monitor variable exists and is encrypted. Runtime parser contract is inspected but the configured plaintext cannot be independently validated. No resolver was invoked.
+- **Deployment held:** preflight is BLOCKED on precise counters, reliable freshness and runtime monitor parsing. No deployment, reinstall, resolver, Jira call or smoke-ledger change occurred. The single deployment authorization is held; not ready for the authorized PLAT page opening. Production/staging status remains owner-reported undeployed.
+
 ## Latest checkpoint — budget-guard lease fix (19 December 2026)
 
 - Starting point: merged `origin/main` PR #14 at `34ac1bc`. Commit `9cfef30` is pushed to `dev/platform-engine/budget-guard-root-cause`; it is the current head of open draft PR #15. PR title/body update returned 403 `Resource not accessible by integration`, so its prior description still lists the now-addressed manifest and ledger-fencing findings. Latest focused verification: Forge lint PASS, 16/16 relevant tests PASS, strict typecheck PASS; no PR workflow run was returned.
