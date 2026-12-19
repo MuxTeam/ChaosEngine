@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseUsageMonitor, reserveResolverUsage, resolverUsageUpperBound, withinStopCeilings } from '../src/platform/usageBudget.ts';
+import { parseUsageMonitor, phase5BSmokeAuthorization, reservePhase5BSmokeUsage, reserveResolverUsage, resolverUsageUpperBound, withinStopCeilings } from '../src/platform/usageBudget.ts';
 import type { SnapshotStore, StorageOperation } from '../src/storage/snapshot.ts';
 
 const now = Date.parse('2026-12-17T10:00:00.000Z');
@@ -10,6 +10,7 @@ function monitor(overrides: Record<string, unknown> = {}): string {
     schemaVersion: 1,
     source: 'owner-reported-developer-console',
     observedAt: new Date(now).toISOString(),
+    dataThrough: new Date(now).toISOString(),
     period: '2026-12',
     allAppsReviewed: true,
     currentChargesUsd: 0,
@@ -41,6 +42,11 @@ test('missing, malformed, stale, incomplete or nonzero-cost monitoring fails clo
   assert.throws(() => parseUsageMonitor(undefined, now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor('{', now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor(monitor({ observedAt: '2026-12-15T00:00:00Z' }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.throws(() => parseUsageMonitor(monitor({ dataThrough: undefined }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.throws(() => parseUsageMonitor(monitor({ dataThrough: '2026-12-16T06:00:00Z' }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.throws(() => parseUsageMonitor(monitor({ dataThrough: '2026-12-17T10:00:01Z' }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.throws(() => parseUsageMonitor(monitor({ dataThrough: '2026-12-17T10:00:00' }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.throws(() => parseUsageMonitor(monitor({ dataThrough: '2026-02-30T10:00:00Z' }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor(monitor({ allAppsReviewed: false }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor(monitor({ forecastChargesUsd: 0.01 }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor(monitor({ paymentMethodAdded: true }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
@@ -85,7 +91,7 @@ test('a new month resets the fixed-size ledger instead of retaining monthly keys
   await reserveResolverUsage(store, parsed, now);
   const nextMonthNow = Date.parse('2027-01-02T10:00:00.000Z');
   const nextMonth = JSON.stringify({
-    schemaVersion: 1, source: 'owner-reported-developer-console', observedAt: new Date(nextMonthNow).toISOString(),
+    schemaVersion: 1, source: 'owner-reported-developer-console', observedAt: new Date(nextMonthNow).toISOString(), dataThrough: new Date(nextMonthNow).toISOString(),
     period: '2027-01', allAppsReviewed: true, currentChargesUsd: 0, forecastChargesUsd: 0,
     paidSubscriptions: 0, paymentMethodAdded: false, currentAppUsage: totals,
   });
@@ -116,4 +122,39 @@ test('the budget lock rejects concurrent reservations instead of racing the ledg
   data.set('resource-budget:v1:lock', { token: 'held' });
   await assert.rejects(reserveResolverUsage(store, parsed, now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.equal(data.has('resource-budget:v1:ledger'), false);
+});
+
+test('owner-approved smoke authorization reserves only getContext then listSnapshots once', async () => {
+  const data = new Map<string, unknown>();
+  const store = memoryStore(data);
+  await reservePhase5BSmokeUsage(store, 'getContext', phase5BSmokeAuthorization);
+  const first = data.get('resource-budget:v1:smoke-ledger') as { callsReserved: number; completed: boolean; reserved: typeof totals };
+  assert.equal(first.callsReserved, 1);
+  assert.equal(first.completed, false);
+  assert.deepEqual(first.reserved, resolverUsageUpperBound);
+  await reservePhase5BSmokeUsage(store, 'listSnapshots', phase5BSmokeAuthorization);
+  const complete = data.get('resource-budget:v1:smoke-ledger') as { callsReserved: number; completed: boolean; reserved: typeof totals };
+  assert.equal(complete.callsReserved, 2);
+  assert.equal(complete.completed, true);
+  assert.deepEqual(complete.reserved, Object.fromEntries(Object.keys(totals).map(key => [key, 2 * resolverUsageUpperBound[key as keyof typeof totals]])));
+  await assert.rejects(reservePhase5BSmokeUsage(store, 'getContext', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  await assert.rejects(reservePhase5BSmokeUsage(store, 'listSnapshots', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.equal(data.has('resource-budget:v1:smoke-lock'), false);
+});
+
+test('smoke authorization rejects missing approval, wrong order, and every other resolver', async () => {
+  const store = memoryStore();
+  await assert.rejects(reservePhase5BSmokeUsage(store, 'getContext', undefined), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  await assert.rejects(reservePhase5BSmokeUsage(store, 'importProject', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  await assert.rejects(reservePhase5BSmokeUsage(store, 'listSnapshots', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  await reservePhase5BSmokeUsage(store, 'getContext', phase5BSmokeAuthorization);
+  await assert.rejects(reservePhase5BSmokeUsage(store, 'getContext', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+});
+
+test('smoke authorization fails closed on malformed ledger or contended lock', async () => {
+  const corrupt = new Map<string, unknown>([['resource-budget:v1:smoke-ledger', { callsReserved: 0 }]]);
+  await assert.rejects(reservePhase5BSmokeUsage(memoryStore(corrupt), 'getContext', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  const contended = new Map<string, unknown>([['resource-budget:v1:smoke-lock', { token: 'held' }]]);
+  await assert.rejects(reservePhase5BSmokeUsage(memoryStore(contended), 'getContext', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.equal(contended.has('resource-budget:v1:smoke-ledger'), false);
 });

@@ -20,6 +20,14 @@ const OPERATION_UPPER_BOUND = {
   kvsWriteGb: 0.00225,
   logWriteGb: 0.000005,
 } satisfies ResourceTotals;
+const SMOKE_AUTHORIZATION = 'owner-approved-phase5b-initial-page-2-call';
+const SMOKE_CALL_ORDER = ['getContext', 'listSnapshots'] as const;
+const SMOKE_LOCK_KEY = 'resource-budget:v1:smoke-lock';
+const SMOKE_LEDGER_KEY = 'resource-budget:v1:smoke-ledger';
+const SMOKE_LOCK_TTL_SECONDS = 30;
+
+type SmokeCallName = typeof SMOKE_CALL_ORDER[number];
+type SmokeLedger = { schemaVersion: 1; callsReserved: number; reserved: ResourceTotals; completed: boolean };
 
 export type ResourceTotals = {
   functionGbSeconds: number;
@@ -32,6 +40,8 @@ export type UsageMonitorSnapshot = {
   schemaVersion: 1;
   source: 'owner-reported-developer-console';
   observedAt: string;
+  /** Latest timestamp the Developer Console metrics include; distinct from the viewing time. */
+  dataThrough: string;
   period: string;
   allAppsReviewed: true;
   currentChargesUsd: 0;
@@ -60,6 +70,16 @@ function validTotals(value: unknown): value is ResourceTotals {
   return isObject(value) && resourceKeys.every(key => Number.isFinite(value[key]) && (value[key] as number) >= 0);
 }
 
+function parseUtcTimestamp(value: unknown): number | undefined {
+  if (typeof value !== 'string') return undefined;
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/.exec(value);
+  if (!match) return undefined;
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return undefined;
+  const canonical = `${match[1]}.${(match[2] ?? '').padEnd(3, '0')}Z`;
+  return new Date(timestamp).toISOString() === canonical ? timestamp : undefined;
+}
+
 export function parseUsageMonitor(raw: string | undefined, now = Date.now()): UsageMonitorSnapshot {
   if (!raw || raw.length > 2_000) throw budgetBlocked();
   let input: unknown;
@@ -68,9 +88,12 @@ export function parseUsageMonitor(raw: string | undefined, now = Date.now()): Us
       input.allAppsReviewed !== true || input.currentChargesUsd !== 0 || input.forecastChargesUsd !== 0 ||
       input.paidSubscriptions !== 0 || input.paymentMethodAdded !== false || !validTotals(input.currentAppUsage) ||
       typeof input.period !== 'string' || !/^\d{4}-\d{2}$/.test(input.period) ||
-      input.period !== new Date(now).toISOString().slice(0, 7) || typeof input.observedAt !== 'string') throw budgetBlocked();
-  const observedAt = Date.parse(input.observedAt);
-  if (!Number.isFinite(observedAt) || observedAt > now || now - observedAt > MAX_MONITOR_AGE_MS) throw budgetBlocked();
+      input.period !== new Date(now).toISOString().slice(0, 7) || typeof input.observedAt !== 'string' ||
+      typeof input.dataThrough !== 'string') throw budgetBlocked();
+  const observedAt = parseUtcTimestamp(input.observedAt);
+  const dataThrough = parseUtcTimestamp(input.dataThrough);
+  if (observedAt === undefined || dataThrough === undefined || observedAt > now || dataThrough > observedAt ||
+      now - observedAt > MAX_MONITOR_AGE_MS || now - dataThrough > MAX_MONITOR_AGE_MS) throw budgetBlocked();
   return input as unknown as UsageMonitorSnapshot;
 }
 
@@ -138,4 +161,48 @@ export async function reserveResolverUsage(
   }
 }
 
+/** Reserve one of two ordered operations under the explicit owner-approved, unmeasured smoke budget. */
+export async function reservePhase5BSmokeUsage(
+  store: SnapshotStore,
+  resolverName: string,
+  authorization: string | undefined,
+): Promise<void> {
+  if (authorization !== SMOKE_AUTHORIZATION || !SMOKE_CALL_ORDER.includes(resolverName as SmokeCallName)) throw budgetBlocked();
+  const callName = resolverName as SmokeCallName;
+  const token = randomUUID();
+  let acquired = false;
+  try {
+    acquired = await store.setIfAbsent(SMOKE_LOCK_KEY, { token }, SMOKE_LOCK_TTL_SECONDS);
+    if (!acquired) throw budgetBlocked();
+    const existing = await store.get<unknown>(SMOKE_LEDGER_KEY);
+    let ledger: SmokeLedger;
+    if (existing === undefined) ledger = { schemaVersion: 1, callsReserved: 0, reserved: ZERO(), completed: false };
+    else if (isObject(existing) && existing.schemaVersion === 1 && Number.isInteger(existing.callsReserved) &&
+      (existing.callsReserved as number) >= 0 && (existing.callsReserved as number) <= SMOKE_CALL_ORDER.length &&
+      validTotals(existing.reserved) && typeof existing.completed === 'boolean') ledger = existing as unknown as SmokeLedger;
+    else throw budgetBlocked();
+
+    if (ledger.completed || SMOKE_CALL_ORDER[ledger.callsReserved] !== callName) throw budgetBlocked();
+    const projected = add(ledger.reserved, OPERATION_UPPER_BOUND);
+    // The approved zero-counter baseline is an owner-reported assumption, not observed usage.
+    if (!withinStopCeilings(ZERO(), projected) || resourceKeys.some(key => projected[key] >= RESOURCE_ALLOWANCES[key] * 0.1)) throw budgetBlocked();
+    const callsReserved = ledger.callsReserved + 1;
+    // No TTL: a retry, later invocation, or month rollover cannot replay the one-time authorization.
+    await store.transact([{ kind: 'set', key: SMOKE_LEDGER_KEY, value: {
+      schemaVersion: 1, callsReserved, reserved: projected, completed: callsReserved === SMOKE_CALL_ORDER.length,
+    } }]);
+  } catch (error) {
+    if (error instanceof DomainError && error.code === 'RESOURCE_BUDGET_BLOCKED') throw error;
+    throw budgetBlocked();
+  } finally {
+    if (acquired) {
+      try {
+        const lock = await store.get<{ token?: string }>(SMOKE_LOCK_KEY);
+        if (lock?.token === token) await store.transact([{ kind: 'delete', key: SMOKE_LOCK_KEY }]);
+      } catch { /* The short lock TTL releases the gate after interruption. */ }
+    }
+  }
+}
+
 export const resolverUsageUpperBound = OPERATION_UPPER_BOUND;
+export const phase5BSmokeAuthorization = SMOKE_AUTHORIZATION;

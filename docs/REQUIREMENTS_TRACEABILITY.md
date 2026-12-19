@@ -1,5 +1,7 @@
 # Requirements Traceability
 
+Latest production-readiness checkpoint (19 December 2026; based on `origin/main` `b5ee59c`): authenticated Forge CLI verifies existing development 2.2.0 and no staging/production installs. Owner-reported zero resource counters/$0 charges/no payment method lack capture/data-through timestamps and independently verifiable whole-space coverage. Normal live operations and production remain blocked; the previously approved two-call smoke is pending its authenticated browser trigger. Guard now requires both measurement cutoff and observation timestamps; aggregate multi-installation 80% enforcement remains a release blocker.
+
 Locally implemented subset remains PARTIAL where full product or live acceptance is pending; P1/P2 requirements outside completed local scope remain DEFERRED. Mocked browser evidence does not establish live Jira integration.
 
 Phase 5A final local integration checkpoint (17 December 2026, based on merged `main` `6c32fde`): frontend and backend contracts are integrated locally; Jira/Forge/KVS live acceptance remains DEFERRED. Requirement IDs and priorities are unchanged.
@@ -8,7 +10,7 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
-| FR-001 | P0 | PARTIAL | T-001, T-027, T-028 | Forge development 2.0.0 deployment and Jira installation verified by CLI context; project page was not opened and live workflow is unverified |
+| FR-001 | P0 | PARTIAL | T-001, T-027, T-028 | Forge CLI verifies development 2.2.0 on the authorized Jira site; the project page/live workflow acceptance is unverified |
 | FR-002 | P0 | DEFERRED | T-001 | Live project context deferred to final integration milestone |
 | FR-003 | P0 | DEFERRED | T-001 | Live authentication/consent deferred to final integration milestone |
 | FR-004 | P0 | DEFERRED | T-001 | Live project permission acceptance deferred to final integration milestone |
@@ -98,6 +100,6 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 | NFR-008 | P0 | PARTIAL | T-009, T-010, T-021 | Canonical risk paths, direct/downstream split, shared joins, conditional schedule limitation and assumptions are explicit |
 | NFR-009 | P0 | PARTIAL | T-017 | Responsive layout, named controls, selected states, graph keyboard navigation/focus and reduced-motion support; T-023 browser PASS, assistive-technology review pending |
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
-| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023, T-026 | 53 unit/integration tests and 4 Playwright tests plus lint, strict typecheck, production build and dependency audit pass locally; live Jira acceptance BLOCKED |
+| NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023, T-026 | Latest local `npm run check`: 56 unit/integration tests and 6 Playwright tests pass, with lint, typecheck/build and zero npm audit findings; live Jira acceptance is BLOCKED |
 | NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |
-| NFR-013 | P0 | BLOCKED | T-024–T-028 | One-time deploy/install bootstrap completed without opening the app. Post-install whole-space/app counters and freshness are unavailable; Developer Space association/consent evidence, live alerts, Forge KVS behavior and reconciliation remain unverified. Local guard passes. 10% is a target; the 80% hard stop remains mandatory. |
+| NFR-013 | P0 | BLOCKED | T-024–T-030 | Owner-reported 19 December zero counters/$0 charges lack timestamps and complete independent space coverage. CLI verifies development 2.2.0 but not Developer Space usage. The local guard validates `dataThrough` and `observedAt`; live KVS/resolver smoke, alerts, reconciliation, and aggregate multi-installation budget enforcement remain unverified. 10% is a target; 80% remains mandatory. |

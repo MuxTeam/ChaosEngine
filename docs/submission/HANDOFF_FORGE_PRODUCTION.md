@@ -2,6 +2,14 @@
 
 **HOLD — Live Jira functionality is UNVERIFIED.** No Forge CLI command, Developer Console operation, deployment, installation, smoke test or Jira/KVS call was performed for this documentation stage. Melis has no Forge or Developer Console access. Every command below is for a teammate with the appropriate access and separate authorization. This handoff grants no permission to run it.
 
+## Latest authorized operator preflight — 19 December 2026
+
+- This status supersedes the historic preflight note above. Forge CLI 16.2.0 is authenticated; `forge context` confirms the existing app ID and development 2.2.0 installation on `one-atlas-argz.atlassian.net`, `nodejs24.x`, and scopes `read:jira-work` / `storage:app`. The CLI cannot read the app's Developer Space association or usage metrics with the current modern token.
+- Production and staging deployment/install lists are empty. Development has the previously approved one-time smoke authorization configured and the sentinel was verified without printing it. `CHAOS_ENGINE_USAGE_SNAPSHOT` is absent; staging and production have no environment variables. Do not register or reinstall.
+- The owner reports that the 19 December Developer Console showed zero resource counters, $0 MuxTeam charges/forecast, and no payment method. This is owner-reported only: no exact capture/data-through time, sanitized export or independently complete all-app inventory is available. Official Forge usage CLI is unavailable (`forge usage` is not a command).
+- The owner previously approved exactly two ordered development resolver calls (`getContext`, then `listSnapshots`) against that reported zero baseline, within the finite reservations documented in `docs/COST_CONTROL.md`. This narrow smoke remains authorized, but requires one authenticated browser open; no smoke call ran during this preflight. The normal usage snapshot remains unset and normal operations fail closed.
+- Local guard validation now requires separate `observedAt` and `dataThrough` times and rejects stale/inconsistent measurements. This change is not deployed. The per-installation KVS ledger cannot enforce an aggregate app-wide ceiling across multiple production installations; production and sharing remain on HOLD until an enforceable bound and live acceptance exist.
+
 App ID — `f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9`. Main at `8787594` records development 2.0.0. The unmerged cost-controls branch records development 2.2.0 and a blocked page launch. Neither record establishes the current deployment or production readiness. The development page URL is unsuitable for judges.
 
 ## Access check
@@ -65,7 +73,7 @@ Assume a new snapshot, single-page histories and no refreshes, retries or failur
 - [ ] [PENDING] Record organizer guidance, required availability, authorized sites, maximum sessions, maintenance responsibility and fallback if the monitor expires.
 - [ ] [PENDING] Review [cost controls](../COST_CONTROL.md) and current official pricing immediately before any consumption. Record capture and data-through timestamps, source, every app, actual usage, pending usage, charges, forecast and thresholds. Verify alerts at 50%, 70% and 80% where supported. Document unavailable thresholds and tested alternatives. Stop on incomplete, stale or uncertain evidence.
 - [ ] [PENDING] Prove worst-case aggregate headroom including simultaneous sites, repeat activity, failed calls, monitoring and deployments. Target below 10%. Stop before 80% of any allowance. No overage, paid features or new obligations.
-- [ ] [PENDING] Confirm separate authorized development acceptance for import, permissions, revoked access, isolation, storage, recovery and export. No smoke is authorized here. Preserve the read-only Jira boundary.
+- [ ] [PENDING] Confirm separate authorized development acceptance for import, permissions, revoked access, isolation, storage, recovery and export. The prior two-call smoke is the only current live resolver authorization. Preserve the read-only Jira boundary.
 - [ ] [PENDING] Select the reviewed merged release commit, passing CI, approved environment, verified production configuration and rollback plan under [release policy](../RELEASE_MANAGEMENT_POLICY.md). Confirm production excludes the development smoke marker and test bridge.
 - [ ] [PENDING] Decide who monitors throughout judging and who responds at the published support address. If any gate fails, withhold the link.
 
