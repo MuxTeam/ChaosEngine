@@ -1,5 +1,9 @@
 # Requirements Traceability
 
+**Latest live checkpoint (19 December 2026, supersedes the earlier pending status below):** one authorized open of development 2.3.0 on PLAT at 18:00:06 UTC; getContext returned RESOURCE_BUDGET_BLOCKED at 18:00:28 UTC and listSnapshots was not reached. No retry or Jira mutation. Program initialization reached the guard; exact guard rejection and KVS state are unverified. Pre/post displayed compute 3.0185 GB-seconds, current/forecast USD 0; exact cutoff and actual post-smoke reconciliation unavailable. NFR-011/T-019 PARTIAL; NFR-013/T-024/T-029 PARTIAL; T-030 FAIL. No production deployment; 80% hard stop and $0 budget remain mandatory. See VERIFICATION and COST_CONTROL.
+
+
+
 Latest checkpoint (19 December 2026; branch `dev/platform-engine/live-smoke-acceptance`, based on merged `origin/main` `48054fe`): existing application deployed once to development 2.3.0 and existing PLAT install is current. Owner-verified Console baseline provides one-app inventory and current usage values, but exact cutoff is absent. Official App Resource Usage API docs have no freshness watermark; Console reports up to one-hour delay, used as a conservative derived lower bound for preflight. The approved two-resolver smoke awaits one user page open; no post-deployment resolver call or usage reconciliation has occurred. The previous smoke ledger remains untouched.
 
 Locally implemented subset remains PARTIAL where full product or live acceptance is pending; P1/P2 requirements outside completed local scope remain DEFERRED. Mocked browser evidence does not establish live Jira integration.
