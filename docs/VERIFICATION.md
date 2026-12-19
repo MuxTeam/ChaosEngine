@@ -11,7 +11,7 @@
 - Follow-up verification: `forge lint --non-interactive` PASS (no issues); focused budget/store tests PASS 16/16; `npm.cmd run typecheck` PASS. No full suite, deployment or live operation was repeated.
 - Verification: full `npm.cmd run check` PASS at 59 unit/integration and 6 Playwright tests, lint, strict typecheck, npm audit (0 vulnerabilities), production build (154 modules) and Forge compile. After adding the concurrent-reclaim regression, `npm.cmd test` passes 60/60, and lint/typecheck pass again. Production source did not change after the full check; no live Forge/Jira service was invoked.
 - No deployment, reinstall, additional resolver call, KVS access to the live installation, or Jira operation was performed. Live cause verification and retry remain **BLOCKED** until separately authorized; production remains undeployed.
-- Delivery: prior commits `ad3dae9`, `dcc4b55`, and `3e24207` were pushed to `dev/platform-engine/budget-guard-root-cause`; current follow-up is being pushed to existing draft PR #15. The PR exists and remains open/draft. Historical live rejection remains unverified and the fix is not deployed.
+- Delivery: commit `9cfef30` was pushed to `dev/platform-engine/budget-guard-root-cause` and is confirmed as the head of open draft PR #15. GitHub PR metadata update returned HTTP 403 `Resource not accessible by integration`, leaving the prior title/body stale; no bypass was attempted. GitHub Actions returned no pull-request workflow run for this commit. Historical live rejection remains unverified and the fix is not deployed.
 
 ## Previous controlled development smoke — 19 December 2026
 
