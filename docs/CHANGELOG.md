@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Development acceptance preflight (19 December 2026)
+
+- Confirmed PR #12 and the resolver initialization fix are merged to `main` at `f2ff4b4`; Forge development still runs 2.2.0.
+- Recorded the merged PR's reported usage observation (0.8005 GB-seconds, zero displayed KVS reads/writes, $0 current/forecast) and its missing freshness and full-space/resource scope.
+- Held the authorized development deployment and two-resolver smoke before execution because current usage headroom could not be verified. No variable changes, deployment, browser open, Jira/KVS calls, or old smoke-ledger operations occurred.
+- No previous local test suites were repeated. See verification and cost-control records.
+
 ## Unreleased — Resolver initialization hotfix (19 December 2026)
 
 - Replaced the backend's `@forge/resolver` default-class construction with the named `makeResolver` export to avoid the reported Webpack CommonJS interop failure during function initialization.

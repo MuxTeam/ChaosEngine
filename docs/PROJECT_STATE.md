@@ -1,6 +1,15 @@
 # Project State
 
-## Latest checkpoint — Resolver initialization fix (19 December 2026)
+## Latest checkpoint — Final development acceptance preflight (19 December 2026)
+
+- PR #12, containing commits `33a317d` and `b7d0a37`, is merged. Latest `origin/main` is `f2ff4b4`; this checkpoint is on `dev/platform-engine/final-acceptance` based on that commit. The merged resolver fix has passed hosted CI, but has not been deployed.
+- Forge CLI 16.2.0 authenticated successfully. `forge context` at `2026-12-19T16:53:51.078Z` confirms the existing app ID, Node 24 runtime, read-only scopes, and development 2.2.0 installed/up-to-date on the authorized site. Staging and production are not deployed/installed; Developer Space association remains unavailable through this CLI token.
+- Sanitized development environment-variable listing shows no variables: neither `CHAOS_ENGINE_USAGE_SNAPSHOT` nor `CHAOS_ENGINE_PHASE5B_SMOKE_AUTHORIZATION` is configured. No old smoke ledger was read, reset, or reused.
+- PR #12's body records a later Developer Console observation of 0.8005 GB-seconds compute, zero displayed KVS reads/writes, and $0 charges/forecast. This is a reported observation, not independently verified. It omits exact capture/data-through times, a complete MuxTeam app/resource inventory, and other resource counters; therefore the 80% projection cannot be reliably established. The Forge usage dashboard refreshes daily at 12:00 UTC, so a reported value without its cutoff cannot establish coverage of later operations.
+- **Blocked before execution:** no development deployment, browser open, resolver call, Jira request, or KVS operation was performed in this sprint. The approved operation remains bounded to one development deployment and `getContext` followed by `listSnapshots`; it cannot proceed until fresh complete usage evidence supports the $0 budget and 80% stop. No production deployment is authorized.
+- Preflight record `acaf534` is pushed; hosted CI run `50514548023` passed. GitHub pull-request creation returned HTTP 403 `Resource not accessible by integration`; use the manual link in VERIFICATION. No repository protection was bypassed.
+
+## Historical checkpoint — Resolver initialization fix, before PR #12 merge (19 December 2026)
 
 - Current branch `dev/platform-engine/production-readiness`, continuing from `41881c7`; latest fetched `origin/main` is `b5ee59c` and is an ancestor of this branch. Local resolver initialization now uses `@forge/resolver`'s named `makeResolver` export. The regression test compiles and imports the emitted backend handler.
 - Owner-reported smoke at `2026-12-19T15:16:13Z`, Jira PLAT, development 2.2.0: the one authorized page-open attempt failed in module initialization with `TypeError: out_namespaceObject is not a constructor` at the reported Webpack resolver line. `getContext` failed; `listSnapshots` was not reached. Smoke-ledger consumption remains **UNVERIFIED**. No retry, deploy, reinstall, registration or Jira issue mutation occurred.
