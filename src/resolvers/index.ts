@@ -1,4 +1,4 @@
-import Resolver from '@forge/resolver';
+import { makeResolver, type ResolverFunction } from '@forge/resolver';
 import api,{ route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { randomUUID } from 'node:crypto';
@@ -11,7 +11,8 @@ import { analyzeStructuralRisk, compareRecovery as compareRecoveryOnGraph, creat
 import { exportCsv } from '../reporting/report.ts';
 import { parseUsageMonitor, reservePhase5BSmokeUsage, reserveResolverUsage } from '../platform/usageBudget.ts';
 
-const resolver=new Resolver();
+const definitions: Parameters<typeof makeResolver>[0] = {};
+const resolver={define:(name:string,callback:ResolverFunction<never,unknown>)=>{definitions[name]=callback;}};
 const store:SnapshotStore={
   get:key=>kvs.get(key),
   setIfAbsent:async(key,value,ttlSeconds)=>{
@@ -200,4 +201,4 @@ resolver.define('deleteSnapshot',({context,payload})=>guard('deleteSnapshot',asy
   const s=scope(context);const p=record(payload);await authorizeProject(s.projectKey);
   await removeSnapshot(store,s.accountId,s.projectKey,safeId(p.snapshotId));return {deleted:true};
 }));
-export const handler=resolver.getDefinitions();
+export const handler=makeResolver(definitions);

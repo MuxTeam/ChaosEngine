@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Resolver initialization hotfix (19 December 2026)
+
+- Replaced the backend's `@forge/resolver` default-class construction with the named `makeResolver` export to avoid the reported Webpack CommonJS interop failure during function initialization.
+- Added a regression test that compiles and imports the emitted Forge backend handler without invoking resolver functions.
+- Recorded the failed one-time PLAT smoke, unreachable `listSnapshots`, unverified authorization-ledger consumption, and verified removal of the temporary development variable. No live retry, redeploy, reinstall or registration occurred.
+- Verification, hosted CI and delivery status are recorded in `docs/VERIFICATION.md`; the $0 budget and 80% hard stop remain in force.
+
 ## Unreleased — Production readiness review (19 December 2026)
 
 - Synchronized a new platform-engine branch to latest `origin/main` and recorded Forge CLI identity/context, current deployment/installation state, sanitized environment-variable names, and the owner's unverified usage report.
