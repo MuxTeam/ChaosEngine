@@ -1,5 +1,15 @@
 # Zero-cost and Forge resource control
 
+## Latest live smoke outcome and resource reconciliation — 19 December 2026
+
+- Preflight Console 17:58:11 UTC: 3.0185/200000 GB-seconds compute, other displayed counters zero. MuxTeam inventory one app and zero shared apps; USD 0 current/forecast confirmed 17:59:50 UTC; earlier billing showed no payment method and USD 0 estimated bill. Exact cutoff still absent.
+- Four previous initialization errors were logged before 17:46:44 deployment, including two after the configured derived 16:31:34 cutoff. Conservatively reserve two additional full operations plus the two approved calls: 55.0185 GB-seconds including refreshed compute baseline, 0.009 GB KVS reads, 0.009 GB KVS writes, 0.00002 GB logs (0.02750925%, 9%, 9%, 0.002% respectively). These are projection bounds, not measured usage. No runtime configuration changed.
+- One authorized PLAT opening at 18:00:06.082 UTC returned RESOURCE_BUDGET_BLOCKED for getContext at 18:00:28.596 UTC; listSnapshots not reached. Guard failed closed before Jira project access. Cause (monitor validation/configuration or hosted KVS reservation) and actual normal ledger/storage operations unverified. No retry; old smoke ledger not reset/reused.
+- Post-attempt Console 18:00:54.196 UTC still displayed 3.0185 GB-seconds, all other counters zero and USD 0 current/forecast. Delayed/rounded reporting means actual post-smoke reconciliation remains PENDING. No precise data-through timestamp invented.
+- Stop further live app operations pending guard diagnosis and usage reconciliation. No new deploy, register, reinstall, paid capability, payment method or Jira mutation. $0 budget and 80% hard stop unchanged; production blocked.
+
+
+
 **Policy:** Chaos Engine's budget is $0. This document applies to both developers and every phase. It overrides feature, deployment, release and hackathon deadlines. No payment method, paid service, subscription, Rovo/LLM usage, container usage, overage, or new financial obligation is allowed without explicit project-owner authorization. For Phase 5B live tests, target under 10% of every applicable monthly free allowance and check actual usage immediately before/after; 10% is an operational target, while 80% is the mandatory stop threshold.
 
 ## Latest usage API review and bounded smoke preflight — 19 December 2026
