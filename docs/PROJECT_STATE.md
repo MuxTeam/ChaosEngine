@@ -7,6 +7,7 @@
 - Sanitized development environment-variable listing shows no variables: neither `CHAOS_ENGINE_USAGE_SNAPSHOT` nor `CHAOS_ENGINE_PHASE5B_SMOKE_AUTHORIZATION` is configured. No old smoke ledger was read, reset, or reused.
 - PR #12's body records a later Developer Console observation of 0.8005 GB-seconds compute, zero displayed KVS reads/writes, and $0 charges/forecast. This is a reported observation, not independently verified. It omits exact capture/data-through times, a complete MuxTeam app/resource inventory, and other resource counters; therefore the 80% projection cannot be reliably established. The Forge usage dashboard refreshes daily at 12:00 UTC, so a reported value without its cutoff cannot establish coverage of later operations.
 - **Blocked before execution:** no development deployment, browser open, resolver call, Jira request, or KVS operation was performed in this sprint. The approved operation remains bounded to one development deployment and `getContext` followed by `listSnapshots`; it cannot proceed until fresh complete usage evidence supports the $0 budget and 80% stop. No production deployment is authorized.
+- Preflight record `acaf534` is pushed; hosted CI run `50514548023` passed. GitHub pull-request creation returned HTTP 403 `Resource not accessible by integration`; use the manual link in VERIFICATION. No repository protection was bypassed.
 
 ## Historical checkpoint — Resolver initialization fix, before PR #12 merge (19 December 2026)
 

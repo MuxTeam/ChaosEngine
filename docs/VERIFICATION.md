@@ -9,7 +9,8 @@
 - The previously documented conservative two-resolver reservations are at most 26 GB-seconds, 0.0045 GB KVS reads, 0.0045 GB KVS writes, and 0.00001 GB logs. These are estimates, not measured usage; incomplete current counters prevent a verified projection below the $0/80% gate.
 - **BLOCKED before execution:** no deployment, browser open, resolver call, Jira request, or KVS operation occurred. Await a fresh, sanitized Developer Console usage snapshot covering every MuxTeam app and all applicable resources, with capture/data-through times, current/forecast charges, and billing/payment status. Do not infer usage from absent CLI output.
 - Forge's published monthly free allowances remain 200,000 GB-seconds, 0.1 GB each for KVS reads/writes, and 1 GB logs; the project hard stops are 80% of each. Official usage data refresh and pricing sources are cited in `docs/COST_CONTROL.md`.
-- Storage review: start from merged `main` was 61 tracked files / 637,484 Git blob bytes; end of checkpoint is 61 tracked files / 645,667 Git blob bytes. Documentation-only growth; no code dependencies or generated assets added.
+- Commit `acaf5342613b0ab99af3fe40b42a8202e700dce5` is pushed to `dev/platform-engine/final-acceptance`; hosted CI run `50514548023` passed. PR creation returned HTTP 403 `Resource not accessible by integration`; no protection was bypassed. Manual PR link: https://github.com/MuxTeam/ChaosEngine/pull/new/dev/platform-engine/final-acceptance.
+- Storage review: start from merged `main` was 61 tracked files / 637,484 Git blob bytes; end of checkpoint is 61 tracked files / 646,251 Git blob bytes. Documentation-only growth; no code dependencies or generated assets added.
 
 ## Historical development smoke and resolver fix — 19 December 2026
 
