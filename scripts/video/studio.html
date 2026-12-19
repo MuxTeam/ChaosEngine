@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chaos Engine • Synthetic walkthrough</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#081729;color:#f2f8ff;font:20px "Segoe UI",sans-serif}
+header{height:66px;padding:0 32px;display:flex;align-items:center;gap:20px}
+b{letter-spacing:2px;font-size:17px}
+#scene{color:#bdcde3;border-left:1px solid #41566c;padding-left:22px}
+#label{margin-left:auto;border:1px solid #35756e;color:#93f9d4;padding:6px 16px 8px;border-radius:24px;font-weight:600}
+#window{position:relative;overflow:hidden;height:546px;background:#f4f5f7}
+iframe{border:0;transform-origin:0 0;display:block;width:1280px;height:546px;transition:transform .55s ease-in-out}
+#card{position:absolute;inset:0;display:flex;align-items:center;padding:0 74px;background:radial-gradient(ellipse at 85% 42%,#184559,transparent 60%),linear-gradient(120deg,#0c2037,#092034);transition:opacity .5s;pointer-events:none}
+small{color:#81efca;font-size:18px;font-weight:700;letter-spacing:4px}
+h1{font-size:78px;line-height:1.02;letter-spacing:-3px;margin:18px 0 26px}
+p{margin:0;color:#cbdded;font-size:32px;line-height:1.35}
+svg{position:absolute;right:38px;top:0;width:566px;height:546px}
+circle{fill:#10334d;stroke:#78efd1;stroke-width:3}
+path{fill:none;stroke:#437488;stroke-width:3}
+.flow{stroke:#75efca;stroke-dasharray:18 410;animation:travel 4s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-428}}
+text{fill:white;font:bold 21px "Segoe UI";text-anchor:middle}
+#pointer{position:absolute;pointer-events:none;border:4px solid #009fbb;border-radius:8px;box-shadow:0 0 0 3px #fff9,0 0 0 7px #009fbb25;transition:opacity .25s;opacity:0}
+#progress{height:4px;background:#60e6c0;transform-origin:left;transform:scaleX(0)}
+</style>
+<header><b>CHAOS ENGINE</b><span id="scene">Release rehearsal</span><span id="label">Synthetic demonstration (local mode)</span></header>
+<div id="window">
+  <iframe title="Local workflow"></iframe>
+  <div id="pointer"></div>
+  <div id="card">
+    <div><small>MUXTEAM &nbsp; / &nbsp; RELEASE PLANNING</small>
+      <h1>Chaos Engine</h1>
+      <p>Three tasks uncovered.<br>What else is at risk?</p>
+    </div>
+    <svg viewBox="0 0 566 546">
+      <defs><path id="links" d="M70 135H180C265 135 239 273 325 273H510 M70 411H180C265 411 239 273 325 273"/></defs>
+      <use href="#links"/><path class="flow" d="M70 135H180C265 135 239 273 325 273H510 M70 411H180C265 411 239 273 325 273"/>
+      <g transform="translate(70 135)"><circle r="32"/><text y="7">A</text></g>
+      <g transform="translate(70 411)"><circle r="32"/><text y="7">B</text></g>
+      <g transform="translate(180 135)"><circle r="23"/><text y="7">D</text></g>
+      <g transform="translate(180 411)"><circle r="23"/><text y="7">E</text></g>
+      <g transform="translate(325 273)"><circle r="33"/><text y="7">F</text></g>
+      <g transform="translate(417 273)"><circle r="23"/><text y="7">G</text></g>
+      <g transform="translate(510 273)"><circle r="23"/><text y="7">H</text></g>
+    </svg>
+  </div>
+</div>
+<div id="progress"></div>
+</html>
