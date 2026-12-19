@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — post-PR #15 usage preflight (19 December 2026)
+
+- Recorded owner-reported current Forge usage and confirmed merged-main hosted CI run 50531671303 through read-only GitHub evidence.
+- Held the authorized development deployment because KVS/log precision, a reliable metrics cutoff, and private parser validation of the encrypted monitor could not be established. No deployment, resolver call, Jira operation, or old smoke-ledger change occurred.
+
 ## Unreleased — budget-guard lease recovery (19 December 2026)
 
 - Declared the Forge lease-lock custom entity with strictly compatible `token: string` and `leaseUntil: float` attributes; guarded each budget-ledger write with an atomic current-lease token check so a stale owner cannot overwrite a successor reservation.

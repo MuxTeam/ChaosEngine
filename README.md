@@ -1,6 +1,6 @@
 # Chaos Engine
 
-> **Current release gate (19 December 2026): BLOCKED.** PR #14 is merged. The existing development 2.3.0 PLAT installation returned `RESOURCE_BUDGET_BLOCKED` from `getContext`; `listSnapshots` was not reached. The local budget lease used KVS TTL as immediate lock expiry, but Forge deletes expired entries asynchronously. A local fix and regression test are complete; no redeploy or live retry has occurred. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
+> **Current release gate (19 December 2026): BLOCKED.** PR #15 is merged to `main` at `1ffc1b1`, with hosted CI run `50531671303` passing. The owner reports development remains at 2.3.0; staging and production are undeployed. The earlier `getContext` failure remains historically unverified. Owner-reported Console evidence shows 4.0955/200000 GB-seconds, but KVS/log precision and metric cutoff are unresolved; the encrypted runtime usage monitor cannot be parsed offline. No additional deployment or live resolver call was made. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
 
 **Atlassian Forge hackathon project — organizational resilience simulation for Jira Cloud**
 

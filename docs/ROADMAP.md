@@ -225,3 +225,7 @@ Owner-provided Developer Console evidence at 17:31:34Z lists one MuxTeam app and
 ## Budget guard defect investigation — 19 December 2026
 
 Development 2.3.0 returned `RESOURCE_BUDGET_BLOCKED` from `getContext`; `listSnapshots` was not reached. The configured usage snapshot is encrypted and unavailable for offline parsing. Forge KVS TTL cleanup is asynchronous, so a stale `FAIL_IF_EXISTS` lock can outlive its logical lease; local fix and T-031 regression now use conditional custom-entity lock transactions. The full local suite passes, but the fix is not deployed and the exact historical runtime branch remains unverified. No additional live call, deployment, reinstall, smoke-ledger operation, or Jira mutation occurred. Phase 5B and production remain blocked.
+
+## Post-PR #15 usage preflight — 19 December 2026
+
+PR #15 is merged to `main` at `1ffc1b1`; hosted CI run `50531671303` passes. The owner-reported 19:47:26.232Z Console snapshot has 4.0955/200000 GB-seconds compute, but exact KVS/log amounts and `dataThrough` are unavailable. The owner's one-hour delay note conflicts with Forge's published daily 12:00 UTC refresh guidance. The development usage monitor is encrypted and cannot be checked against the parser without plaintext; no live resolver invocation is authorized in this step. T-033 is BLOCKED, so the authorized development deployment was held; do not open PLAT until a fresh complete usage snapshot and private parser validation satisfy the guard. Production remains undeployed.
