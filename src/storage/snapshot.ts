@@ -3,11 +3,12 @@ import { DomainError, safeId } from '../domain/validation.ts';
 import type { Comparison, Graph, HistoryPage, PersistedComparison, PersistedRun, SavedScenario, Scenario, Snapshot, SnapshotSummary, Simulation } from '../domain/types.ts';
 
 export type StorageOperation = { kind: 'set'; key: string; value: unknown; ttlSeconds?: number } | { kind: 'delete'; key: string };
+export type LeaseCondition = { key: string; token: string };
 export interface SnapshotStore {
   get<T>(key: string): Promise<T | undefined>;
   acquireLease(key: string, token: string, leaseUntil: number, ttlSeconds: number): Promise<boolean>;
   releaseLease(key: string, token: string): Promise<void>;
-  transact(operations: StorageOperation[]): Promise<void>;
+  transact(operations: StorageOperation[], leaseCondition?: LeaseCondition): Promise<void>;
 }
 
 type Ref = { id: string; createdAt: string; bytes: number };

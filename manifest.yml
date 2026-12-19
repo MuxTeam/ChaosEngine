@@ -16,6 +16,14 @@ permissions:
     - read:jira-work
     - storage:app
 app:
+  storage:
+    entities:
+      - name: chaos-engine-lease-locks-v1
+        attributes:
+          token:
+            type: string
+          leaseUntil:
+            type: float
   runtime:
     name: nodejs24.x
   id: ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9

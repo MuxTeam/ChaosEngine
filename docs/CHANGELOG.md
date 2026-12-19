@@ -2,6 +2,8 @@
 
 ## Unreleased — budget-guard lease recovery (19 December 2026)
 
+- Declared the Forge lease-lock custom entity with strictly compatible `token: string` and `leaseUntil: float` attributes; guarded each budget-ledger write with an atomic current-lease token check so a stale owner cannot overwrite a successor reservation.
+- Added regressions for manifest entity schema and stale-owner reservation rejection. Forge lint, focused tests (16/16), and strict typecheck pass. Historical live rejection remains unverified; no live operation or deployment was performed.
 - Fixed stale Forge KVS lock leases: logical expiry is now checked and expired leases are reclaimed atomically by owner-token condition; release cannot delete a successor's lease.
 - Added focused regression coverage for expired-but-unswept lock reclamation and owner-conditional release. Ledger reservation values, 80% ceiling, manifest, app ID and frontend contracts are unchanged.
 - Investigated the live `RESOURCE_BUDGET_BLOCKED` report. Forge CLI hides encrypted environment variable plaintext, and the resolver deliberately merges monitor and KVS errors; the exact historical branch and KVS record are therefore unverified. No live call/deploy/reinstall or ledger reset occurred.

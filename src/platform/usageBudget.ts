@@ -148,7 +148,7 @@ export async function reserveResolverUsage(
     }
     const projected = add(ledger.reserved, OPERATION_UPPER_BOUND);
     if (!withinStopCeilings(ledger.baseline, projected)) throw budgetBlocked();
-    await store.transact([{ kind: 'set', key: ledgerKey, value: { ...ledger, reserved: projected }, ttlSeconds: LEDGER_TTL_SECONDS }]);
+    await store.transact([{ kind: 'set', key: ledgerKey, value: { ...ledger, reserved: projected }, ttlSeconds: LEDGER_TTL_SECONDS }], { key: lockKey, token });
   } catch (error) {
     if (error instanceof DomainError && error.code === 'RESOURCE_BUDGET_BLOCKED') throw error;
     throw budgetBlocked();

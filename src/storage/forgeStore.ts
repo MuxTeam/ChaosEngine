@@ -1,5 +1,5 @@
 import { Filter, FilterConditions, kvs } from '@forge/kvs';
-import type { SnapshotStore, StorageOperation } from './snapshot.ts';
+import type { LeaseCondition, SnapshotStore, StorageOperation } from './snapshot.ts';
 
 const LOCK_ENTITY = 'chaos-engine-lease-locks-v1';
 type Lease = { token: string; leaseUntil: number };
@@ -50,8 +50,14 @@ export function createForgeSnapshotStore(storage: ForgeKvsPort = kvs, now: () =>
         conditions: new Filter<Lease>().and('token', FilterConditions.equalTo(token)),
       }).execute();
     },
-    transact: async (operations: StorageOperation[]) => {
+    transact: async (operations: StorageOperation[], leaseCondition?: LeaseCondition) => {
       const transaction = storage.transact();
+      if (leaseCondition) {
+        transaction.check(leaseCondition.key, {
+          entityName: LOCK_ENTITY,
+          conditions: new Filter<Lease>().and('token', FilterConditions.equalTo(leaseCondition.token)),
+        });
+      }
       for (const operation of operations) {
         if (operation.kind === 'delete') transaction.delete(operation.key);
         else transaction.set(operation.key, operation.value, undefined, operation.ttlSeconds

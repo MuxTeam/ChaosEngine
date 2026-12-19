@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createForgeSnapshotStore, type ForgeKvsPort } from '../src/storage/forgeStore.ts';
 
 type LockRecord = { token: string; leaseUntil: number };
@@ -22,28 +23,48 @@ function fakeForgeKvs(seed = new Map<string, unknown>()) {
     entity: (name: string) => { entityName = name; return entity; },
     transact: () => {
       let deletion: { key: string; entity?: { entityName: string; conditions?: Conditions } } | undefined;
+      let check: { key: string; entityName: string; conditions: Conditions } | undefined;
+      const sets: Array<{ key: string; value: unknown }> = [];
       const builder = {
-        set: () => builder,
+        set: (key: string, value: unknown) => { sets.push({ key, value }); return builder; },
         delete: (key: string, target?: { entityName: string; conditions?: Conditions }) => {
           deletion = { key, entity: target };
           return builder;
         },
+        check: (key: string, target: { entityName: string; conditions: Conditions }) => {
+          check = { key, ...target };
+          return builder;
+        },
         execute: async () => {
-          if (!deletion) return;
-          assert.equal(deletion.entity?.entityName, entityName);
-          const current = seed.get(deletion.key) as Record<string, unknown> | undefined;
-          const filters = deletion.entity?.conditions?.filters() ?? [];
-          if (!current || !filters.every(filter => filter.condition === 'EQUAL_TO' && current[filter.property] === filter.values[0])) {
-            throw new Error('conditional entity delete did not match');
+          if (check) {
+            assert.equal(check.entityName, entityName);
+            const current = seed.get(check.key) as Record<string, unknown> | undefined;
+            if (!current || !check.conditions.filters().every(filter => filter.condition === 'EQUAL_TO' && current[filter.property] === filter.values[0])) {
+              throw new Error('lease transaction check did not match');
+            }
           }
-          seed.delete(deletion.key);
+          if (deletion) {
+            assert.equal(deletion.entity?.entityName, entityName);
+            const current = seed.get(deletion.key) as Record<string, unknown> | undefined;
+            const filters = deletion.entity?.conditions?.filters() ?? [];
+            if (!current || !filters.every(filter => filter.condition === 'EQUAL_TO' && current[filter.property] === filter.values[0])) {
+              throw new Error('conditional entity delete did not match');
+            }
+            seed.delete(deletion.key);
+          }
+          for (const set of sets) primary.set(set.key, set.value);
         },
       };
       return builder;
     },
   } as unknown as ForgeKvsPort;
-  return { storage, setOptions, seed };
+  return { storage, setOptions, seed, primary };
 }
+
+test('manifest declares lease attributes using Forge-compatible types', async () => {
+  const manifest = await readFile(new URL('../manifest.yml', import.meta.url), 'utf8');
+  assert.match(manifest, /storage:\s+entities:\s+- name: chaos-engine-lease-locks-v1\s+attributes:\s+token:\s+type: string\s+leaseUntil:\s+type: float/);
+});
 
 test('expired KVS lease is reclaimed despite asynchronous TTL deletion', async () => {
   const now = 1_800_000_000_000;
@@ -81,4 +102,13 @@ test('concurrent callers cannot both reclaim the same expired lease', async () =
   assert.equal(acquired.filter(Boolean).length, 1);
   const current = seed.get(key) as LockRecord;
   assert.ok(['left-owner', 'right-owner'].includes(current.token));
+});
+
+test('budget transaction checks the current lease token atomically with its ledger write', async () => {
+  const key = 'resource-budget:v1:lock';
+  const { storage, primary } = fakeForgeKvs(new Map([[key, { token: 'current-owner', leaseUntil: Date.now() + 30_000 } satisfies LockRecord]]));
+  const store = createForgeSnapshotStore(storage);
+
+  await assert.rejects(store.transact([{ kind: 'set', key: 'resource-budget:v1:ledger', value: { reserved: true } }], { key, token: 'stale-owner' }));
+  assert.equal(primary.has('resource-budget:v1:ledger'), false);
 });
