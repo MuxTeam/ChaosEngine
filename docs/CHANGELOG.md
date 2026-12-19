@@ -6,6 +6,7 @@
 - Strengthened the normal usage monitor to require a distinct, current metrics `dataThrough` timestamp in addition to its capture time; stale, future or inconsistent cutoffs fail closed. Existing 80% stop and resource reservations are unchanged.
 - Kept development live smoke and production deployment blocked pending trustworthy usage freshness/scope and resolution of the installation-local ledger's inability to enforce aggregate limits across multiple sites.
 - Verification: `npm.cmd run check` PASS (56/56 unit/integration, 6/6 Playwright, lint, zero audit findings, strict TypeScript, production build and Forge backend compile); `forge.cmd lint --non-interactive` and `git diff --check` PASS. Development 2.2.0 was not redeployed and production was not deployed.
+- Hosted CI run `50502694625` passes on source commit `78f7b470cd4fa397767178f693b2ff6aa5fd1c6c`. Pull request creation returned HTTP 403 `Resource not accessible by integration`; the branch is pushed and no protection was bypassed.
 
 ## Unreleased — Phase 5B final integration gate (17 December 2026)
 
