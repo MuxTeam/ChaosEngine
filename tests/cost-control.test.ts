@@ -21,15 +21,21 @@ function monitor(overrides: Record<string, unknown> = {}): string {
     ...overrides,
   });
 }
-function memoryStore(seed = new Map<string, unknown>()): SnapshotStore {
+function memoryStore(seed = new Map<string, unknown>(), afterGet?: (key: string) => void): SnapshotStore {
   return {
-    get: async <T>(key: string) => seed.get(key) as T | undefined,
-    setIfAbsent: async (key, value) => {
+    get: async <T>(key: string) => { const value = seed.get(key) as T | undefined; afterGet?.(key); return value; },
+    acquireLease: async (key, token, leaseUntil) => {
       if (seed.has(key)) return false;
-      seed.set(key, value);
+      seed.set(key, { token, leaseUntil });
       return true;
     },
-    transact: async (operations: StorageOperation[]) => {
+    releaseLease: async (key, token) => {
+      if ((seed.get(key) as { token?: string } | undefined)?.token === token) seed.delete(key);
+    },
+    transact: async (operations: StorageOperation[], leaseCondition) => {
+      if (leaseCondition && (seed.get(leaseCondition.key) as { token?: string } | undefined)?.token !== leaseCondition.token) {
+        throw new Error('lease condition no longer matches');
+      }
       for (const operation of operations) {
         if (operation.kind === 'delete') seed.delete(operation.key);
         else seed.set(operation.key, operation.value);
@@ -122,6 +128,20 @@ test('the budget lock rejects concurrent reservations instead of racing the ledg
   data.set('resource-budget:v1:lock', { token: 'held' });
   await assert.rejects(reserveResolverUsage(store, parsed, now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.equal(data.has('resource-budget:v1:ledger'), false);
+});
+
+test('a stale lease owner cannot overwrite a successor budget reservation', async () => {
+  const data = new Map<string, unknown>();
+  let successorInstalled = false;
+  const store = memoryStore(data, key => {
+    if (key === 'resource-budget:v1:ledger' && !successorInstalled) {
+      successorInstalled = true;
+      data.set('resource-budget:v1:lock', { token: 'successor-owner' });
+    }
+  });
+  await assert.rejects(reserveResolverUsage(store, parseUsageMonitor(monitor(), now), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.equal(data.has('resource-budget:v1:ledger'), false);
+  assert.deepEqual(data.get('resource-budget:v1:lock'), { token: 'successor-owner' });
 });
 
 test('owner-approved smoke authorization reserves only getContext then listSnapshots once', async () => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — budget-guard lease recovery (19 December 2026)
+
+- Declared the Forge lease-lock custom entity with strictly compatible `token: string` and `leaseUntil: float` attributes; guarded each budget-ledger write with an atomic current-lease token check so a stale owner cannot overwrite a successor reservation.
+- Added regressions for manifest entity schema and stale-owner reservation rejection. Forge lint, focused tests (16/16), and strict typecheck pass. Historical live rejection remains unverified; no live operation or deployment was performed.
+- Fixed stale Forge KVS lock leases: logical expiry is now checked and expired leases are reclaimed atomically by owner-token condition; release cannot delete a successor's lease.
+- Added focused regression coverage for expired-but-unswept lock reclamation and owner-conditional release. Ledger reservation values, 80% ceiling, manifest, app ID and frontend contracts are unchanged.
+- Investigated the live `RESOURCE_BUDGET_BLOCKED` report. Forge CLI hides encrypted environment variable plaintext, and the resolver deliberately merges monitor and KVS errors; the exact historical branch and KVS record are therefore unverified. No live call/deploy/reinstall or ledger reset occurred.
+- Full local `npm.cmd run check` passed 59 unit/integration tests, 6 Playwright tests, lint, strict typecheck, npm audit, production build and Forge compile. After adding the concurrent-reclaim regression, `npm.cmd test` passes 60/60 and typecheck/lint pass again; production source was unchanged. The local fix remains undeployed and live acceptance blocked.
+
 ## Unreleased — bounded development deployment (19 December 2026)
 
 - Deployed the existing Chaos Engine application once to development as 2.3.0 and verified the existing PLAT installation is current; no reinstall, new registration, staging/production deployment or Jira mutation occurred.

@@ -1,11 +1,11 @@
 import { makeResolver, type ResolverFunction } from '@forge/resolver';
 import api,{ route } from '@forge/api';
-import { kvs } from '@forge/kvs';
 import { randomUUID } from 'node:crypto';
 import { DomainError, record, safeId, parseScenario } from '../domain/validation.ts';
 import type { Envelope, SavedScenario, PersistedRun, PersistedComparison } from '../domain/types.ts';
 import { importProject, verifyCurrentAccess, jqlProject, withRetries, type Search } from '../jira/adapter.ts';
-import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snapshotKey, installationScopedAccountId, type SnapshotStore, type StorageOperation, listSnapshots, getSnapshot, createScenarioRecord, persistScenario, getScenarioRecord, listRecords, createRunRecord, persistRun, getRunRecord, createComparisonRecord, persistComparison, getComparisonRecord, deleteRecord, deleteSnapshot as removeSnapshot, cleanupExpired } from '../storage/snapshot.ts';
+import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snapshotKey, installationScopedAccountId, listSnapshots, getSnapshot, createScenarioRecord, persistScenario, getScenarioRecord, listRecords, createRunRecord, persistRun, getRunRecord, createComparisonRecord, persistComparison, getComparisonRecord, deleteRecord, deleteSnapshot as removeSnapshot, cleanupExpired } from '../storage/snapshot.ts';
+import { forgeSnapshotStore as store } from '../storage/forgeStore.ts';
 import { simulate } from '../engine/simulation.ts';
 import { analyzeStructuralRisk, compareRecovery as compareRecoveryOnGraph, createRecoveryVariant, generateRecommendations, identifyBottlenecks } from '../engine/risk.ts';
 import { exportCsv } from '../reporting/report.ts';
@@ -13,21 +13,6 @@ import { parseUsageMonitor, reservePhase5BSmokeUsage, reserveResolverUsage } fro
 
 const definitions: Parameters<typeof makeResolver>[0] = {};
 const resolver={define:(name:string,callback:ResolverFunction<never,unknown>)=>{definitions[name]=callback;}};
-const store:SnapshotStore={
-  get:key=>kvs.get(key),
-  setIfAbsent:async(key,value,ttlSeconds)=>{
-    try{await kvs.set(key,value,{keyPolicy:'FAIL_IF_EXISTS',ttl:{value:ttlSeconds,unit:'SECONDS'}});return true;}
-    catch(error){try{if(await kvs.get(key)!==undefined)return false;}catch{/* preserve safe storage error below */}throw error;}
-  },
-  transact:async(operations:StorageOperation[])=>{
-    const transaction=kvs.transact();
-    for(const operation of operations){
-      if(operation.kind==='delete')transaction.delete(operation.key);
-      else transaction.set(operation.key,operation.value,undefined,operation.ttlSeconds?{ttl:{value:operation.ttlSeconds,unit:'SECONDS'}}:undefined);
-    }
-    await transaction.execute();
-  },
-};
 const search:Search=async(jql,fields,nextPageToken)=>{
   return withRetries(async()=>{
   const res=await api.asUser().requestJira(route`/rest/api/3/search/jql`,{

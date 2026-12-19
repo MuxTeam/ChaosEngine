@@ -13,7 +13,8 @@ class MemoryStore implements SnapshotStore {
   readonly values=new Map<string,unknown>();
   failNext:'before'|'after'|null=null;
   async get<T>(key:string):Promise<T|undefined>{return this.values.get(key) as T|undefined;}
-  async setIfAbsent(key:string,value:unknown):Promise<boolean>{if(this.values.has(key))return false;this.values.set(key,value);return true;}
+  async acquireLease(key:string,token:string,leaseUntil:number):Promise<boolean>{if(this.values.has(key))return false;this.values.set(key,{token,leaseUntil});return true;}
+  async releaseLease(key:string,token:string):Promise<void>{if((this.values.get(key) as {token?:string}|undefined)?.token===token)this.values.delete(key);}
   async transact(operations:StorageOperation[]):Promise<void>{
     const fail=this.failNext;this.failNext=null;if(fail==='before')throw new Error('simulated interruption');
     const staged=new Map(this.values);

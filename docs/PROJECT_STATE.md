@@ -1,6 +1,14 @@
 # Project State
 
-## Latest checkpoint — live 2.3.0 smoke blocked (19 December 2026)
+## Latest checkpoint — budget-guard lease fix (19 December 2026)
+
+- Starting point: merged `origin/main` PR #14 at `34ac1bc`. Commit `9cfef30` is pushed to `dev/platform-engine/budget-guard-root-cause`; it is the current head of open draft PR #15. PR title/body update returned 403 `Resource not accessible by integration`, so its prior description still lists the now-addressed manifest and ledger-fencing findings. Latest focused verification: Forge lint PASS, 16/16 relevant tests PASS, strict typecheck PASS; no PR workflow run was returned.
+- Owner reports development 2.3.0 `getContext` returned `RESOURCE_BUDGET_BLOCKED`; `listSnapshots` was not reached. No retry, deploy, reinstall, resolver call or live KVS operation occurred during this investigation.
+- Forge CLI confirms the development usage variable is encrypted but hides its plaintext. The local parser cannot validate the actual configured value; the error response intentionally does not distinguish parser rejection from KVS reservation failure.
+- Confirmed and fixed a KVS TTL lease defect: asynchronous cleanup can leave expired `FAIL_IF_EXISTS` locks blocking reservations. The lease custom entity is declared in the manifest with `token: string` and `leaseUntil: float`; lease records carry logical expiry and use token-conditional custom-entity transactions for reclamation and release. Budget ledger writes atomically check that the same lease token still owns the lock, preventing a stale owner from overwriting a successor reservation. Ledger semantics and 80% ceiling are unchanged.
+- Verification: full local `npm.cmd run check` passed 59 unit/integration and 6 browser tests plus lint/typecheck/audit/build/Forge compile. After adding the concurrent-reclaim regression, `npm.cmd test` passes 60/60 and typecheck/lint pass again. Follow-up Forge lint passes; the 16 focused budget/store tests and strict typecheck pass. The latest manifest/lease-token change is not deployed or live-verified. The historical rejection and development acceptance remain unresolved; no production deployment/release readiness is claimed.
+
+## Reported live 2.3.0 smoke outcome (19 December 2026)
 
 This checkpoint supersedes the pending-smoke record below. Parent `32f1e49`, branch `dev/platform-engine/live-smoke-acceptance`, base `48054fe` (merged PR #13).
 
@@ -11,7 +19,7 @@ This checkpoint supersedes the pending-smoke record below. Parent `32f1e49`, bra
 
 
 
-## Latest checkpoint — bounded development smoke pending (19 December 2026)
+## Historical checkpoint — bounded development smoke pending (19 December 2026)
 
 - Starting from merged `origin/main` `48054fe` (PR #13), branch `dev/platform-engine/live-smoke-acceptance`.
 - Existing Forge app deployed once to the development environment as version 2.3.0; Forge CLI confirms the pre-existing PLAT installation is current. No reinstall, registration, staging/production deploy, Jira issue mutation, or old smoke-ledger reuse/reset occurred.
