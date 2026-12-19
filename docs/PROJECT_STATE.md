@@ -1,5 +1,16 @@
 # Project State
 
+## Latest checkpoint — live 2.3.0 smoke blocked (19 December 2026)
+
+This checkpoint supersedes the pending-smoke record below. Parent `32f1e49`, branch `dev/platform-engine/live-smoke-acceptance`, base `48054fe` (merged PR #13).
+
+- Developer Console confirmed successful Development deploy at 17:46:44 UTC, 2.3.0 per prior CLI evidence. Refreshed MuxTeam preflight: one app, zero shared apps; 3.0185/200000 GB-seconds compute, other displayed counters zero, current/forecast USD 0. Exact cutoff not exposed; previous error events and conservative additional reservations are recorded in VERIFICATION.
+- **One authorized page opening** at 18:00:06.082 UTC on existing PLAT; at 18:00:28.596 UTC the app displayed `Project context unavailable` and `Resource budget blocked`. `getContext` returned RESOURCE_BUDGET_BLOCKED; `listSnapshots` was not reached. Prior constructor error not reproduced; the new guard rejection cause and normal hosted KVS/ledger state are unverified.
+- No retry, refresh, import, Jira mutation, variable change, new deployment, registration, reinstall, or old-authorization reset/reuse. Test tab closed. Immediate post-attempt at 18:00:54 UTC showed 3.0185 GB-seconds and USD 0 current/forecast, but delayed metrics prevent actual reconciliation.
+- Development acceptance FAIL/BLOCKED. Production remains undeployed; no release or sharing before current guard diagnosis and cost reconciliation, live security/KVS/Jira acceptance and enforceable aggregate monitoring. Preserve $0 and 80% hard stop. No unchanged local tests repeated. Further live work requires separate authorization.
+
+
+
 ## Latest checkpoint — bounded development smoke pending (19 December 2026)
 
 - Starting from merged `origin/main` `48054fe` (PR #13), branch `dev/platform-engine/live-smoke-acceptance`.
