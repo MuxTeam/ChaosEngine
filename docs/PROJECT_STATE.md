@@ -2,7 +2,7 @@
 
 ## Latest checkpoint — budget-guard lease fix (19 December 2026)
 
-- Starting point: merged `origin/main` PR #14 at `34ac1bc`. Work branch `dev/platform-engine/budget-guard-root-cause`.
+- Starting point: merged `origin/main` PR #14 at `34ac1bc`. Fix committed as `ad3dae9` and pushed to `dev/platform-engine/budget-guard-root-cause`. PR creation through the configured GitHub integration returned 403 `Resource not accessible by integration`; review is blocked pending an authorized PR path.
 - Owner reports development 2.3.0 `getContext` returned `RESOURCE_BUDGET_BLOCKED`; `listSnapshots` was not reached. No retry, deploy, reinstall, resolver call or live KVS operation occurred during this investigation.
 - Forge CLI confirms the development usage variable is encrypted but hides its plaintext. The local parser cannot validate the actual configured value; the error response intentionally does not distinguish parser rejection from KVS reservation failure.
 - Confirmed and fixed a KVS TTL lease defect: asynchronous cleanup can leave expired `FAIL_IF_EXISTS` locks blocking reservations. Leases now carry logical expiry and use token-conditional custom-entity transactions for reclamation and release. Basic KVS ledger transaction support is compatible; ledger semantics and 80% ceiling are unchanged.
