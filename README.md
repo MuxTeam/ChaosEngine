@@ -1,10 +1,12 @@
 # Chaos Engine
 
+> **Current release gate (19 December 2026): BLOCKED.** Forge CLI verifies the existing development 2.2.0 installation and no staging/production installation. The owner reports zero resource counters, $0 MuxTeam charges/forecast and no payment method, but exact capture/data-through timestamps and independent whole-space evidence are unavailable. The development smoke authorization remains configured; this readiness check did not invoke the app. Guard freshness validation was strengthened locally; production still lacks a proven aggregate 80% bound across installations.
+
 **Atlassian Forge hackathon project — organizational resilience simulation for Jira Cloud**
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Phase 5B deployed, live acceptance blocked**. Forge development version 2.0.0 of app `ari:cloud:ecosystem::app/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9` is installed on `one-atlas-argz.atlassian.net`. The Jira project page has not been opened and no live Jira data or resolver has been exercised. The owner reports zero post-install app resource counters and $0 charges/forecast, but the dashboard capture/data-through time and whole-space coverage are unconfirmed. The one-time bootstrap exception is consumed. Strict $0 budget and 80% hard stop remain; 10% is the operational target. A finite two-call smoke budget is documented, pending explicit approval of its scope assumption. This is not release readiness.
+> Status: v0.1.0 **Production readiness blocked**. Forge development 2.2.0 is installed on the authorized Jira site; production and staging are not deployed or installed. The owner reports zero resource counters, $0 MuxTeam charges/forecast and no payment method on 19 December, but exact capture/data-through time and independent whole-space coverage are unavailable. The previously approved development smoke authorization is configured; this checkpoint did not invoke the app. The local guard now validates metric cutoff freshness while retaining the 80% stop. Live smoke and aggregate multi-installation enforcement remain unresolved.
 
 ## What the MVP does
 
