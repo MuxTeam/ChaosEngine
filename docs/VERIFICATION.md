@@ -1,5 +1,14 @@
 # Verification and acceptance plan
 
+## T-036 follow-up — live development acceptance (20 December 2026)
+
+- Verified source commit `748ebf5504e2af0a6261c99a0e4e1d162bec85f9` and [hosted CI 50619379026](https://github.com/MuxTeam/ChaosEngine/actions/runs/50619379026) SUCCESS (verify job). [Draft PR #18](https://github.com/MuxTeam/ChaosEngine/pull/18) records the live evidence. No unchanged local tests repeated.
+- Developer Console independently confirmed development deployment at 11:25:51 UTC and existing Jira installation 2.4.0 Up to date. Around 11:36–11:40 UTC, authenticated PLAT page showed the session-only build and project context. Broad query correctly exceeded 200-issue cap with no partial save; a bounded key filter imported 9 authorized issues and 1 relationship into a complete immutable snapshot.
+- Issue-delay preview and saved run PASS: 1 direct, 0 downstream, 11.1% blast radius and 88.89/100 scenario resilience. Reopening saved run PASS. UI reported CSV export success; actual downloaded file not independently confirmed. Owner-outage run and saved comparison PASS: 9 directly affected (100%), abstract fallback for all 9 reduced modeled exposure to 0% (100 percentage points). These are hypothetical calculations using live Jira data, not real reassignment or verified capacity. No Jira mutations.
+- Console displayed 6.069 / 200000 GB-seconds, other resources displayed zero, one app/zero shared apps, current/forecast charges USD 0 and no payment method. The console reports up to one-hour data delay; completeness and precise post-test reconciliation remain unverified. The manifest has no hosted function mapping or storage call path; this is a structural cost projection, not a measurement.
+- T-036 live import, preview, run, comparison and session reopen PASS on the authorized site. External installation, separate permission-denial acceptance, actual CSV download, durable storage and server-side context requirements remain unverified/PARTIAL. Production not deployed; no sharing or link. No app registration, reinstall, payment setup, legacy resolver call, ledger reset/reuse, or Devpost submission. Existing $0/80% limits remain.
+
+
 ## T-036 — Judge-session direct-bridge candidate (20 December 2026)
 
 - Base: merged `main` `a17c8c94451af7ee257d21d7bf1a47c0533efbdf`; hosted CI [50611059711](https://github.com/MuxTeam/ChaosEngine/actions/runs/50611059711) PASS. Local Windows, Node 26.13.1, Forge CLI 16.2.0. `npm.cmd run check` PASS: 75/75 unit/integration tests, 8/8 Playwright tests, lint, npm audit (0 findings), strict TypeScript, Vite production build and Forge TypeScript build. `forge.cmd lint --non-interactive` PASS. Browser tests use synthetic Jira HTTP responses; not live Jira acceptance.
