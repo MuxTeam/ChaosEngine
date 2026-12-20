@@ -2,7 +2,7 @@
 
 ## Live judge-session checkpoint — 20 December 2026
 
-- Source `b470a49`, [draft PR #18](https://github.com/MuxTeam/ChaosEngine/pull/18), hosted CI 50635404833 PASS. Existing development 2.4.0 has live authorized PLAT import (9 issues/1 relationship), issue-delay and owner-outage simulation, saved recovery comparison and session reopen evidence (T-036). CSV was reported successful by UI; downloaded file is unverified.
+- Source baseline `b470a49`, [draft PR #18](https://github.com/MuxTeam/ChaosEngine/pull/18), hosted CI 50635404833 PASS; review checkpoint `0c78efe` also passes hosted CI 50636868086. Existing development 2.4.0 has live authorized PLAT import (9 issues/1 relationship), issue-delay and owner-outage simulation, saved recovery comparison and session reopen evidence (T-036). CSV was reported successful by UI; downloaded file is unverified.
 - Review conclusion: this session-only architecture does not satisfy P0 FR-002 (server-side project context) or FR-067/068 (durable saved runs/history). Live permission-denial isolation and actual CSV file validation are also outstanding. Production deployment is blocked. No user requirement was re-scoped.
 - The manifest still requests `read:jira-work` and `storage:app`; the candidate has no active storage path. A trial removal triggered Forge lint approval `MAJOR_VERSION_RULE`, so no scope change was retained or deployed. Do not bypass that approval; the current permission set remains a least-privilege finding. No live call or usage operation occurred during this checkpoint. The latest Console observation still reports USD 0 and displayed resource counters, but delay and missing cutoff mean exact post-test reconciliation is unverified. $0 policy and 80% stop remain.
 
