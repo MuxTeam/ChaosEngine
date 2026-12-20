@@ -1,8 +1,12 @@
 # Chaos Engine — Development Roadmap
 
+## Judge-session candidate — 20 December 2026
+
+Candidate removes the resolver mapping and implements direct user-scoped Jira access with in-view session history. Existing app development 2.4.0 live PLAT workflow evidence is recorded in T-036 and hosted CI on PR #18 passes. `storage:app` remains declared but unused; removal triggers Forge `MAJOR_VERSION_RULE` approval and is not applied. Durable backend persistence and server-side context validation remain explicit P0 gaps, and live permission-denial/download verification remains pending. Keep PR #18 draft and production/share blocked until these acceptance gates close. The source has no Forge function/KVS/log operation path; never present this projection as measured usage.
+
 ## Phase 5B usage preflight update — 20 December 2026
 
-The App Resource Usage API evidence validator now distinguishes direct measurements, derived bounds, empty resource arrays and verified freshness. Current supplied evidence is insufficient: it has no exact completeness cutoff and KVS arrays are unquantified. Hold the authorized single development deployment until those evidence gaps and private encrypted-monitor parser validation are resolved. The 80% stop and $0 budget remain mandatory; do not repeat preflight without new qualifying evidence.
+The App Resource Usage API evidence validator distinguishes direct measurements, derived bounds, empty resource arrays and verified freshness. Existing app development 2.4.0 has since been deployed. No live Jira call or post-deploy usage reconciliation has occurred. The supplied evidence still lacks an exact completeness cutoff and KVS bounds; the attached patch Console observation is not independently verified. Live PLAT, production and sharing gates remain blocked. The 80% stop and $0 budget remain mandatory.
 **Version:** 0.1.0 | **Roadmap revision:** 2 — Two developers | **Date:** 16 December 2026 | **Status:** Proposed allocation
 
 ## 1. Goal

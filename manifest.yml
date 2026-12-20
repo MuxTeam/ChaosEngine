@@ -2,12 +2,7 @@ modules:
   jira:projectPage:
     - key: chaos-engine-project
       resource: main
-      resolver:
-        function: resolver
       title: Chaos Engine
-  function:
-    - key: resolver
-      handler: forge-build/index.handler
 resources:
   - key: main
     path: static/app/dist

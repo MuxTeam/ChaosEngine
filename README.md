@@ -1,12 +1,14 @@
 # Chaos Engine
 
-> **Current release gate (20 December 2026): BLOCKED.** Draft PR #17 adds runtime API evidence validation, safe diagnostic categories and single-read snapshot history. Local `npm.cmd run check` (71 unit/integration tests, 6 Playwright tests, audit, typecheck and builds), Forge lint, and hosted CI run `50608606346` pass. The historical development rejection and live cost evidence remain unverified. The latest supplied API measurements are 4.532500 GB-seconds compute and 0.000005 GB logs; KVS arrays are empty, and the response has no exact completeness cutoff. The old encrypted runtime configuration is still unavailable for offline validation. No new deploy or live resolver call was made. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
+> **Judge-session candidate (20 December 2026): development acceptance recorded; production blocked.** Existing app development 2.4.0 completed authorized PLAT import, issue-delay and owner-outage workflows with saved in-session comparison/reopen. The manifest has no function entry point or hosted-storage path and the UI uses Forge bridge `requestJira` as the current user. History exists only in the open browser view. The unused `storage:app` scope remains because removal triggers a major-version approval. Actual CSV download, permission-denial isolation, external installation, durable history and server-side context validation remain unverified or out of scope; FR-002 and FR-067/068 remain PARTIAL.
+
+> **Current release gate (20 December 2026): BLOCKED.** PR #18 hosted CI runs `50635404833` and `50636868086` PASS; live development workflows are recorded. The open-view architecture still fails explicit P0 FR-002 and FR-067/068 durability/server validation criteria; live permission-denial and downloaded CSV checks are also pending. Console usage reports a delayed display without completeness cutoff, although this manifest has no function, KVS, or log operation path. Do not merge as a completed P0 release or deploy production until those gates are resolved through the authorized workflow. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
 
 **Atlassian Forge hackathon project — organizational resilience simulation for Jira Cloud**
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Production readiness blocked**. Forge development 2.3.0 is installed on the authorized Jira site; production and staging are not deployed or installed. The configured usage monitor is encrypted and Forge CLI hides its value, so it cannot be independently parsed offline. The deployed 2.3.0 runtime result does not distinguish monitor validation from reservation errors; the PR #17 local changes add safe diagnostics. The stale-lock defect is fixed locally but not deployed. Live acceptance and aggregate multi-installation enforcement remain unresolved; see `docs/COST_CONTROL.md`.
+> Status: v0.1.0 **Production readiness blocked**. Existing Forge app development 2.4.0 is installed on the authorized Jira site; PR #18 records limited live PLAT acceptance. This direct-bridge candidate has no function/KVS/log route and requests only `read:jira-work`. It does not meet durable history or server-side project-context P0 requirements; live permission-denial and actual CSV-download checks remain outstanding. Usage metrics have no exact completeness cutoff. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
 
 ## What the MVP does
 
@@ -70,7 +72,7 @@ On Windows with script execution disabled, use `npm.cmd` and `forge.cmd`; no exe
 
 ## Register and install in an authorized Jira development site
 
-**Current gate:** the one-time development deployment and Jira installation are complete. Do not repeat either under the consumed bootstrap exception. Do not open the app or perform functional tests until the owner approves the documented finite two-call smoke budget and its owner-reported scope assumption, or provides a timestamped whole-space snapshot. The owner did not authorize paid use, overage, subscriptions or payment methods. Missing payment information is not proof that overage liability cannot occur.
+**Current gate:** development 2.4.0 has been deployed once; the existing Jira installation remains current. No browser acceptance call has run. The owner authorizes the $0 and 80% rules; actual resource counters for this deployment have not been reconciled. Do not repeat deployment or installation. Live PLAT acceptance needs an authenticated page open and current safe usage evidence. Production and sharing remain blocked.
 
 1. Confirm official contest rules and current Forge runtime/quotas.
 2. Use Node.js 24 and an Atlassian account with an authorized development site.
@@ -89,7 +91,7 @@ forge install
 
 If an unregistered app needs registration, it writes the assigned app ID to manifest.yml; preserve that identity thereafter. Select Jira and the development site at install. If a repository already exists, preserve its history and existing valid app ID. Do not run forge create over these source files.
 
-Forge CLI 16.2.0 is locally verified. `forge whoami` and `forge context` succeeded; context recognizes the app ID and confirms development deployment/installation. The owner authorized the Developer Terms/Privacy/conditional overage registration checkbox, while withholding authorization for paid use, overage and payment methods. The CLI cannot independently read the app's Developer Space association with the current token. The owner reports zero post-install app counters, but dashboard freshness and whole-space scope are unknown. The deployment/installation are complete; live Jira acceptance remains **BLOCKED** pending approval of the finite smoke budget/scope assumption or a timestamped whole-space snapshot. Never substitute synthetic fixtures for successful live verification.
+Forge CLI 16.2.0 is locally verified. `forge whoami` and `forge context` succeeded; context recognizes the app ID and confirms development deployment/installation. The CLI cannot independently read the app's Developer Space association with the current token. The attached patch's reported zero usage snapshot is not independently verified and predates this deployment; dashboard freshness and whole-space coverage are unknown. Live Jira acceptance remains **BLOCKED** because no authenticated browser operation occurred. Never substitute synthetic fixtures for successful live verification.
 
 ## Implemented source structure
 

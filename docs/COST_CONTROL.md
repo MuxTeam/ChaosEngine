@@ -1,5 +1,16 @@
 # Zero-cost and Forge resource control
 
+## Independent live judge-session cost checkpoint — 20 December 2026
+
+- Signed-in Developer Console inspection after the authorized development deployment and PLAT session confirmed one MuxTeam app, zero shared apps, 6.069 / 200000 GB-seconds displayed compute for December 1–20 (0.0030345% of the allowance); other resource rows displayed zero. Current and forecast space charges USD 0; Billing Console showed no payment method. Displayed zeros may be rounded.
+- Console explicitly reports usage data may be delayed by up to one hour; no exact completeness cutoff is exposed. These are displayed observations, not a precise post-smoke reconciliation or an attestation that all resources are zero. The direct-bridge candidate has no hosted function mapping or KVS/log calls; source-based projected increments for those dimensions are zero, separate from measurements. Jira REST limits still apply.
+- The legacy guard, consumed authorization ledger, $0 budget and 80% hard stop were not changed, reset or reused in this follow-up. No production deployment, app registration, payment changes or external installations. Production sharing/clean-site acceptance and remaining release gates are pending. See T-036 follow-up in VERIFICATION.md and PR #18; earlier observations below are historical.
+
+
+## Candidate no-metered-resolver judge profile — 20 December 2026
+
+Atlassian's [official optimisation guide](https://developer.atlassian.com/platform/forge/optimise-forge-costs/) documents that Custom UI processing is not subject to function invocation costs and [direct `requestJira`](https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/requestJira/) calls apply the current user's Jira permissions without invoking a backend function. The candidate removes the function/resolver module from its manifest, retains the undeletable legacy custom-entity schema, and does not call hosted storage, logging, LLM, SQL, Object Store or containers. Existing backend guard/ledger code is unchanged, inaccessible through this manifest; no counter fabricated. Session memory and CSV replace durable Forge history for this candidate only. Thus additional resource usage of the candidate's user operations is modeled as zero for the Forge function/KVS/log dimensions, not measured. Forge CLI confirms development 2.4.0 deployed at `2026-12-20T11:25:51.367Z` and the existing install current. This is not post-deploy usage evidence; patch-reported Console usage is not independently verified and has no completeness watermark. $0/80% policy is not relaxed.
+
 ## PR #17 runtime evidence and diagnostic checkpoint — 20 December 2026
 
 - The API evidence assessment is now enforced by the runtime parser for monitor schema 2. Require full current UTC month query, verified cutoff inside requested interval, separate observation time, complete quantified resource evidence, current-month timestamps and no charge/payment/paid-subscription violations. Schema 1 remains owner-console only, with current-month cutoff required. The parser trusts operator attestations; a nonempty provenance string is not independent verification. A no-record result or derived freshness estimate still cannot pass as complete.

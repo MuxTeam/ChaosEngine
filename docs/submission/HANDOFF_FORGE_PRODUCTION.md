@@ -1,5 +1,9 @@
 # Production handoff for the authorized Forge teammate
 
+## Current status — 20 December 2026
+
+PR #18 records limited live PLAT acceptance on the existing development 2.4.0 install and hosted CI 50635404833 PASS. This candidate is a direct current-user bridge with in-view session history; it does not satisfy P0 FR-002 server-side context validation or FR-067/068 durable history, and live permission-denial isolation plus downloaded CSV validation remain open. Console usage is delayed and lacks a precise completeness cutoff. The candidate's unused `storage:app` scope remains because lint requires `MAJOR_VERSION_RULE` approval to remove. Keep PR #18 draft and production/share blocked. Do not run legacy resolvers, reset the old ledger, reinstall, register, or add payment. The sections below are historical operating plans, not current status.
+
 ## Current guard status — 19 December 2026
 
 The existing development 2.3.0 PLAT app returned `RESOURCE_BUDGET_BLOCKED` from `getContext`; `listSnapshots` was not reached. The encrypted usage variable cannot be inspected through Forge CLI, and the public error does not distinguish parser rejection from reservation failure. A confirmed stale-lock defect is fixed locally: KVS TTL cleanup is asynchronous, so `FAIL_IF_EXISTS` may reject expired leases until cleanup; locks now use owner-conditional custom-entity transactions. Full local check passed 59 unit/integration and 6 browser tests plus lint/typecheck/audit/build/Forge compile. After adding the concurrency regression, unit tests pass 60/60 and lint/typecheck pass again; production source was unchanged. No redeploy/retry/reinstall or production deploy occurred; live cause verification and release gates remain blocked.

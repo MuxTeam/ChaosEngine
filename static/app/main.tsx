@@ -14,9 +14,8 @@ type ResolverFailure = Error & { code?: string };
 type HistoryTab = 'scenarios' | 'runs' | 'comparisons';
 
 async function request<T>(name: string, payload: Record<string, unknown> = {}): Promise<T> {
-  const { invoke } = await import('@forge/bridge');
-  const response = await invoke<Envelope<T>>(name, payload);
-  const envelope = ('body' in (response as object) ? (response as { body: Envelope<T> }).body : response) as Envelope<T>;
+  const { invoke } = await import('./transport.ts');
+  const envelope: Envelope<T> = await invoke<T>(name, payload);
   if (!envelope.ok) {
     const error = new Error(envelope.error.message) as ResolverFailure;
     error.code = envelope.error.code;
@@ -25,7 +24,7 @@ async function request<T>(name: string, payload: Record<string, unknown> = {}): 
   return envelope.data;
 }
 
-// The installation budget guard admits one reservation at a time.
+// Serialize user operations and their access checks; never poll.
 async function loadScenarioAnalysis(snapshotId: string, scenario: Scenario) {
   const payload = { snapshotId, scenario };
   const analysis = await request<RiskAnalysis>('analyzeStructuralRisk', payload);
@@ -93,6 +92,10 @@ function App() {
     try { await job(); }
     catch (reason) {
       const failure = reason instanceof Error ? reason as ResolverFailure : new Error('Operation failed') as ResolverFailure;
+      if (failure.code === 'ACCESS_DENIED' || failure.code === 'OPERATION_FAILED') {
+        setProjectKey(''); setSnapshot(null); setSnapshots([]); setScenarios([]); setRuns([]); setComparisons([]); setSavedScenario(null);
+        setPreview(null); setRisk(null); setRecommendations(null); setSelectedIssue(null); setTarget(''); clearResult(); setStep(1);
+      }
       setError(failure);
     } finally { setBusy(false); setBusyLabel(''); }
   }
@@ -301,7 +304,7 @@ function App() {
   const budgetBlocked = error?.code === 'RESOURCE_BUDGET_BLOCKED';
 
   return <main>
-    <header className="app-header"><div><h1>Chaos Engine</h1><p>Read-only Jira resilience analysis</p></div><div className="context-badge">{projectKey ? `Project ${projectKey}` : 'Project context unavailable'}{snapshot ? ` · ${snapshot.graph.issues.length} snapshot issues` : ''}</div></header>
+    <header className="app-header"><div><h1>Chaos Engine</h1><p>Read-only Jira resilience analysis · session-only history</p></div><div className="context-badge">{projectKey ? `Project ${projectKey}` : 'Project context unavailable'}{snapshot ? ` · ${snapshot.graph.issues.length} snapshot issues` : ''}</div></header>
     {error && <div className="error-banner" role="alert">
       <strong>{budgetBlocked ? 'Resource budget blocked' : error.code === 'ACCESS_DENIED' ? 'Permission denied' : 'Could not complete this operation'}</strong>
       <span>{budgetBlocked ? 'Pause until the project owner verifies resource usage. This operation will not retry automatically.' : error.message}</span>
@@ -312,7 +315,7 @@ function App() {
     {busy && <p className="busy" role="status" aria-live="polite">{busyLabel}…</p>}
 
     <section className="source-panel" aria-labelledby="source-title">
-      <div className="section-heading"><div><h2 id="source-title">1. Choose a Jira snapshot</h2><p>Each import creates a new immutable version; old snapshots and saved analyses remain separate.</p></div>{snapshot && <button className="danger-outline" type="button" disabled={busy} onClick={() => void deleteCurrentSnapshot()}>Delete snapshot</button>}</div>
+      <div className="section-heading"><div><h2 id="source-title">1. Choose a Jira snapshot</h2><p>Each import creates an immutable session snapshot. History is held only in this open page and cleared on reload or close; export CSV to keep results.</p></div>{snapshot && <button className="danger-outline" type="button" disabled={busy} onClick={() => void deleteCurrentSnapshot()}>Delete snapshot</button>}</div>
       <div className="source-grid">
         <label htmlFor="jql-input">Optional project-scoped JQL<input id="jql-input" value={jql} onChange={event => setJql(event.target.value)} maxLength={2000} placeholder="statusCategory != Done" aria-describedby="jql-help" /></label>
         <button type="button" disabled={busy} onClick={() => void importProject()}>Import / refresh project</button>
@@ -364,7 +367,7 @@ function App() {
 
       <div className="workspace-grid">
         <section className="history-panel" aria-labelledby="history-title">
-          <div className="section-heading"><div><h2 id="history-title">Saved history</h2><p>Records are private to the authorized user and snapshot.</p></div></div>
+          <div className="section-heading"><div><h2 id="history-title">Saved history</h2><p>Session records are private to this view and snapshot; they are not saved to Forge or Jira.</p></div></div>
           <div className="history-tabs" role="tablist" aria-label="Saved history types">
             {(['scenarios', 'runs', 'comparisons'] as const).map(tab => <button role="tab" type="button" id={`tab-${tab}`} aria-selected={historyTab === tab} aria-controls="history-content" key={tab} className={historyTab === tab ? 'tab-active' : 'tab'} onClick={() => setHistoryTab(tab)}>{tab[0]!.toUpperCase() + tab.slice(1)} ({tab === 'scenarios' ? scenarios.length : tab === 'runs' ? runs.length : comparisons.length})</button>)}
           </div>
