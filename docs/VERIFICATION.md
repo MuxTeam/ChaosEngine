@@ -1,5 +1,14 @@
 # Verification and acceptance plan
 
+## T-039 — private production installation (20 December 2026)
+
+- Starting from merged PR #20, main `fb3173bbf4c663523eb5760ead95b66aa0f7e8de`. No tests or deployment were repeated.
+- `forge install --environment production --site one-atlas-argz.atlassian.net --product Jira --confirm-scopes --non-interactive` completed successfully. CLI showed only `read:jira-work` as the install scope. Production install listing observed at `2026-12-20T15:23:48Z`: app version `2`, `Up-to-date`.
+- Development install listing still reports app version `2 (Latest)`, `Up-to-date`; no development install command was run. Production deployment remains 2.0.0 from T-038.
+- PLAT project page URL: `https://one-atlas-argz.atlassian.net/jira/software/projects/PLAT/apps/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9/c60985be-fbae-47fa-8743-efa0478f6fc9`. This is constructed using Forge's documented `/jira/{projectType}/projects/{projectKey}/apps/{appId}/{envId}` format, project type `software`, the existing app ID, and the production environment ID. URL construction is not evidence of a browser open or workflow acceptance.
+- Sharing remains disabled; no app page was opened and no Jira/API/storage operation was performed. CSV file contents and separate-user permission denial remain pending. No payment, permission change, registration, reinstall, ledger operation, or Devpost action occurred.
+- This install does not change the approved session-only judging scope: FR-002 and FR-067/068 remain PARTIAL. Keep the $0 budget and 80% hard stop.
+
 ## T-038 — merged judging release and production deployment (20 December 2026)
 
 - Session-only Codegeist scope is owner-approved and documented in [`JUDGING_RELEASE_SCOPE.md`](submission/JUDGING_RELEASE_SCOPE.md). Durable history and server-side context validation are deferred; original FR-002/FR-067/FR-068 remain PARTIAL.

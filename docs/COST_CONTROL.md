@@ -1,5 +1,11 @@
 # Zero-cost and Forge resource control
 
+## Private production installation record — 20 December 2026
+
+- Forge CLI installed the existing production app once on `one-atlas-argz.atlassian.net`; installed app listing reports version `2`, `Up-to-date`. The existing development install remains up to date and was not changed.
+- No app page was opened after installation and no production app workload ran. No post-install usage counters were fetched; no usage measurement or new charge status is asserted here. No payment method was added. Keep the $0 budget and 80% hard stop.
+- Sharing remains disabled pending private CSV-content and separate-user permission-isolation checks. See T-039 in `VERIFICATION.md`.
+
 ## Production deployment record — 20 December 2026
 
 - The existing app was deployed once to Forge production after merged PR #19 CI passed. Forge reported version `2.0.0`; the deployment list records success at `2026-12-20T15:07:58.445Z` (major version `2`). The required `MAJOR_VERSION_RULE` approval was acknowledged.

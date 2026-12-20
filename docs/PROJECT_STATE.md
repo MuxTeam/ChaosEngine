@@ -1,5 +1,13 @@
 # Project State
 
+## Private production installation checkpoint — 20 December 2026
+
+- PR #20 is merged; main is `fb3173bbf4c663523eb5760ead95b66aa0f7e8de`. Existing production deployment 2.0.0 is unchanged.
+- Forge CLI installed the existing production app on Jira `one-atlas-argz.atlassian.net`. Production install listing observed at `2026-12-20T15:23:48Z`: app version `2`, `Up-to-date`. The existing development install remains `2 (Latest)`, `Up-to-date`; it was not reinstalled.
+- Project-page browser URL for PLAT: `https://one-atlas-argz.atlassian.net/jira/software/projects/PLAT/apps/f89eb61b-1333-49c1-a8ab-9a5f8a5f5ec9/c60985be-fbae-47fa-8743-efa0478f6fc9` (Forge project-page URL pattern; not opened in this checkpoint).
+- Sharing remains disabled. No Jira permissions, app data, or ledger were changed. No production page was opened and no functional acceptance was performed. CSV download-content and separate-user permission-isolation checks remain pending.
+- No tests were repeated and no deployment was run. Preserve the $0 budget and 80% hard stop.
+
 ## Production deployment checkpoint — 20 December 2026
 
 - Main includes merged PR #19 at `05f42b1b43ea63f5b69cd9c43bbe208942a92823`; hosted CI run `50641535717` PASS. Existing Forge app identity is preserved.
