@@ -4,6 +4,7 @@
 
 - Added typed App Resource Usage evidence assessment preserving measured values, derived upper bounds, no-record results and freshness provenance. Empty KVS arrays and derived freshness lower bounds fail closed; verified, fresh cutoffs are required.
 - Added regressions for API evidence classification and freshness. Focused test command passed (65/65 repository tests discovered), typecheck and lint passed. Live deployment remains blocked by missing completeness cutoff, unquantified KVS values and unavailable private parser validation.
+- Pushed checkpoint `deb5000`; PR creation was blocked by GitHub integration HTTP 403. No hosted CI result is available.
 
 ## Unreleased — post-PR #15 usage preflight (19 December 2026)
 
