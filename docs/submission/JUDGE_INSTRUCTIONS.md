@@ -1,6 +1,6 @@
 # Test Chaos Engine in Jira Cloud
 
-**Live Jira functionality is UNVERIFIED.** These instructions describe the intended test. The reference numbers come from a synthetic demonstration. Please wait for a validated installation link and confirmed test availability before attempting installation.
+**Live Jira functionality is UNVERIFIED.** These instructions describe the intended test. The reference numbers come from a synthetic demonstration. Candidate judge mode retains history only in the open app page (maximum 8 hours); reload/close clears it. Export CSV before leaving. Please wait for a validated installation link and confirmed test availability before attempting installation.
 
 | Item | Details |
 |---|---|
@@ -8,7 +8,7 @@
 | Tested version and date | [PENDING production acceptance] |
 | Available testing window | [PENDING confirmation, include time zone] |
 | Help | [PENDING monitored MuxTeam email or Devpost contact URL] |
-| Video | [PENDING public YouTube URL] |
+| Video | https://youtu.be/jDe2005FhBg |
 
 ## Setup
 
@@ -32,7 +32,7 @@ Keep downloaded data private. There is no need to refresh or repeat the run. The
 
 ## Known limitations
 
-- **Resource budget blocked** or a generic operation error can appear when usage evidence is missing or stale, capacity is unavailable, or requests overlap. Stop there. Do not refresh or repeatedly retry. Contact MuxTeam at [PENDING monitored contact] with the step, time and time zone, and sanitized error heading. Never send credentials, account identifiers, private issue text or raw logs.
+- The historic development backend can show **Resource budget blocked**. The candidate session version calls Jira directly without a Forge resolver. An error or denied permission can still interrupt a session. Stop there. Do not refresh or repeatedly retry. Contact MuxTeam at [PENDING monitored contact] with the step, time and time zone, and sanitized error heading. Never send credentials, account identifiers, private issue text or raw logs.
 - If permission is denied, ask the test administrator to verify access. Do not broaden access to confidential projects. If the test data differs, use the dataset checklist before interpreting the numbers.
-- Reachability shows possible exposure. It cannot establish a delivery date or confirm a backup person’s capacity. Saved history depends on continued authorization and app storage availability.
+- Reachability shows possible exposure. It cannot establish a delivery date or confirm a backup person’s capacity. Session history depends on continued authorization and the page remaining open; it is never saved to hosted storage.
 - Installation, user permissions, Jira reads, saved history, export and the numerical comparison remain [UNVERIFIED on live Jira].

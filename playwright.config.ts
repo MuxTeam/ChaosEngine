@@ -13,10 +13,12 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: 'npm run dev:e2e',
-    url: 'http://127.0.0.1:4175',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  projects: [
+    { name: 'legacy-synthetic', testMatch: 'workflow.spec.ts' },
+    { name: 'judge-transport', testMatch: 'judge.spec.ts', use: { baseURL: 'http://127.0.0.1:4176' } },
+  ],
+  webServer: [
+    { command: 'npm run dev:e2e', url: 'http://127.0.0.1:4175', reuseExistingServer: !process.env.CI, timeout: 30_000 },
+    { command: 'npm run dev:e2e-judge', url: 'http://127.0.0.1:4176', reuseExistingServer: !process.env.CI, timeout: 30_000 },
+  ],
 });

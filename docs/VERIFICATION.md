@@ -1,5 +1,20 @@
 # Verification and acceptance plan
 
+## T-036 — Judge-session direct-bridge candidate (20 December 2026)
+
+- Base: merged `main` `a17c8c94451af7ee257d21d7bf1a47c0533efbdf`; hosted CI [50611059711](https://github.com/MuxTeam/ChaosEngine/actions/runs/50611059711) PASS. Local Windows, Node 26.13.1, Forge CLI 16.2.0. `npm.cmd run check` PASS: 75/75 unit/integration tests, 8/8 Playwright tests, lint, npm audit (0 findings), strict TypeScript, Vite production build and Forge TypeScript build. `forge.cmd lint --non-interactive` PASS. Browser tests use synthetic Jira HTTP responses; not live Jira acceptance.
+- Candidate module uses current-user Forge bridge `requestJira` directly; manifest has no function/resolver mapping. The UI imports the existing read-only Jira adapter and deterministic engine; the candidate UI path has no hosted KVS/logging calls. Session records exist only in open-view memory, with bounded history, reauthorization and CSV export; no durable Forge history.
+- CLI checks: `forge whoami` PASS; `forge deploy list --environment development` reports successful existing-app development deployment `2.4.0` at `2026-12-20T11:25:51.367Z`; the existing development installation remains current and was not reinstalled. Production deployment and installation lists are empty. No Jira request/resolver invocation, old-ledger access/reset/reuse, payment change, production sharing or installation-link check occurred.
+- The attached patch reports a Console observation at 20 Dec 10:33 UTC (5.4925 compute GB-seconds); no console/export was independently accessed in this turn. Do not use that report as verified current usage or freshness evidence. The candidate's source-based Forge-meter projection is zero for function/KVS/log dimensions because it uses Custom UI/direct bridge calls and has no function mapping or KVS/log calls. This is not a measured usage result; Jira request rate limits still apply.
+- Remaining blockers: authenticated browser access is unavailable here to perform actual Jira PLAT acceptance, so live import, permission revalidation and end-to-end results remain unverified. Durable Forge history and server-side context validation are absent from this candidate (FR-002, FR-067/068 PARTIAL). Do not deploy production, enable sharing or provide an installation link based on mocked tests alone. The $0 budget and 80% stop remain unchanged.
+
+### Development deployment evidence
+
+- Existing registered app only; one authorized development deployment of version `2.4.0` succeeded via Forge CLI. Deployment timestamp returned by CLI: `2026-12-20T11:25:51.367Z`. The pre-existing development installation remains current. No install operation, production deploy, browser page open or Jira API call was made in this checkpoint.
+- This deployment records no measured post-deploy usage. The candidate manifest removes backend function mapping and the candidate UI path has no KVS/log calls, which is a source-based projection for those metered dimensions only. It is not whole-space usage evidence or proof of actual zero consumption. No sharing/link has been enabled or verified.
+
+| T-036 | NFR-013 / FR-002 / FR-067 / FR-068 | Direct Jira bridge, bounded session transport, authorization rechecks, no metered backend resources, persistence limitation and live acceptance | Local checks and development deploy PASS; live Jira and production gates BLOCKED. |
+
 ## PR #17 source inspection and runtime usage validation — 20 December 2026
 
 - Starting point: branch `dev/platform-engine/usage-evidence-validation` at `9284917`, matching open draft PR #17, based on merged `main` `d4526f6`. An untracked patch file already present in the workspace was preserved; its tracked changes were applied after review. No claim is made that the failing cases were reproduced before the patch.

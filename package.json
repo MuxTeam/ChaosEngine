@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "dev:e2e": "vite --mode e2e --host 127.0.0.1 --port 4175",
+    "dev:e2e-judge": "vite --mode e2e-judge --host 127.0.0.1 --port 4176",
     "build": "tsc --noEmit && vite build",
     "build:forge": "tsc -p tsconfig.forge.json",
     "typecheck": "tsc --noEmit",

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — direct Jira judge-session candidate (20 December 2026)
+
+- Reused Jira adapter and engine from the existing app; removed deployed function mapping from the candidate manifest and connected the Forge UI bridge directly to user-scoped Jira.
+- Added isolated, bounded, in-view session history with reauthorization, idempotency and CSV. Explicitly disclose no durable cloud history; existing backend code/guard and legacy custom entity remain unchanged.
+- Added four focused tests and two browser tests at the Jira REST boundary. `npm.cmd run check` passes 75/75 unit/integration and 8/8 Playwright tests, audit and builds; Forge lint and base hosted CI `50611059711` pass. Deployed existing app version 2.4.0 to development once; no Jira request, live resolver call, reinstall or billing change. Live acceptance remains unverified.
+
 ## Unreleased — PR #17 runtime usage guard and history-read corrections (20 December 2026)
 
 - Tightened full-month API evidence scope, cutoff bounds and UTC rollover; integrated API evidence in the runtime monitor parser with non-understatement enforcement.

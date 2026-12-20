@@ -1,4 +1,9 @@
 # Resolver and domain contracts
+
+## Judge-session candidate transport (20 December 2026)
+
+The UI sends existing operation names and payloads to a local TypeScript session transport with the same envelope, rather than to Forge `invoke`. The current view context selects a project; all Jira access checks and paginated reads use the official frontend `requestJira` API with current-user permissions. Only project GET and read-only JQL POST are allowed. Session snapshots and their records are isolated to one active view/identity/project and bounded to eight hours; data clears on reload/close, scope change, failure, or the next request after logical expiry. Record IDs are request-idempotent and history is not cross-session durable. CSV remains explicit. The legacy backend resolver contract below is unchanged but not mapped by this candidate manifest; legacy development smoke and cloud persistence are unverified.
+
 Version 0.1.0 — implemented handoff through persistence productization; proposed target
 
 ## Phase 0 handoff — implemented interface
