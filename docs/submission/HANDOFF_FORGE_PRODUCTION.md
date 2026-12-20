@@ -2,7 +2,7 @@
 
 ## Current status — 20 December 2026
 
-PR #18 records limited live PLAT acceptance on the existing development 2.4.0 install and hosted CI 50635404833 PASS. This candidate is a direct current-user bridge with in-view session history; it does not satisfy P0 FR-002 server-side context validation or FR-067/068 durable history, and live permission-denial isolation plus downloaded CSV validation remain open. Console usage is delayed and lacks a precise completeness cutoff. The candidate's unused `storage:app` scope remains because lint requires `MAJOR_VERSION_RULE` approval to remove. Keep PR #18 draft and production/share blocked. Do not run legacy resolvers, reset the old ledger, reinstall, register, or add payment. The sections below are historical operating plans, not current status.
+PR #18 merged at `8963e83`; hosted CI 50638329496 passes. The owner approved a session-only Codegeist profile while deferring (not completing) original FR-002 and FR-067/068. T-036 records live PLAT acceptance. The owner moved actual CSV-file and separate-user permission-denial checks to a private production test stage before public sharing. Official pricing/source review finds no billable Forge operation in the active bridge/UI path; Console usage is delayed and has no exact cutoff. One production deployment is authorized only after release CI/build, read-only security, and source-based $0/80% metered-exposure gates pass. Do not enable sharing. Do not run legacy resolvers, reset the old ledger, reinstall development, register, add payment, or submit to Devpost.
 
 ## Current guard status — 19 December 2026
 

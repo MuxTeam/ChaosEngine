@@ -3,6 +3,8 @@
 
 **Development 2.4.0 live acceptance: partial PASS (20 December 2026).** On the existing authorized PLAT site, project import, issue-delay and owner-outage runs, a hypothetical recovery comparison and saved-run reopening were verified. CSV export success was displayed; the downloaded file was not independently verified. Production and external installation are not yet verified. These instructions describe the intended judge test. The reference numbers come from a synthetic demonstration. Candidate judge mode retains history only in the open app page (maximum 8 hours); reload/close clears it. Export CSV before leaving. Please wait for a validated installation link and confirmed test availability before attempting installation.
 
+The owner-approved session-only Codegeist judging scope is documented in [JUDGING_RELEASE_SCOPE.md](JUDGING_RELEASE_SCOPE.md); it does not represent full P0 acceptance.
+
 
 | Item | Details |
 |---|---|
