@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — private production installation (20 December 2026)
+
+- Installed the existing production app privately on the authorized Jira site. Forge lists production version 2 as up to date; the existing development install remains up to date and untouched.
+- Recorded the PLAT project-page URL for browser acceptance. No page was opened, sharing remains disabled, and CSV-content and separate-user permission-isolation checks remain pending.
+
 ## Unreleased — private production judge deployment (20 December 2026)
 
 - Deployed the existing app to Forge production once after PR #19 merged and CI passed. Forge reported version 2.0.0; deployment list records success at `2026-12-20T15:07:58.445Z`.
