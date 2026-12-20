@@ -1,5 +1,11 @@
 # Zero-cost and Forge resource control
 
+## Production deployment record — 20 December 2026
+
+- The existing app was deployed once to Forge production after merged PR #19 CI passed. Forge reported version `2.0.0`; the deployment list records success at `2026-12-20T15:07:58.445Z` (major version `2`). The required `MAJOR_VERSION_RULE` approval was acknowledged.
+- No production installation, sharing, app execution, Jira request, resolver, or storage operation followed the deploy. No post-deploy usage counters were collected; earlier delayed Console observations are not presented as a new measurement.
+- The direct-bridge judging profile has no Forge-metered app operation path according to source review. This derived exposure does not replace usage monitoring. Keep the $0 budget and 80% hard stop; private CSV and separate-user permission checks remain required before public sharing.
+
 ## Approved session-only Codegeist profile: metered exposure review — 20 December 2026
 
 **Official pricing reviewed on 20 December 2026:** [Forge platform pricing](https://developer.atlassian.com/platform/forge/forge-platform-pricing/) lists monthly per-app allowances of 200,000 function GB-seconds, 0.1 GB KVS reads, 0.1 GB KVS writes, and 1 GB log writes; SQL allowances are 1 compute hour, 100,000 requests, and 730 GB-hours of storage; Object Store is 5,000 requests. LLM and Containers have no free allowance. [Forge cost optimization](https://developer.atlassian.com/platform/forge/optimise-forge-costs/) says Forge UI modules are free and direct `requestJira()` calls from Custom UI do not invoke a backend function.

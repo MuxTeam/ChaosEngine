@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — private production judge deployment (20 December 2026)
+
+- Deployed the existing app to Forge production once after PR #19 merged and CI passed. Forge reported version 2.0.0; deployment list records success at `2026-12-20T15:07:58.445Z`.
+- No production installation or sharing was enabled. CSV file integrity and separate-user permission denial remain pending private acceptance; no production functionality is claimed. FR-002 and FR-067/068 remain PARTIAL under the approved session-only judging scope.
+
 ## Unreleased — approved Codegeist judging profile (20 December 2026)
 
 - Documented the owner-approved session-only judging scope separately from original full-product P0 requirements. Durable history and server-side project-context validation are deferred, not marked complete.

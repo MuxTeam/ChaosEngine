@@ -1,5 +1,9 @@
 # Release management policy
 
+## Production deployment checkpoint — 20 December 2026
+
+The existing app is deployed to Forge production as version `2.0.0` at `2026-12-20T15:07:58.445Z`; production is not installed or shared. PR #19 merge CI 50641535717 passes. The approved judging scope defers FR-002 and FR-067/068, which remain PARTIAL. Private production checks for downloaded CSV contents and separate-user permission isolation must pass before enabling sharing. Preserve the $0 budget and 80% hard stop.
+
 ## Versioning and gates
 
 Use Semantic Versioning. Each release is tied to one immutable verified source commit, release tag and versioned package/build identity. Never reuse a tag or silently overwrite an existing release. Distinguish planning document revisions, local builds, development deployments, staging, release candidates and production releases.

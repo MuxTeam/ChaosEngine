@@ -1,5 +1,16 @@
 # Project State
 
+## Production deployment checkpoint — 20 December 2026
+
+- Main includes merged PR #19 at `05f42b1b43ea63f5b69cd9c43bbe208942a92823`; hosted CI run `50641535717` PASS. Existing Forge app identity is preserved.
+- The existing app was deployed once to Forge production. Forge CLI reported app version `2.0.0`; the production deployment list records `Success`, major version `2`, timestamp `2026-12-20T15:07:58.445Z`.
+- Production is not installed on a Jira site and sharing was not enabled. No production page was opened and no production Jira, resolver, storage, or usage operation was run. Private CSV-file and separate-user permission-denial checks remain pending before public sharing.
+- Owner-approved Codegeist scope remains session-only. Durable history and server-side context validation are deferred; FR-002 and FR-067/068 remain PARTIAL. Development 2.4.0 and T-036 live PLAT evidence are unchanged; downloaded CSV and separate-user live denial remain unverified.
+- The release build and Forge lint passed before deployment; `MAJOR_VERSION_RULE` was acknowledged. No full regression suite was repeated; merged CI is the current automated test evidence. The $0 budget and 80% hard stop remain.
+- No post-deployment Console usage snapshot was taken; no precise usage cutoff is asserted. Earlier Console values retain their freshness limitations. The current UI/Jira bridge path has source-derived zero Forge-metered exposure because no app runtime was exercised after deployment.
+
+This status supersedes the earlier judge-session preflight notes below.
+
 ## Live judge-session checkpoint — 20 December 2026
 
 - Main is merged PR #18 at `8963e83`. The owner now explicitly approves a session-only Codegeist judging scope and defers durable history/server-side project-context validation until after the hackathon. This does not change or complete original FR-002/067/068; they remain PARTIAL. See `docs/submission/JUDGING_RELEASE_SCOPE.md`.
