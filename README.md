@@ -1,12 +1,12 @@
 # Chaos Engine
 
-> **Current release gate (19 December 2026): BLOCKED.** PR #15 is merged to `main` at `1ffc1b1`, with hosted CI run `50531671303` passing. The owner reports development remains at 2.3.0; staging and production are undeployed. The earlier `getContext` failure remains historically unverified. Owner-reported Console evidence shows 4.0955/200000 GB-seconds, but KVS/log precision and metric cutoff are unresolved; the encrypted runtime usage monitor cannot be parsed offline. No additional deployment or live resolver call was made. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
+> **Current release gate (20 December 2026): BLOCKED.** Draft PR #17 adds runtime API evidence validation, safe diagnostic categories and single-read snapshot history. Local `npm.cmd run check` (71 unit/integration tests, 6 Playwright tests, audit, typecheck and builds) and Forge lint pass. The historical development rejection and live cost evidence remain unverified. The latest supplied API measurements are 4.532500 GB-seconds compute and 0.000005 GB logs; KVS arrays are empty, and the response has no exact completeness cutoff. The old encrypted runtime configuration is still unavailable for offline validation. No new deploy or live resolver call was made. See `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
 
 **Atlassian Forge hackathon project — organizational resilience simulation for Jira Cloud**
 
 Chaos Engine simulates hypothetical disruption to work, identifies cascades across dependencies, and measures the improvement of recovery options. It uses real Jira project data, not a generic chatbot or real fault injection.
 
-> Status: v0.1.0 **Production readiness blocked**. Forge development 2.3.0 is installed on the authorized Jira site; production and staging are not deployed or installed. The configured usage monitor is encrypted and Forge CLI hides its value, so it cannot be independently parsed offline. The runtime result does not distinguish monitor validation from reservation errors. The stale-lock defect is fixed locally but not deployed. Live acceptance and aggregate multi-installation enforcement remain unresolved; see `docs/COST_CONTROL.md`.
+> Status: v0.1.0 **Production readiness blocked**. Forge development 2.3.0 is installed on the authorized Jira site; production and staging are not deployed or installed. The configured usage monitor is encrypted and Forge CLI hides its value, so it cannot be independently parsed offline. The deployed 2.3.0 runtime result does not distinguish monitor validation from reservation errors; the PR #17 local changes add safe diagnostics. The stale-lock defect is fixed locally but not deployed. Live acceptance and aggregate multi-installation enforcement remain unresolved; see `docs/COST_CONTROL.md`.
 
 ## What the MVP does
 

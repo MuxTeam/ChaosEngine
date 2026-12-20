@@ -305,6 +305,7 @@ function App() {
     {error && <div className="error-banner" role="alert">
       <strong>{budgetBlocked ? 'Resource budget blocked' : error.code === 'ACCESS_DENIED' ? 'Permission denied' : 'Could not complete this operation'}</strong>
       <span>{budgetBlocked ? 'Pause until the project owner verifies resource usage. This operation will not retry automatically.' : error.message}</span>
+      {budgetBlocked && <span>{error.message}</span>}
       {error.code === 'ACCESS_DENIED' && <span>Ask a Jira project administrator to confirm your current issue access, then import a fresh snapshot.</span>}
     </div>}
     {notice && <p className="notice" role="status">{notice}</p>}

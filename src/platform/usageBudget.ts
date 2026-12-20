@@ -36,9 +36,7 @@ export type ResourceTotals = {
   logWriteGb: number;
 };
 
-export type UsageMonitorSnapshot = {
-  schemaVersion: 1;
-  source: 'owner-reported-developer-console';
+type UsageMonitorFields = {
   observedAt: string;
   /** Latest timestamp the Developer Console metrics include; distinct from the viewing time. */
   dataThrough: string;
@@ -50,6 +48,12 @@ export type UsageMonitorSnapshot = {
   paymentMethodAdded: false;
   currentAppUsage: ResourceTotals;
 };
+
+/** The owner supplies the configuration. API-derived figures must retain their evidence/provenance. */
+export type UsageMonitorSnapshot = UsageMonitorFields & (
+  | { schemaVersion: 1; source: 'owner-reported-developer-console' }
+  | { schemaVersion: 2; source: 'atlassian-app-resource-usage-api'; evidence: AppResourceUsageEvidence }
+);
 
 /** Evidence returned by a usage provider. A reported number and a no-record response are distinct. */
 export type UsageEvidenceValue =
@@ -84,7 +88,9 @@ type UsageLedger = {
 
 const ZERO = (): ResourceTotals => ({ functionGbSeconds: 0, kvsReadGb: 0, kvsWriteGb: 0, logWriteGb: 0 });
 const resourceKeys = Object.keys(RESOURCE_ALLOWANCES) as (keyof ResourceTotals)[];
-const budgetBlocked = () => new DomainError('RESOURCE_BUDGET_BLOCKED', 'Resource budget unavailable; pause and verify current usage');
+// Static categories only: never expose the monitor JSON, counters, tokens or KVS error details.
+const budgetBlocked = (reason = 'SMOKE_RESERVATION_BLOCKED') =>
+  new DomainError('RESOURCE_BUDGET_BLOCKED', `Resource budget unavailable (${reason}); pause and verify current usage`);
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -117,10 +123,13 @@ export function assessAppResourceUsageEvidence(evidence: unknown, now = Date.now
   const observedAt = parseUtcTimestamp(evidence.observedAt);
   const queryStart = parseUtcTimestamp(evidence.queryStart);
   const queryEnd = parseUtcTimestamp(evidence.queryEnd);
+  const period = new Date(now).toISOString().slice(0, 7);
+  const monthStart = Date.parse(`${period}-01T00:00:00.000Z`);
   if (evidence.source !== 'atlassian-app-resource-usage-api' || observedAt === undefined || observedAt > now ||
       queryStart === undefined || queryEnd === undefined || queryEnd > observedAt || queryStart > queryEnd ||
-      queryStart < Date.parse(`${new Date(now).toISOString().slice(0, 7)}-01T00:00:00.000Z`) ||
-      evidence.period !== new Date(now).toISOString().slice(0, 7)) reasons.push('invalid-or-out-of-period-scope');
+      queryStart !== monthStart ||
+      evidence.period !== period) reasons.push('invalid-or-out-of-period-scope');
+  if (observedAt !== undefined && now - observedAt > MAX_MONITOR_AGE_MS) reasons.push('evidence-observation-stale');
   if (!isObject(evidence.values)) reasons.push('resource-values-missing');
   else for (const key of resourceKeys) {
     const value = evidence.values[key];
@@ -136,7 +145,8 @@ export function assessAppResourceUsageEvidence(evidence: unknown, now = Date.now
   if (!isObject(coverage)) reasons.push('freshness-completeness-unknown');
   else if (coverage.kind === 'verified-data-through') {
     const through = parseUtcTimestamp(coverage.dataThrough);
-    if (through === undefined || observedAt === undefined || through > observedAt || now - through > MAX_MONITOR_AGE_MS ||
+    if (through === undefined || observedAt === undefined || through > observedAt || queryStart === undefined || queryEnd === undefined ||
+        through < queryStart || through > queryEnd || now - through > MAX_MONITOR_AGE_MS ||
         typeof coverage.verification !== 'string' || !coverage.verification.trim()) reasons.push('verified-freshness-cutoff-unavailable');
     else dataThrough = coverage.dataThrough as string;
   } else if (coverage.kind === 'derived-lower-bound') {
@@ -151,19 +161,40 @@ export function assessAppResourceUsageEvidence(evidence: unknown, now = Date.now
 }
 
 export function parseUsageMonitor(raw: string | undefined, now = Date.now()): UsageMonitorSnapshot {
-  if (!raw || raw.length > 2_000) throw budgetBlocked();
+  if (!raw) throw budgetBlocked('MONITOR_MISSING');
+  if (raw.length > 2_000) throw budgetBlocked('MONITOR_INVALID');
   let input: unknown;
-  try { input = JSON.parse(raw); } catch { throw budgetBlocked(); }
-  if (!isObject(input) || input.schemaVersion !== 1 || input.source !== 'owner-reported-developer-console' ||
+  try { input = JSON.parse(raw); } catch { throw budgetBlocked('MONITOR_INVALID'); }
+  if (!isObject(input) ||
+      !((input.schemaVersion === 1 && input.source === 'owner-reported-developer-console') ||
+        (input.schemaVersion === 2 && input.source === 'atlassian-app-resource-usage-api')) ||
       input.allAppsReviewed !== true || input.currentChargesUsd !== 0 || input.forecastChargesUsd !== 0 ||
       input.paidSubscriptions !== 0 || input.paymentMethodAdded !== false || !validTotals(input.currentAppUsage) ||
       typeof input.period !== 'string' || !/^\d{4}-\d{2}$/.test(input.period) ||
-      input.period !== new Date(now).toISOString().slice(0, 7) || typeof input.observedAt !== 'string' ||
-      typeof input.dataThrough !== 'string') throw budgetBlocked();
+      typeof input.observedAt !== 'string' ||
+      typeof input.dataThrough !== 'string') throw budgetBlocked('MONITOR_INVALID');
+  const period = new Date(now).toISOString().slice(0, 7);
+  if (input.period !== period) throw budgetBlocked('MONITOR_PERIOD_MISMATCH');
+  const monthStart = Date.parse(`${period}-01T00:00:00.000Z`);
   const observedAt = parseUtcTimestamp(input.observedAt);
   const dataThrough = parseUtcTimestamp(input.dataThrough);
-  if (observedAt === undefined || dataThrough === undefined || observedAt > now || dataThrough > observedAt ||
-      now - observedAt > MAX_MONITOR_AGE_MS || now - dataThrough > MAX_MONITOR_AGE_MS) throw budgetBlocked();
+  if (observedAt === undefined || dataThrough === undefined || observedAt > now || dataThrough > observedAt) {
+    throw budgetBlocked('MONITOR_TIMESTAMP_INVALID');
+  }
+  if (dataThrough < monthStart) throw budgetBlocked('MONITOR_PERIOD_MISMATCH');
+  if (now - observedAt > MAX_MONITOR_AGE_MS || now - dataThrough > MAX_MONITOR_AGE_MS) throw budgetBlocked('MONITOR_STALE');
+  if (input.schemaVersion === 2) {
+    const evidence = input.evidence;
+    const assessment = assessAppResourceUsageEvidence(evidence, now);
+    if (assessment.status !== 'resource-evidence-complete' || !isObject(evidence) ||
+        evidence.period !== input.period || parseUtcTimestamp(evidence.observedAt) !== observedAt ||
+        parseUtcTimestamp(assessment.dataThrough) !== dataThrough) throw budgetBlocked('API_EVIDENCE_INCOMPLETE');
+    // A derived bound may be larger than a measurement, but neither may be understated.
+    const claimedUsage = input.currentAppUsage;
+    if (resourceKeys.some(key => claimedUsage[key] < (assessment.measured[key] ?? assessment.derivedUpperBounds[key] ?? Infinity))) {
+      throw budgetBlocked('API_EVIDENCE_UNDERSTATED');
+    }
+  }
   return input as unknown as UsageMonitorSnapshot;
 }
 
@@ -203,25 +234,28 @@ export async function reserveResolverUsage(
   const token = randomUUID();
   const leaseUntil = now + LOCK_TTL_SECONDS * 1000;
   let acquired = false;
+  let failureStage = 'LEASE_ACQUISITION_FAILED';
   try {
     acquired = await store.acquireLease(lockKey, token, leaseUntil, LOCK_TTL_SECONDS);
-    if (!acquired) throw budgetBlocked();
+    if (!acquired) throw budgetBlocked('LEASE_UNAVAILABLE');
+    failureStage = 'LEDGER_READ_FAILED';
     const existing = await store.get<unknown>(ledgerKey);
     let ledger: UsageLedger;
     if (existing === undefined) ledger = { schemaVersion: 1, period: month, baseline: monitor.currentAppUsage, reserved: ZERO() };
     else {
-      if (!validLedger(existing) || existing.period > month) throw budgetBlocked();
+      if (!validLedger(existing) || existing.period > month) throw budgetBlocked('LEDGER_INVALID');
       if (existing.period < month) ledger = { schemaVersion: 1, period: month, baseline: monitor.currentAppUsage, reserved: ZERO() };
       else {
         ledger = { ...existing, baseline: max(existing.baseline, monitor.currentAppUsage) };
       }
     }
     const projected = add(ledger.reserved, OPERATION_UPPER_BOUND);
-    if (!withinStopCeilings(ledger.baseline, projected)) throw budgetBlocked();
+    if (!withinStopCeilings(ledger.baseline, projected)) throw budgetBlocked('STOP_CEILING_REACHED');
+    failureStage = 'LEDGER_RESERVATION_FAILED';
     await store.transact([{ kind: 'set', key: ledgerKey, value: { ...ledger, reserved: projected }, ttlSeconds: LEDGER_TTL_SECONDS }], { key: lockKey, token });
   } catch (error) {
     if (error instanceof DomainError && error.code === 'RESOURCE_BUDGET_BLOCKED') throw error;
-    throw budgetBlocked();
+    throw budgetBlocked(failureStage);
   } finally {
     if (acquired) {
       try { await store.releaseLease(lockKey, token); }

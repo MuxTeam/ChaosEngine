@@ -1,5 +1,16 @@
 # Verification and acceptance plan
 
+## PR #17 source inspection and runtime usage validation — 20 December 2026
+
+- Starting point: branch `dev/platform-engine/usage-evidence-validation` at `9284917`, matching open draft PR #17, based on merged `main` `d4526f6`. An untracked patch file already present in the workspace was preserved; its tracked changes were applied after review. No claim is made that the failing cases were reproduced before the patch.
+- T-035 / NFR-013: require month-to-date query start and cutoff within the requested range and current UTC billing period. API monitor schema 2 runs the evidence assessor inside the real runtime parser and rechecks it before reservations; claimed totals cannot be less than the measurements or conservative resource bounds. Schema 1 still requires the owner-console evidence and strict current-month freshness. These are structural checks of operator-supplied evidence, not independent provider attestation.
+- Static failure categories separate missing/invalid/stale/period-mismatched monitor, API evidence rejection, lease acquisition/contention, ledger read/validation/reservation and the stop ceiling. Existing error envelope/code is unchanged; UI displays the safe message, never raw monitor or KVS error details. The offline candidate validator uses the actual parser and two-call baseline projection without contacting Forge or displaying its input.
+- Snapshot history now verifies access to each returned immutable record already loaded for listing, avoiding the second KVS fetch (up to ten 180 KB values per history list). Pagination and project/issue authorization are preserved; no quota or storage limits raised.
+- Local verification (Windows, Node 26.13.1, Forge CLI 16.2.0): `npm.cmd run check` PASS (lint; 71/71 unit/integration tests; 6/6 Playwright tests; npm audit 0 findings; strict TypeScript; Vite production build; Forge TypeScript build). `forge.cmd lint --non-interactive` PASS with no issues. The compiled Forge handler initialization regression passed within the test suite. No live acceptance is claimed.
+- Live state remains BLOCKED: no provider completeness cutoff, finite KVS resource bounds or access to the old configured encrypted plaintext. No new API measurement, deployment, reinstall, live resolver, Jira or KVS operation; historical 2.3.0 rejection remains unverified. No change to the old smoke ledger or authorization, $0 budget, 80% ceiling or per-resolver reservation amounts.
+
+| T-035 | NFR-013 | Full-month evidence scope, runtime API provenance and headroom, rollover rejection, safe diagnostic messages and single-read authorized history | PASS locally; live preflight BLOCKED; hosted CI for this push pending. |
+
 ## API usage evidence validation — 20 December 2026
 
 - Input provenance: owner supplied official App Resource Usage API results from authenticated GraphQL Explorer, obtained 19 December 2026; query range December 1–19, page 0, all app environments. No exact observation clock time or completeness timestamp was supplied or returned.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — PR #17 runtime usage guard and history-read corrections (20 December 2026)
+
+- Tightened full-month API evidence scope, cutoff bounds and UTC rollover; integrated API evidence in the runtime monitor parser with non-understatement enforcement.
+- Distinguished safe monitor/reservation failure categories, displayed them in the blocked UI, and added a private offline candidate validator. No new authorization, provider claim or live operation.
+- Removed duplicate snapshot reads, preserving access control and pagination. Added six regression tests; `npm.cmd run check` passes all local gates and Forge lint passes. Live release remains blocked.
+
 ## Unreleased — usage evidence validation (20 December 2026)
 
 - Added typed App Resource Usage evidence assessment preserving measured values, derived upper bounds, no-record results and freshness provenance. Empty KVS arrays and derived freshness lower bounds fail closed; verified, fresh cutoffs are required.

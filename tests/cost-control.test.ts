@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { assessAppResourceUsageEvidence, parseUsageMonitor, phase5BSmokeAuthorization, reservePhase5BSmokeUsage, reserveResolverUsage, resolverUsageUpperBound, withinStopCeilings } from '../src/platform/usageBudget.ts';
 import type { SnapshotStore, StorageOperation } from '../src/storage/snapshot.ts';
 
@@ -233,4 +234,108 @@ test('smoke authorization fails closed on malformed ledger or contended lock', a
   const contended = new Map<string, unknown>([['resource-budget:v1:smoke-lock', { token: 'held' }]]);
   await assert.rejects(reservePhase5BSmokeUsage(memoryStore(contended), 'getContext', phase5BSmokeAuthorization), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.equal(contended.has('resource-budget:v1:smoke-ledger'), false);
+});
+
+test('usage evidence covers the full billing month and the verified cutoff stays inside the query', () => {
+  const evidence = {
+    source: 'atlassian-app-resource-usage-api',
+    observedAt: new Date(now).toISOString(),
+    queryStart: '2026-12-01T00:00:00Z',
+    queryEnd: '2026-12-17T09:00:00Z',
+    period: '2026-12',
+    values: Object.fromEntries(Object.keys(totals).map(key => [key, { kind: 'measured', value: 0 }])),
+    coverage: { kind: 'verified-data-through', dataThrough: '2026-12-17T09:00:00Z', verification: 'synthetic test evidence' },
+  };
+  assert.equal(assessAppResourceUsageEvidence(evidence, now).status, 'resource-evidence-complete');
+  for (const invalid of [
+    { ...evidence, queryStart: '2026-12-16T00:00:00Z' },
+    { ...evidence, coverage: { ...evidence.coverage, dataThrough: '2026-12-17T09:00:01Z' } },
+    { ...evidence, coverage: { ...evidence.coverage, dataThrough: '2026-11-30T23:59:59Z' } },
+  ]) {
+    const assessment = assessAppResourceUsageEvidence(invalid, now);
+    assert.equal(assessment.status, 'blocked');
+    if (assessment.status === 'blocked') assert.ok(assessment.reasons.length > 0);
+  }
+});
+
+test('a previous month cutoff cannot unlock a fresh ledger after UTC rollover', async () => {
+  const january = Date.parse('2027-01-01T00:01:00Z');
+  const raw = monitor({ period: '2027-01', observedAt: '2027-01-01T00:00:30Z', dataThrough: '2026-12-31T23:59:00Z' });
+  assert.throws(() => parseUsageMonitor(raw, january), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  const data = new Map<string, unknown>();
+  await assert.rejects(reserveResolverUsage(memoryStore(data), JSON.parse(raw), january), { code: 'RESOURCE_BUDGET_BLOCKED' });
+  assert.equal(data.size, 0);
+});
+
+test('budget rejection categories distinguish parser, lease, ledger and reservation failures safely', async () => {
+  assert.throws(() => parseUsageMonitor(undefined, now), { code: 'RESOURCE_BUDGET_BLOCKED', message: /MONITOR_MISSING/ });
+  assert.throws(() => parseUsageMonitor('{secret-example', now), { code: 'RESOURCE_BUDGET_BLOCKED', message: /MONITOR_INVALID/ });
+  assert.throws(() => parseUsageMonitor(monitor({ observedAt: '2026-12-15T00:00:00Z', dataThrough: '2026-12-15T00:00:00Z' }), now), { message: /MONITOR_STALE/ });
+  const parsed = parseUsageMonitor(monitor(), now);
+  const failedLease = { ...memoryStore(), acquireLease: async () => { throw new Error('private storage detail'); } };
+  const failedRead = { ...memoryStore(), get: async () => { throw new Error('private storage detail'); } };
+  const failedWrite = { ...memoryStore(), transact: async () => { throw new Error('private storage detail'); } };
+  for (const [store, category] of [
+    [failedLease, 'LEASE_ACQUISITION_FAILED'],
+    [failedRead, 'LEDGER_READ_FAILED'],
+    [failedWrite, 'LEDGER_RESERVATION_FAILED'],
+  ] as const) {
+    await assert.rejects(reserveResolverUsage(store, parsed, now), error => {
+      assert.match(String(error), new RegExp(category));
+      assert.doesNotMatch(String(error), /private storage detail/);
+      return true;
+    });
+  }
+  await assert.rejects(reserveResolverUsage(memoryStore(), parseUsageMonitor(monitor({ currentAppUsage: { ...totals, kvsReadGb: 0.079 } }), now), now), { message: /STOP_CEILING_REACHED/ });
+});
+
+test('offline monitor validator never echoes candidate JSON and checks two-call baseline headroom', () => {
+  const observedAt = new Date().toISOString();
+  const run = (input: string) => spawnSync(process.execPath, ['scripts/validate-usage-monitor.ts'], { input, encoding: 'utf8' });
+  const candidate = { observedAt, dataThrough: observedAt, period: observedAt.slice(0, 7), privateMarker: 'do-not-echo-monitor' };
+  const valid = run(monitor(candidate));
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.match(valid.stdout, /candidate parser and two-call baseline projection only/);
+  const blocked = run(monitor({ ...candidate, currentAppUsage: { ...totals, kvsReadGb: 0.077 } }));
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /STOP_CEILING_REACHED/);
+  assert.doesNotMatch(valid.stdout + valid.stderr + blocked.stdout + blocked.stderr, /do-not-echo-monitor/);
+});
+
+test('API monitor configuration enforces evidence in the runtime parser and reservation path', async () => {
+  const observedAt = new Date(now).toISOString();
+  const evidence = {
+    source: 'atlassian-app-resource-usage-api',
+    period: '2026-12',
+    observedAt,
+    queryStart: '2026-12-01T00:00:00Z',
+    queryEnd: observedAt,
+    values: {
+      functionGbSeconds: { kind: 'measured', value: 4.5325 },
+      kvsReadGb: { kind: 'derived-upper-bound', value: 0.001, basis: 'synthetic test bound' },
+      kvsWriteGb: { kind: 'measured', value: 0 },
+      logWriteGb: { kind: 'measured', value: 0.000005 },
+    },
+    coverage: { kind: 'verified-data-through', dataThrough: observedAt, verification: 'synthetic test evidence' },
+  } as const;
+  const configuration = {
+    schemaVersion: 2, source: evidence.source, evidence,
+    currentAppUsage: { functionGbSeconds: 4.5325, kvsReadGb: 0.001, kvsWriteGb: 0, logWriteGb: 0.000005 },
+  };
+  const valid = parseUsageMonitor(monitor(configuration), now);
+  await reserveResolverUsage(memoryStore(), valid, now);
+  const invalidConfigurations = [
+    { ...configuration, evidence: { ...evidence, values: { ...evidence.values, kvsReadGb: { kind: 'no-records' } } } },
+    { ...configuration, evidence: { ...evidence, coverage: { kind: 'unknown' } } },
+    { ...configuration, evidence: { ...evidence, queryStart: '2026-12-02T00:00:00Z' } },
+    { ...configuration, currentAppUsage: { ...configuration.currentAppUsage, kvsReadGb: 0 } },
+    { ...configuration, dataThrough: '2026-12-17T09:59:59Z' },
+  ];
+  for (const invalid of invalidConfigurations) {
+    const data = new Map<string, unknown>();
+    const raw = monitor(invalid);
+    assert.throws(() => parseUsageMonitor(raw, now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+    await assert.rejects(reserveResolverUsage(memoryStore(data), JSON.parse(raw), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+    assert.equal(data.size, 0);
+  }
 });

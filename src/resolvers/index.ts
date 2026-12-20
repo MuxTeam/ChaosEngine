@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { DomainError, record, safeId, parseScenario } from '../domain/validation.ts';
 import type { Envelope, SavedScenario, PersistedRun, PersistedComparison } from '../domain/types.ts';
 import { importProject, verifyCurrentAccess, jqlProject, withRetries, type Search } from '../jira/adapter.ts';
-import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snapshotKey, installationScopedAccountId, listSnapshots, getSnapshot, createScenarioRecord, persistScenario, getScenarioRecord, listRecords, createRunRecord, persistRun, getRunRecord, createComparisonRecord, persistComparison, getComparisonRecord, deleteRecord, deleteSnapshot as removeSnapshot, cleanupExpired } from '../storage/snapshot.ts';
+import { createSnapshot, historicalSnapshotKey, loadSnapshot, saveSnapshot, snapshotKey, installationScopedAccountId, listSnapshots, createScenarioRecord, persistScenario, getScenarioRecord, listRecords, createRunRecord, persistRun, getRunRecord, createComparisonRecord, persistComparison, getComparisonRecord, deleteRecord, deleteSnapshot as removeSnapshot, cleanupExpired } from '../storage/snapshot.ts';
 import { forgeSnapshotStore as store } from '../storage/forgeStore.ts';
 import { simulate } from '../engine/simulation.ts';
 import { analyzeStructuralRisk, compareRecovery as compareRecoveryOnGraph, createRecoveryVariant, generateRecommendations, identifyBottlenecks } from '../engine/risk.ts';
@@ -35,7 +35,7 @@ async function authorizeProject(projectKey:string) {
 async function guard<T>(resolverName:string,job:()=>Promise<T>):Promise<Envelope<T>>{
   try{
     const rawMonitor=process.env.CHAOS_ENGINE_USAGE_SNAPSHOT;
-    if(rawMonitor!==undefined){
+    if(rawMonitor!==undefined || process.env.CHAOS_ENGINE_PHASE5B_SMOKE_AUTHORIZATION===undefined){
       const usage=parseUsageMonitor(rawMonitor);
       await reserveResolverUsage(store,usage);
     }else{
@@ -96,12 +96,9 @@ resolver.define('listSnapshots',({context,payload})=>guard('listSnapshots',async
     return {items:[],nextCursor:null};
   }
   const s=scope(context),p=payload===undefined?{}:record(payload);await authorizeProject(s.projectKey);
-  const page=await listSnapshots(store,s.accountId,s.projectKey,p.cursor,p.limit);
-  for(const summary of page.items){
-    const snapshot=await getSnapshot(store,s.accountId,s.projectKey,summary.id);
+  return listSnapshots(store,s.accountId,s.projectKey,p.cursor,p.limit,async snapshot=>{
     if(!await verifyCurrentAccess(search,s.projectKey,snapshot.graph.issues.map(i=>i.id)))throw new DomainError('ACCESS_DENIED','Snapshot access changed; reimport the project');
-  }
-  return page;
+  });
 }));
 resolver.define('getSnapshot',({context,payload})=>guard('getSnapshot',async()=>{
   const {snapshot}=await authorizedSnapshot(context,payload);return snapshot;
