@@ -9,7 +9,7 @@
 - T-036 live import, preview, run, comparison and session reopen PASS on the authorized site. External installation, separate permission-denial acceptance, actual CSV download, durable storage and server-side context requirements remain unverified/PARTIAL. Production not deployed; no sharing or link. No app registration, reinstall, payment setup, legacy resolver call, ledger reset/reuse, or Devpost submission. Existing $0/80% limits remain.
 
 
-## T-036 — Judge-session direct-bridge candidate (20 December 2026)
+## T-036 — Judge-session local/deployment baseline (superseded by live follow-up above)
 
 - Base: merged `main` `a17c8c94451af7ee257d21d7bf1a47c0533efbdf`; hosted CI [50611059711](https://github.com/MuxTeam/ChaosEngine/actions/runs/50611059711) PASS. Local Windows, Node 26.13.1, Forge CLI 16.2.0. `npm.cmd run check` PASS: 75/75 unit/integration tests, 8/8 Playwright tests, lint, npm audit (0 findings), strict TypeScript, Vite production build and Forge TypeScript build. `forge.cmd lint --non-interactive` PASS. Browser tests use synthetic Jira HTTP responses; not live Jira acceptance.
 - Candidate module uses current-user Forge bridge `requestJira` directly; manifest has no function/resolver mapping. The UI imports the existing read-only Jira adapter and deterministic engine; the candidate UI path has no hosted KVS/logging calls. Session records exist only in open-view memory, with bounded history, reauthorization and CSV export; no durable Forge history.
@@ -22,7 +22,15 @@
 - Existing registered app only; one authorized development deployment of version `2.4.0` succeeded via Forge CLI. Deployment timestamp returned by CLI: `2026-12-20T11:25:51.367Z`. The pre-existing development installation remains current. No install operation, production deploy, browser page open or Jira API call was made in this checkpoint.
 - This deployment records no measured post-deploy usage. The candidate manifest removes backend function mapping and the candidate UI path has no KVS/log calls, which is a source-based projection for those metered dimensions only. It is not whole-space usage evidence or proof of actual zero consumption. No sharing/link has been enabled or verified.
 
-| T-036 | NFR-013 / FR-002 / FR-067 / FR-068 | Direct Jira bridge, bounded session transport, authorization rechecks, no metered backend resources, persistence limitation and live acceptance | Local checks and development deploy PASS; live Jira and production gates BLOCKED. |
+| T-036 | FR-001/002/004/005/006/007/067/068/069/072, NFR-001/002/013 | Direct Jira bridge, bounded session transport, live import/simulation/recovery/history check, persistence limitation and release gates | Limited PLAT flows PASS; FR-002 and FR-067/068 PARTIAL; denial/export and usage freshness BLOCKED; production BLOCKED. |
+
+## PR #18 release-gate review — 20 December 2026
+
+- Reviewed the session-only architecture against the canonical P0 criteria. Live PLAT acceptance is recorded above; no development tests or live calls were repeated. The explicit blockers are FR-002 (server-side project context validation), FR-067/068 (durable saved runs/history), FR-069/NFR-001 (live denial/revocation isolation), and FR-072 (actual downloaded CSV validation). In-memory session reopen does not satisfy durable persistence.
+- Audited scopes: `storage:app` remains in the manifest though this candidate has no hosted-storage path. A trial removal made `forge lint --non-interactive` request `MAJOR_VERSION_RULE` approval. No approval flag, version change, or deployment was used. After restoring the manifest, `forge lint --non-interactive` PASS, no issues. No app source or dependencies changed.
+- Latest CI at PR head `b470a49b1e9afed1e66081e52549de48c403a5b4`: [50635404833](https://github.com/MuxTeam/ChaosEngine/actions/runs/50635404833) SUCCESS. This verifies the existing PR head; documentation changes from this review require their own CI run.
+- Cost evidence remains as recorded in COST_CONTROL: 6.069/200000 GB-seconds displayed, USD 0 current/forecast, other counters displayed zero; up to one-hour delay, no exact completeness cutoff, and rounded zeros. Source architecture has no function/KVS/log call path, a projection rather than measured increment. No new measurements or resource-consuming operations occurred here.
+- **Decision: do not merge or production-deploy.** PR #18 remains draft. P0 requirements are not met; branch protection/review also has no approval recorded. No changes to Jira, installation, production/sharing, payment, app registration, or old ledger; no Devpost submission. A full P0 implementation requires restoring a trusted server boundary and durable storage while re-establishing a verified safe usage monitor, or an owner-approved change to the product's requirements followed by new verification.
 
 ## PR #17 source inspection and runtime usage validation — 20 December 2026
 

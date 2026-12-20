@@ -2,7 +2,7 @@
 
 ## Judge-session candidate — 20 December 2026
 
-Candidate removes the resolver mapping and implements direct user-scoped Jira access with in-view session history. Durable backend persistence and server-side context validation remain legacy features, not delivered in this candidate. Local checks pass and existing app development 2.4.0 deployment succeeded; live Jira acceptance and production/share gates remain blocked. The source path contains no Forge function/KVS/log metered operations; never present this projection as a measured Console result.
+Candidate removes the resolver mapping and implements direct user-scoped Jira access with in-view session history. Existing app development 2.4.0 live PLAT workflow evidence is recorded in T-036 and hosted CI on PR #18 passes. `storage:app` remains declared but unused; removal triggers Forge `MAJOR_VERSION_RULE` approval and is not applied. Durable backend persistence and server-side context validation remain explicit P0 gaps, and live permission-denial/download verification remains pending. Keep PR #18 draft and production/share blocked until these acceptance gates close. The source has no Forge function/KVS/log operation path; never present this projection as measured usage.
 
 ## Phase 5B usage preflight update — 20 December 2026
 

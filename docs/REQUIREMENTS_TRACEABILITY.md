@@ -1,6 +1,6 @@
 # Requirements Traceability
 
-**Judge-session candidate T-036 (20 December 2026):** local checks and existing-app development 2.4.0 deployment PASS for direct Jira mocked boundary, deterministic engine, current access revalidation, session isolation/expiry/CRUD, idempotency and CSV. Live Jira acceptance remains unverified. FR-002 server-side context validation and FR-067/068 durable persistence are PARTIAL for this session-only candidate; do not claim cloud history. Legacy backend and 80% guard are preserved in source but not mapped by this manifest. Candidate has no function mapping or hosted storage calls. See T-036 in VERIFICATION and COST_CONTROL.
+**Judge-session candidate T-036 (20 December 2026):** local checks and existing-app development 2.4.0 deployment PASS; authorized live PLAT import, scenario and session reopen evidence recorded. FR-002 server-side context validation and FR-067/068 durable persistence remain PARTIAL in this session-only candidate. Live permission-denial isolation and actual CSV download remain unverified. The candidate has no function mapping or hosted storage calls; `storage:app` remains declared, and removal requires Forge `MAJOR_VERSION_RULE` approval. T-036's release-gate review keeps production blocked; see VERIFICATION and COST_CONTROL.
 
 **Latest evidence validation (20 December 2026; base `d4526f6`):** owner-supplied official API response for Dec 1–19 reports 4.532500 GB-sec compute and 0.000005 GB logs; KVS arrays are empty. Numeric entries are retained as measured for query range; KVS is unquantified, and no exact capture/completeness cutoff exists. Added evidence classification and focused regression coverage. NFR-013 remains PARTIAL/BLOCKED for live preflight; no development deployment occurred. See T-034 in `docs/VERIFICATION.md` and `docs/COST_CONTROL.md`.
 
@@ -20,8 +20,8 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 
 | ID | Priority | Status | Planned evidence | Actual evidence |
 |---|---|---|---|---|
-| FR-001 | P0 | PARTIAL | T-001, T-027, T-028 | Forge CLI verifies development 2.2.0 on the authorized Jira site; the project page/live workflow acceptance is unverified |
-| FR-002 | P0 | DEFERRED | T-001 | Live project context deferred to final integration milestone |
+| FR-001 | P0 | PARTIAL | T-001, T-027, T-028, T-036 | Existing development 2.4.0 project page and authorized live PLAT context/import verified; broader external install remains untested |
+| FR-002 | P0 | PARTIAL | T-001, T-036 | Direct bridge verifies current-user Jira project access, but candidate project context is not server-validated |
 | FR-003 | P0 | DEFERRED | T-001 | Live authentication/consent deferred to final integration milestone |
 | FR-004 | P0 | DEFERRED | T-001 | Live project permission acceptance deferred to final integration milestone |
 | FR-005 | P0 | PARTIAL | T-002 | Parenthesized user JQL under mandatory trusted project scope; injection/scope mocks pass; live check deferred |
@@ -86,12 +86,12 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 | FR-064 | P1 | DEFERRED | Define when prioritized | — |
 | FR-065 | P1 | DEFERRED | Define when prioritized | — |
 | FR-066 | P2 | DEFERRED | Define when prioritized | — |
-| FR-067 | P0 | PARTIAL | T-012, T-022 | Immutable saved scenario/run/result persistence and idempotency regressions pass; Forge storage acceptance pending |
-| FR-068 | P0 | PARTIAL | T-012, T-022 | Snapshot/scenario/run/comparison lists, reopen, paging (two bounded 50-record pages), delete actions use existing resolvers; T-023 browser PASS |
-| FR-069 | P0 | PARTIAL | T-012, T-013, T-022 | Every resolver disclosure revalidates project and snapshot issue access; scoped install/site/user tests pass; live revocation/isolation pending |
+| FR-067 | P0 | PARTIAL | T-012, T-022, T-036 | Legacy immutable persistence tests pass, but candidate stores scenarios/runs in view memory and cannot provide durable saved results |
+| FR-068 | P0 | PARTIAL | T-012, T-022, T-036 | Legacy history contract is tested; candidate session reopen passes live while durable history and cross-session paging are absent |
+| FR-069 | P0 | PARTIAL | T-012, T-013, T-022, T-036 | Candidate rechecks project/issue access as current user; live permission-denial and revocation isolation remain untested |
 | FR-070 | P0 | PARTIAL | T-012, T-022 | Recovery variants and immutable comparisons persist on the same snapshot; full product acceptance pending |
 | FR-071 | P0 | PARTIAL | T-012, T-022 | Child deletion, referenced-snapshot guard and bounded expiry cleanup tested locally; live KVS cleanup pending |
-| FR-072 | P0 | PARTIAL | T-012, T-022, T-023 | Authorized CSV includes model/version, disruption, metrics, calendar and capacity assumptions; download passes mocked browser test; live authorization pending |
+| FR-072 | P0 | PARTIAL | T-012, T-022, T-023, T-036 | CSV metadata is covered locally/mock; live UI reported export success but downloaded file contents and authorization are unverified |
 | FR-073 | P1 | DEFERRED | Define when prioritized | — |
 | FR-074 | P2 | DEFERRED | Define when prioritized | — |
 | FR-075 | P2 | DEFERRED | Define when prioritized | — |
@@ -101,7 +101,7 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 | FR-079 | P1 | DEFERRED | Define when prioritized | — |
 | FR-080 | P2 | DEFERRED | Define when prioritized | — |
 | NFR-001 | P0 | PARTIAL | T-004, T-013, T-022 | Scoped install/site/user/project tests and fail-closed saved reads pass locally; `npm audit --omit=optional` reports zero findings after compatible ProseMirror override; live isolation deferred |
-| NFR-002 | P0 | PARTIAL | T-015 + scope audit | Manifest read:jira-work + storage:app reviewed; Forge lint blocked by missing app ID; live least privilege pending |
+| NFR-002 | P0 | PARTIAL | T-015, T-036 | Candidate does not use `storage:app`, but the scope remains. Forge lint requests `MAJOR_VERSION_RULE` approval to remove it; no approval/bypass or deploy was attempted. Live permission/consent acceptance remains partial |
 | NFR-003 | P0 | PARTIAL | T-007, T-015, T-022 | Immutable snapshots/results, hypothetical-only overlays and read-only Jira source review pass; transport-spy/live acceptance pending |
 | NFR-004 | P0 | PARTIAL | T-009, T-021 | Stable sorted risk/recommendation output and repeated-run regression pass |
 | NFR-005 | P0 | PARTIAL | T-016 | Local source/tests; live/full gate pending |
@@ -112,4 +112,4 @@ Phase 5B bounded bootstrap (17 December 2026, branch `dev/platform-engine/phase-
 | NFR-010 | P0 | PARTIAL | T-018, T-021 | Recommendations state capacity assumptions and contain no personal suitability/performance scoring; broader product review pending |
 | NFR-011 | P0 | PARTIAL | T-019, T-021, T-022, T-023, T-026, T-031, T-032 | Full check passed 59 unit/integration and 6 Playwright tests with lint, strict typecheck, audit, build and Forge compile; after adding one KVS concurrency case, `npm.cmd test` passes 60/60 and lint/typecheck pass again. Prior follow-up Forge lint, 16 focused tests and typecheck pass. Hosted CI for merged main run 50531671303 passed. Live Jira acceptance remains BLOCKED |
 | NFR-012 | P0 | PARTIAL | T-019, T-021, T-022 | UI consumes existing resolver/domain contracts and pure preview helper; no duplicate simulation or backend; production build/typecheck pass |
-| NFR-013 | P0 | PARTIAL | T-024-T-036 | Previous API evidence remains without an exact completeness cutoff and KVS bounds. The judge-session candidate has no function/KVS/log call path (source-based zero projection, not measurement); this does not independently verify whole-space usage or billing state. T-036 local/hosted tests and existing-app development 2.4.0 deployment PASS; post-deploy usage reconciliation, live Jira and production acceptance BLOCKED. $0 and 80% stop unchanged. |
+| NFR-013 | P0 | PARTIAL | T-024-T-036 | T-036 Console observation reports low compute and USD 0 current/forecast but has delay and no completeness cutoff; displayed zeros are not exact totals. Candidate has no function/KVS/log path (source projection, not measurement), yet whole-space usage freshness is not certified. Production remains blocked; $0 and 80% stop unchanged. |

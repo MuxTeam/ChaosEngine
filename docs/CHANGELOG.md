@@ -4,7 +4,8 @@
 
 - Reused Jira adapter and engine from the existing app; removed deployed function mapping from the candidate manifest and connected the Forge UI bridge directly to user-scoped Jira.
 - Added isolated, bounded, in-view session history with reauthorization, idempotency and CSV. Explicitly disclose no durable cloud history; existing backend code/guard and legacy custom entity remain unchanged.
-- Added four focused tests and two browser tests at the Jira REST boundary. `npm.cmd run check` passes 75/75 unit/integration and 8/8 Playwright tests, audit and builds; Forge lint and base hosted CI `50611059711` pass. Deployed existing app version 2.4.0 to development once; no Jira request, live resolver call, reinstall or billing change. Live acceptance remains unverified.
+- Added four focused tests and two browser tests at the Jira REST boundary. `npm.cmd run check` passes 75/75 unit/integration and 8/8 Playwright tests, audit and builds; Forge lint and base hosted CI `50611059711` pass. Deployed existing app version 2.4.0 to development once; later limited live PLAT acceptance is recorded in T-036. No reinstall or billing change.
+- Recorded live development T-036 evidence, including scoped PLAT import and issue-delay/owner-outage scenarios. A least-privilege audit found `storage:app` unused by the candidate; Forge lint requests `MAJOR_VERSION_RULE` approval to remove it, so the manifest was left unchanged. Production remains blocked by explicit P0 durability/server-context requirements and unverified live denial/export cases.
 
 ## Unreleased — PR #17 runtime usage guard and history-read corrections (20 December 2026)
 

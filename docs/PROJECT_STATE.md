@@ -2,9 +2,9 @@
 
 ## Live judge-session checkpoint — 20 December 2026
 
-- Source `748ebf5`, [draft PR #18](https://github.com/MuxTeam/ChaosEngine/pull/18), hosted CI 50619379026 PASS. Existing development 2.4.0 confirmed; live PLAT import, issue-delay and owner-outage simulations, saved recovery comparison and session reopen PASS (T-036). CSV success reported by UI; downloaded file unverified.
-- This is a session-only candidate: FR-002/067/068 remain PARTIAL; durable history and server-side context validation are absent, and a separate live permission-denial case remains untested. Production deployment, external sharing and clean-site installation/link verification are pending.
-- MuxTeam Console current/forecast charges USD 0; displayed usage is delayed. No legacy ledger, paid setup, app registration, reinstall or Jira mutations. Existing $0 budget and 80% hard stop remain. See VERIFICATION.md and COST_CONTROL.md for details; older checkpoints below are historical.
+- Source `b470a49`, [draft PR #18](https://github.com/MuxTeam/ChaosEngine/pull/18), hosted CI 50635404833 PASS. Existing development 2.4.0 has live authorized PLAT import (9 issues/1 relationship), issue-delay and owner-outage simulation, saved recovery comparison and session reopen evidence (T-036). CSV was reported successful by UI; downloaded file is unverified.
+- Review conclusion: this session-only architecture does not satisfy P0 FR-002 (server-side project context) or FR-067/068 (durable saved runs/history). Live permission-denial isolation and actual CSV file validation are also outstanding. Production deployment is blocked. No user requirement was re-scoped.
+- The manifest still requests `read:jira-work` and `storage:app`; the candidate has no active storage path. A trial removal triggered Forge lint approval `MAJOR_VERSION_RULE`, so no scope change was retained or deployed. Do not bypass that approval; the current permission set remains a least-privilege finding. No live call or usage operation occurred during this checkpoint. The latest Console observation still reports USD 0 and displayed resource counters, but delay and missing cutoff mean exact post-test reconciliation is unverified. $0 policy and 80% stop remain.
 
 
 ## Judge-session candidate — 20 December 2026

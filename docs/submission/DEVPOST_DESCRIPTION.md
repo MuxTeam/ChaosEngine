@@ -22,7 +22,7 @@ With assumed backup capacity for A and B, modeled exposure falls from **8 of 10 
 
 ## How we use Forge and Jira
 
-The Forge manifest registers a `jira:projectPage` module. In the judge-session candidate, React Custom UI uses the Forge bridge `requestJira` directly under the current user’s identity to check project access and read issues and links. Snapshots and hypothetical results are held in the open page session; no hosted storage calls or registered resolver are used. The existing manifest scope and storage declaration are retained for migration compatibility. A deterministic TypeScript engine follows directed dependencies and explains the paths behind each result.
+The Forge manifest registers a `jira:projectPage` module. In the judge-session candidate, React Custom UI uses the Forge bridge `requestJira` directly under the current user’s identity to check project access and read issues and links. Snapshots and hypothetical results are held in the open page session; no hosted storage calls or registered resolver are used. The manifest requests `read:jira-work` and retains an unused `storage:app` scope from the prior backend; removal requires a Forge major-upgrade approval. A deterministic TypeScript engine follows directed dependencies and explains the paths behind each result.
 
 The local demonstration uses the same engine with a simulated bridge and synthetic data. The judge-session candidate uses the same Jira adapter and checks access again when retrieving session data. Closing/reloading the page clears its history; use CSV export to retain results.
 
