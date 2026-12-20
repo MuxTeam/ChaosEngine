@@ -1,5 +1,9 @@
 # Chaos Engine — Development Roadmap
 
+## Production judge deployment — 20 December 2026
+
+PR #19 merged at `05f42b1`; hosted CI 50641535717 passes. The existing app was deployed once to production as version 2.0.0 at `2026-12-20T15:07:58.445Z`; production is not installed or shared. Actual CSV file and separate-user permission-denial checks remain required in the private production stage before any public sharing. Preserve the $0 budget and 80% hard stop; see T-038 and `docs/submission/JUDGING_RELEASE_SCOPE.md`.
+
 ## Judge-session candidate — 20 December 2026
 
 PR #18 merged at main `8963e83`; hosted CI 50638329496 passes. The candidate removes resolver mapping and implements direct user-scoped Jira access with in-view session history. Owner-approved Codegeist scope defers original FR-002 and FR-067/068 until after the hackathon without marking them complete. T-036 records authorized live PLAT workflows; actual CSV file and separate-user permission-denial checks are moved to the owner-authorized private production test stage before public sharing. The candidate manifest removes unused `storage:app`, reducing scopes to `read:jira-work`; Forge `MAJOR_VERSION_RULE` approval is required for deployment. Verify the source-based meter review and release gates in `docs/submission/JUDGING_RELEASE_SCOPE.md`.

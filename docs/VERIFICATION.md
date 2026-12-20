@@ -1,5 +1,16 @@
 # Verification and acceptance plan
 
+## T-038 — merged judging release and production deployment (20 December 2026)
+
+- Session-only Codegeist scope is owner-approved and documented in [`JUDGING_RELEASE_SCOPE.md`](submission/JUDGING_RELEASE_SCOPE.md). Durable history and server-side context validation are deferred; original FR-002/FR-067/FR-068 remain PARTIAL.
+- PR #19 merged as main `05f42b1b43ea63f5b69cd9c43bbe208942a92823`. Hosted CI [50641535717](https://github.com/MuxTeam/ChaosEngine/actions/runs/50641535717) completed SUCCESS. Existing tests were not repeated. Targeted production build and Forge lint passed on the PR branch; lint explicitly approved `MAJOR_VERSION_RULE` for removal of `storage:app`.
+- One deployment of the existing app to production succeeded. `forge deploy` reported version `2.0.0`; `forge deploy list --environment production --json` returned `status: Success`, `majorVersion: 2`, `createdAt: 2026-12-20T15:07:58.445Z`.
+- No production installation was created, no sharing/distribution setting was enabled, and no production app page or Jira/resolver/storage call was made. The deployment is not live production functional acceptance.
+- CSV downloaded-file contents and separate-user permission-denial isolation remain unverified; the owner authorized these checks in the private production test stage before sharing. Development T-036 remains the only real Jira workflow evidence. Do not treat browser mocks or a UI export toast as a pass.
+- No post-deployment usage counters were fetched. Existing Console observations remain delayed and lack an exact completeness cutoff. Source review identifies no Forge function, KVS, app log, SQL, Object Store, LLM, or Container operation in this session-only UI profile; that is a derived exposure assessment, not a measured counter. Preserve the $0 budget and 80% hard stop.
+
+T-038 supersedes the earlier production-preflight state recorded in T-037.
+
 ## T-037 — owner-approved judging scope and production preflight (20 December 2026)
 
 - The owner approved a session-only Codegeist judging release and explicitly deferred durable Forge history and server-side context validation until after the hackathon. This is documented separately in [`JUDGING_RELEASE_SCOPE.md`](submission/JUDGING_RELEASE_SCOPE.md). Original FR-002/FR-067/FR-068 remain PARTIAL; no full P0 acceptance claim.
