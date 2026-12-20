@@ -51,6 +51,30 @@ export type UsageMonitorSnapshot = {
   currentAppUsage: ResourceTotals;
 };
 
+/** Evidence returned by a usage provider. A reported number and a no-record response are distinct. */
+export type UsageEvidenceValue =
+  | { kind: 'measured'; value: number }
+  | { kind: 'derived-upper-bound'; value: number; basis: string }
+  | { kind: 'no-records' };
+
+export type AppResourceUsageEvidence = {
+  source: 'atlassian-app-resource-usage-api';
+  observedAt: string;
+  queryStart: string;
+  queryEnd: string;
+  period: string;
+  values: Record<keyof ResourceTotals, UsageEvidenceValue>;
+  /** The API response currently has no completeness watermark. Only separately verified cutoffs qualify. */
+  coverage:
+    | { kind: 'verified-data-through'; dataThrough: string; verification: string }
+    | { kind: 'derived-lower-bound'; dataThroughLowerBound: string; basis: string }
+    | { kind: 'unknown' };
+};
+
+export type UsageEvidenceAssessment =
+  | { status: 'resource-evidence-complete'; measured: Partial<ResourceTotals>; derivedUpperBounds: Partial<ResourceTotals>; dataThrough: string }
+  | { status: 'blocked'; reasons: string[]; measured: Partial<ResourceTotals>; derivedUpperBounds: Partial<ResourceTotals> };
+
 type UsageLedger = {
   schemaVersion: 1;
   period: string;
@@ -78,6 +102,52 @@ function parseUtcTimestamp(value: unknown): number | undefined {
   if (!Number.isFinite(timestamp)) return undefined;
   const canonical = `${match[1]}.${(match[2] ?? '').padEnd(3, '0')}Z`;
   return new Date(timestamp).toISOString() === canonical ? timestamp : undefined;
+}
+
+/**
+ * Assess API evidence without promoting derived bounds or empty result arrays to measurements.
+ * Only a separately verified completeness cutoff can satisfy freshness. Atlassian's API response
+ * does not currently provide one; its query end is a requested range, not a completeness claim.
+ */
+export function assessAppResourceUsageEvidence(evidence: unknown, now = Date.now()): UsageEvidenceAssessment {
+  const measured: Partial<ResourceTotals> = {};
+  const derivedUpperBounds: Partial<ResourceTotals> = {};
+  const reasons: string[] = [];
+  if (!isObject(evidence)) return { status: 'blocked', reasons: ['evidence-missing'], measured, derivedUpperBounds };
+  const observedAt = parseUtcTimestamp(evidence.observedAt);
+  const queryStart = parseUtcTimestamp(evidence.queryStart);
+  const queryEnd = parseUtcTimestamp(evidence.queryEnd);
+  if (evidence.source !== 'atlassian-app-resource-usage-api' || observedAt === undefined || observedAt > now ||
+      queryStart === undefined || queryEnd === undefined || queryEnd > observedAt || queryStart > queryEnd ||
+      queryStart < Date.parse(`${new Date(now).toISOString().slice(0, 7)}-01T00:00:00.000Z`) ||
+      evidence.period !== new Date(now).toISOString().slice(0, 7)) reasons.push('invalid-or-out-of-period-scope');
+  if (!isObject(evidence.values)) reasons.push('resource-values-missing');
+  else for (const key of resourceKeys) {
+    const value = evidence.values[key];
+    if (!isObject(value)) { reasons.push(`resource-${key}-missing`); continue; }
+    if (value.kind === 'measured' && typeof value.value === 'number' && Number.isFinite(value.value) && value.value >= 0) measured[key] = value.value;
+    else if (value.kind === 'derived-upper-bound' && typeof value.value === 'number' && Number.isFinite(value.value) && value.value >= 0 &&
+        typeof value.basis === 'string' && value.basis.trim().length > 0) derivedUpperBounds[key] = value.value;
+    else if (value.kind === 'no-records') reasons.push(`resource-${key}-unquantified`);
+    else reasons.push(`resource-${key}-invalid`);
+  }
+  let dataThrough: string | undefined;
+  const coverage = evidence.coverage;
+  if (!isObject(coverage)) reasons.push('freshness-completeness-unknown');
+  else if (coverage.kind === 'verified-data-through') {
+    const through = parseUtcTimestamp(coverage.dataThrough);
+    if (through === undefined || observedAt === undefined || through > observedAt || now - through > MAX_MONITOR_AGE_MS ||
+        typeof coverage.verification !== 'string' || !coverage.verification.trim()) reasons.push('verified-freshness-cutoff-unavailable');
+    else dataThrough = coverage.dataThrough as string;
+  } else if (coverage.kind === 'derived-lower-bound') {
+    // A lower bound is retained as derived evidence, but cannot prove that the provider has caught up.
+    reasons.push('derived-freshness-bound-does-not-prove-completeness');
+  } else reasons.push('freshness-completeness-unknown');
+  if (isObject(coverage) && coverage.kind === 'verified-data-through' && observedAt !== undefined && dataThrough !== undefined &&
+      now - observedAt <= MAX_MONITOR_AGE_MS && reasons.length === 0) {
+    return { status: 'resource-evidence-complete', measured, derivedUpperBounds, dataThrough };
+  }
+  return { status: 'blocked', reasons, measured, derivedUpperBounds };
 }
 
 export function parseUsageMonitor(raw: string | undefined, now = Date.now()): UsageMonitorSnapshot {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — usage evidence validation (20 December 2026)
+
+- Added typed App Resource Usage evidence assessment preserving measured values, derived upper bounds, no-record results and freshness provenance. Empty KVS arrays and derived freshness lower bounds fail closed; verified, fresh cutoffs are required.
+- Added regressions for API evidence classification and freshness. Focused test command passed (65/65 repository tests discovered), typecheck and lint passed. Live deployment remains blocked by missing completeness cutoff, unquantified KVS values and unavailable private parser validation.
+
 ## Unreleased — post-PR #15 usage preflight (19 December 2026)
 
 - Recorded owner-reported current Forge usage and confirmed merged-main hosted CI run 50531671303 through read-only GitHub evidence.

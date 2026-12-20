@@ -1,4 +1,8 @@
 # Chaos Engine — Development Roadmap
+
+## Phase 5B usage preflight update — 20 December 2026
+
+The App Resource Usage API evidence validator now distinguishes direct measurements, derived bounds, empty resource arrays and verified freshness. Current supplied evidence is insufficient: it has no exact completeness cutoff and KVS arrays are unquantified. Hold the authorized single development deployment until those evidence gaps and private encrypted-monitor parser validation are resolved. The 80% stop and $0 budget remain mandatory; do not repeat preflight without new qualifying evidence.
 **Version:** 0.1.0 | **Roadmap revision:** 2 — Two developers | **Date:** 16 December 2026 | **Status:** Proposed allocation
 
 ## 1. Goal

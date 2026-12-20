@@ -1,5 +1,16 @@
 # Verification and acceptance plan
 
+## API usage evidence validation — 20 December 2026
+
+- Input provenance: owner supplied official App Resource Usage API results from authenticated GraphQL Explorer, obtained 19 December 2026; query range December 1–19, page 0, all app environments. No exact observation clock time or completeness timestamp was supplied or returned.
+- Actual reported entries: FUNCTION_COMPUTE 4.532500 GB-seconds; LOGS_WRITE 0.000005 GB. KVS_READ and KVS_WRITE arrays were empty with no API error. Their values remain unquantified; they are not recorded as zero. The API query range does not establish data completeness.
+- Code adds a typed evidence assessment that retains direct measurements separately from derived upper bounds and treats no-record responses as unknown. A fresh `verified-data-through` cutoff is mandatory; a derived lower bound (including one inferred from a schedule) cannot pass. Tests use synthetic timestamps labeled as test evidence and do not convert them into live observations.
+- Verification: `npm.cmd test` PASS, 65/65; `npm.cmd run typecheck` PASS; `npm.cmd run lint -- --no-warn-ignored` PASS; `npm.cmd run build` PASS; `git diff --check` PASS. Browser/Forge live acceptance was not repeated because this change does not pass the usage preflight.
+- Permanent storage check: 63 tracked files; tracked worktree bytes 723,460 versus 699,476 at branch start (+23,984 bytes across the intended documentation, source and regression changes). No new tracked binaries, raw usage exports, credentials, or generated build assets.
+- Live preflight: **BLOCKED**, not eligible for the already authorized development deployment. Required unresolved evidence: (1) an exact capture timestamp and provider-supported completeness cutoff, or another documented conservative bound that proves freshness under the 26-hour policy; (2) numeric or finite conservative upper bounds for both KVS resources instead of empty arrays; and (3) private confirmation that the encrypted `CHAOS_ENGINE_USAGE_SNAPSHOT` parses under the deployed guard without making a resolver call. No deployment, install, resolver, Jira, or ledger action occurred; previous smoke ledger untouched.
+
+| T-034 | NFR-013 | Distinguish API measurements, derived bounds, empty resource results and freshness proof; fail closed without complete fresh evidence | PASS locally: two cost-control regressions; repository test runner 65/65, strict typecheck and lint pass. Supplied live evidence remains BLOCKED because KVS arrays are unquantified and no exact capture/completeness cutoff was provided. |
+
 ## Post-PR #15 live preflight — 19 December 2026
 
 - Base: merged `main` `1ffc1b1` (PR #15). The owner reports hosted CI run `50531671303` passed; read-only GitHub API verification shows `completed/success` for head `1ffc1b1ad27cd38581dcfa024d719bbe1e199bcf`.

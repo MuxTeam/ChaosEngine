@@ -1,5 +1,13 @@
 # Zero-cost and Forge resource control
 
+## API evidence validation checkpoint — 20 December 2026
+
+- Owner supplied official App Resource Usage API results obtained in authenticated GraphQL Explorer on 19 December 2026: query range 1–19 December, page 0, all app environments. Reported FUNCTION_COMPUTE is 4.532500 GB-seconds and LOGS_WRITE is 0.000005 GB. KVS_READ and KVS_WRITE returned empty `resourceUsage` arrays without API errors. The exact capture time and API completeness cutoff were not returned; do not invent either.
+- Treat numeric API entries as measured values for the requested range only. Empty arrays are `no-records`/unquantified, not zero. Query end is requested scope, not a completeness watermark. A freshness lower bound derived from a daily-refresh schedule is not proof of completeness.
+- Added `assessAppResourceUsageEvidence` to preserve measured values, derived upper bounds, no-record states and freshness provenance. It reports `resource-evidence-complete` only when every resource is quantified and an independently verified, parseable cutoff is within the 26-hour freshness policy; that result alone does not assert space inventory, billing status or budget headroom. Derived resource bounds remain labeled and do not overwrite measurements; derived freshness bounds and unknown freshness fail closed. The runtime's existing monitor parser and 80% reservation enforcement are unchanged.
+- Regression coverage: API values and empty arrays remain distinct; a verified cutoff permits assessment with derived resource bounds preserved separately; a derived freshness bound is rejected. Focused command `npm.cmd test -- --test-name-pattern="API usage evidence|verified cutoff|hard stop|monitoring fails closed"` PASS (65/65 discovered tests; Node's pattern option did not filter the repository suite). `npm.cmd run typecheck` PASS; `npm.cmd run lint -- --no-warn-ignored` PASS.
+- **Preflight remains BLOCKED.** The supplied results have no exact capture timestamp or completeness cutoff; KVS cannot be bounded from empty arrays; and the encrypted configured monitor cannot be privately parser-validated without a resolver call. The previously authorized single development deployment is not performed. No deployment, resolver call, Jira request, or smoke-ledger operation occurred. The 80% stop and $0 budget are unchanged.
+
 ## Post-PR #15 development deployment preflight — 19 December 2026
 
 - Merged source: `main` `1ffc1b1`; hosted CI `50531671303` completed successfully (read-only GitHub API check). Forge CLI `whoami` succeeds. `CHAOS_ENGINE_USAGE_SNAPSHOT` is configured for development and encrypted; CLI values were not emitted.

@@ -1,5 +1,12 @@
 # Project State
 
+## Latest checkpoint — API usage evidence validation (20 December 2026)
+
+- Base: merged main `d4526f6`; feature branch `dev/platform-engine/usage-evidence-validation`.
+- Owner supplied official GraphQL Explorer API results from 19 December: FUNCTION_COMPUTE 4.532500 GB-seconds and LOGS_WRITE 0.000005 GB for Dec 1–19, page 0, all app environments; KVS read/write arrays empty. Exact capture time and completeness cutoff are absent. KVS arrays are unquantified, not treated as zero.
+- Added evidence classification and fail-closed assessment with measured vs derived values and explicit freshness provenance (T-034); tests pass 65/65 (focused command executed full test runner), typecheck and lint pass. Runtime monitor parser / 80% reservation policy unchanged.
+- Preflight remains **BLOCKED**: no exact/provider-supported freshness cutoff, no KVS bound, and encrypted runtime monitor has not been privately validated. The single authorized dev deployment was not run; no live resolver/Jira/KVS or smoke-ledger action. $0 and 80% hard stop unchanged. Next step requires the exact evidence listed in VERIFICATION; do not retry same preflight without it.
+
 ## Latest checkpoint — post-PR #15 usage preflight (19 December 2026)
 
 - Starting point: merged `main` PR #15 at `1ffc1b1`; hosted CI run `50531671303` completed successfully. Checkpoint commit `4ff0b3c` is pushed to `dev/platform-engine/post-pr15-usage-preflight`. PR creation returned 403 `Resource not accessible by integration`; review is pending the manual PR path in VERIFICATION.

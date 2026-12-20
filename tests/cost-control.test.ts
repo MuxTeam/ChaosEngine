@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseUsageMonitor, phase5BSmokeAuthorization, reservePhase5BSmokeUsage, reserveResolverUsage, resolverUsageUpperBound, withinStopCeilings } from '../src/platform/usageBudget.ts';
+import { assessAppResourceUsageEvidence, parseUsageMonitor, phase5BSmokeAuthorization, reservePhase5BSmokeUsage, reserveResolverUsage, resolverUsageUpperBound, withinStopCeilings } from '../src/platform/usageBudget.ts';
 import type { SnapshotStore, StorageOperation } from '../src/storage/snapshot.ts';
 
 const now = Date.parse('2026-12-17T10:00:00.000Z');
@@ -56,6 +56,62 @@ test('missing, malformed, stale, incomplete or nonzero-cost monitoring fails clo
   assert.throws(() => parseUsageMonitor(monitor({ allAppsReviewed: false }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor(monitor({ forecastChargesUsd: 0.01 }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
   assert.throws(() => parseUsageMonitor(monitor({ paymentMethodAdded: true }), now), { code: 'RESOURCE_BUDGET_BLOCKED' });
+});
+
+test('API usage evidence keeps measurements, derived bounds and no-records distinct', () => {
+  const evidence = {
+    source: 'atlassian-app-resource-usage-api',
+    observedAt: new Date(now).toISOString(),
+    queryStart: '2026-12-01T00:00:00.000Z',
+    queryEnd: new Date(now).toISOString(),
+    period: '2026-12',
+    values: {
+      functionGbSeconds: { kind: 'measured', value: 4.5325 },
+      kvsReadGb: { kind: 'no-records' },
+      kvsWriteGb: { kind: 'no-records' },
+      logWriteGb: { kind: 'measured', value: 0.000005 },
+    },
+    coverage: { kind: 'unknown' },
+  } as const;
+  const assessment = assessAppResourceUsageEvidence(evidence, now);
+  assert.equal(assessment.status, 'blocked');
+  if (assessment.status === 'blocked') {
+    assert.ok(assessment.reasons.includes('freshness-completeness-unknown'));
+    assert.ok(assessment.reasons.includes('resource-kvsReadGb-unquantified'));
+    assert.ok(assessment.reasons.includes('resource-kvsWriteGb-unquantified'));
+    assert.deepEqual(assessment.measured, { functionGbSeconds: 4.5325, logWriteGb: 0.000005 });
+  }
+});
+
+test('only a fresh verified cutoff can satisfy API evidence freshness; derived bounds remain labeled', () => {
+  const evidence = {
+    source: 'atlassian-app-resource-usage-api',
+    observedAt: new Date(now).toISOString(),
+    queryStart: '2026-12-01T00:00:00.000Z',
+    queryEnd: new Date(now).toISOString(),
+    period: '2026-12',
+    values: {
+      functionGbSeconds: { kind: 'measured', value: 4.5325 },
+      kvsReadGb: { kind: 'derived-upper-bound', value: 0.001, basis: 'synthetic test bound' },
+      kvsWriteGb: { kind: 'measured', value: 0 },
+      logWriteGb: { kind: 'measured', value: 0.000005 },
+    },
+    coverage: { kind: 'verified-data-through', dataThrough: new Date(now).toISOString(), verification: 'synthetic test evidence' },
+  } as const;
+  const accepted = assessAppResourceUsageEvidence(evidence, now);
+  assert.equal(accepted.status, 'resource-evidence-complete');
+  if (accepted.status === 'resource-evidence-complete') {
+    assert.equal(accepted.measured.functionGbSeconds, 4.5325);
+    assert.equal(accepted.derivedUpperBounds.kvsReadGb, 0.001);
+    assert.equal('kvsReadGb' in accepted.measured, false);
+  }
+
+  const derivedFreshness = assessAppResourceUsageEvidence({
+    ...evidence,
+    coverage: { kind: 'derived-lower-bound', dataThroughLowerBound: new Date(now).toISOString(), basis: 'synthetic test bound' },
+  }, now);
+  assert.equal(derivedFreshness.status, 'blocked');
+  if (derivedFreshness.status === 'blocked') assert.ok(derivedFreshness.reasons.includes('derived-freshness-bound-does-not-prove-completeness'));
 });
 
 test('the hard stop denies projections at or above 80 percent and permits strictly below', () => {
