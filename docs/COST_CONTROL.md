@@ -1,5 +1,19 @@
 # Zero-cost and Forge resource control
 
+## Approved session-only Codegeist profile: metered exposure review — 20 December 2026
+
+**Official pricing reviewed on 20 December 2026:** [Forge platform pricing](https://developer.atlassian.com/platform/forge/forge-platform-pricing/) lists monthly per-app allowances of 200,000 function GB-seconds, 0.1 GB KVS reads, 0.1 GB KVS writes, and 1 GB log writes; SQL allowances are 1 compute hour, 100,000 requests, and 730 GB-hours of storage; Object Store is 5,000 requests. LLM and Containers have no free allowance. [Forge cost optimization](https://developer.atlassian.com/platform/forge/optimise-forge-costs/) says Forge UI modules are free and direct `requestJira()` calls from Custom UI do not invoke a backend function.
+
+| Metered capability | Current candidate path | Exposure for this judging profile |
+|---|---|---|
+| Functions | No function or resolver mapping in `manifest.yml`; `static/app/transport.ts` calls only `view.getContext()` and bridge `requestJira()`. | No Forge function invocation from the judging workflow. |
+| KVS / custom entities | Release manifest removes `storage:app`; active transport and `src/platform/judgeSession.ts` use per-view in-memory `Map`s and make no storage calls. | No KVS read/write operation in the judging workflow. |
+| Logs | No backend function is reachable and the active session/transport path has no logging calls. | No Forge log-write operation from this workflow. |
+| SQL, Object Store, LLM, Containers | No module, import, or call path exists in the active candidate. | Not used; these capabilities are excluded from the judging scope. |
+| UI and Jira REST | Custom UI, current-user bridge requests; import is bounded by the existing 200-issue limit and adapter pagination. | UI is unmetered by Forge function pricing; Jira REST rate limits still apply. |
+
+This is a **source-based exposure assessment**, not a fabricated usage measurement or guarantee about later code. The latest recorded Console observation showed 6.069/200,000 GB-seconds for Dec 1–20 (0.0030345%), zero for other displayed counters, USD 0 current/forecast and no payment method; it may lag up to one hour and has no exact `dataThrough` watermark. Those values remain measured/observed as displayed, while zero incremental candidate exposure above is derived from the active call graph. Any future function, storage, logging, SQL, Object Store, LLM, or Container path invalidates this assessment and requires cost review before deployment. The $0 budget and 80% hard stop remain mandatory. Removing unused `storage:app` is a permission-reduction major version and requires Forge `MAJOR_VERSION_RULE` approval; the production test build is authorized once only and remains private until the acceptance checks pass.
+
 ## Independent live judge-session cost checkpoint — 20 December 2026
 
 - Signed-in Developer Console inspection after the authorized development deployment and PLAT session confirmed one MuxTeam app, zero shared apps, 6.069 / 200000 GB-seconds displayed compute for December 1–20 (0.0030345% of the allowance); other resource rows displayed zero. Current and forecast space charges USD 0; Billing Console showed no payment method. Displayed zeros may be rounded.

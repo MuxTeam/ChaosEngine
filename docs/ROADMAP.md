@@ -2,7 +2,7 @@
 
 ## Judge-session candidate — 20 December 2026
 
-Candidate removes the resolver mapping and implements direct user-scoped Jira access with in-view session history. Existing app development 2.4.0 live PLAT workflow evidence is recorded in T-036 and hosted CI on PR #18 passes. `storage:app` remains declared but unused; removal triggers Forge `MAJOR_VERSION_RULE` approval and is not applied. Durable backend persistence and server-side context validation remain explicit P0 gaps, and live permission-denial/download verification remains pending. Keep PR #18 draft and production/share blocked until these acceptance gates close. The source has no Forge function/KVS/log operation path; never present this projection as measured usage.
+PR #18 merged at main `8963e83`; hosted CI 50638329496 passes. The candidate removes resolver mapping and implements direct user-scoped Jira access with in-view session history. Owner-approved Codegeist scope defers original FR-002 and FR-067/068 until after the hackathon without marking them complete. T-036 records authorized live PLAT workflows; actual CSV file and separate-user permission-denial checks are moved to the owner-authorized private production test stage before public sharing. The candidate manifest removes unused `storage:app`, reducing scopes to `read:jira-work`; Forge `MAJOR_VERSION_RULE` approval is required for deployment. Verify the source-based meter review and release gates in `docs/submission/JUDGING_RELEASE_SCOPE.md`.
 
 ## Phase 5B usage preflight update — 20 December 2026
 

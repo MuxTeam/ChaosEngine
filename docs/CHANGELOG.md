@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — approved Codegeist judging profile (20 December 2026)
+
+- Documented the owner-approved session-only judging scope separately from original full-product P0 requirements. Durable history and server-side project-context validation are deferred, not marked complete.
+- Reviewed official Forge free allowances and the direct-bridge call graph. The active profile has no Forge billable-operation path; recorded Console values remain displayed observations with freshness limits. CSV file verification and live permission-denial isolation remain pending. No new live operation or release was performed.
+- PR #18 merge checkpoint `8963e83` passed hosted CI run `50638329496`. No production deployment is claimed.
+- This checkpoint removes the unused `storage:app` permission from the judging release manifest. Production deployment requires `MAJOR_VERSION_RULE` approval; the owner-authorized private production test stage is conditional on release CI/build, read-only security and resource gates. CSV file and separate-user denial checks remain pending there and before public sharing.
+
 ## Unreleased — direct Jira judge-session candidate (20 December 2026)
 
 - Reused Jira adapter and engine from the existing app; removed deployed function mapping from the candidate manifest and connected the Forge UI bridge directly to user-scoped Jira.
