@@ -6,6 +6,7 @@
 - Reviewed official Forge free allowances and the direct-bridge call graph. The active profile has no Forge billable-operation path; recorded Console values remain displayed observations with freshness limits. CSV file verification and live permission-denial isolation remain pending. No new live operation or release was performed.
 - PR #18 merge checkpoint `8963e83` passed hosted CI run `50638329496`. No production deployment is claimed.
 - This checkpoint removes the unused `storage:app` permission from the judging release manifest. Production deployment requires `MAJOR_VERSION_RULE` approval; the owner-authorized private production test stage is conditional on release CI/build, read-only security and resource gates. CSV file and separate-user denial checks remain pending there and before public sharing.
+- Pushed checkpoint `97b1547` from `dev/platform-engine/judging-release`. GitHub PR creation was rejected with HTTP 403 `Resource not accessible by integration`; no CI run exists for this branch and production deployment remains withheld pending normal review/merge/CI.
 
 ## Unreleased — direct Jira judge-session candidate (20 December 2026)
 
