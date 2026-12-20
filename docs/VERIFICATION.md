@@ -7,9 +7,10 @@
 - Static failure categories separate missing/invalid/stale/period-mismatched monitor, API evidence rejection, lease acquisition/contention, ledger read/validation/reservation and the stop ceiling. Existing error envelope/code is unchanged; UI displays the safe message, never raw monitor or KVS error details. The offline candidate validator uses the actual parser and two-call baseline projection without contacting Forge or displaying its input.
 - Snapshot history now verifies access to each returned immutable record already loaded for listing, avoiding the second KVS fetch (up to ten 180 KB values per history list). Pagination and project/issue authorization are preserved; no quota or storage limits raised.
 - Local verification (Windows, Node 26.13.1, Forge CLI 16.2.0): `npm.cmd run check` PASS (lint; 71/71 unit/integration tests; 6/6 Playwright tests; npm audit 0 findings; strict TypeScript; Vite production build; Forge TypeScript build). `forge.cmd lint --non-interactive` PASS with no issues. The compiled Forge handler initialization regression passed within the test suite. No live acceptance is claimed.
+- Hosted verification: GitHub Actions CI run [50608424312](https://github.com/MuxTeam/ChaosEngine/actions/runs/50608424312) for commit `ae0608fc961aac2848b94064d276f155b33f7277` completed successfully. The job installed dependencies, Playwright Chromium, ran `npm run check`, and `git diff --check`.
 - Live state remains BLOCKED: no provider completeness cutoff, finite KVS resource bounds or access to the old configured encrypted plaintext. No new API measurement, deployment, reinstall, live resolver, Jira or KVS operation; historical 2.3.0 rejection remains unverified. No change to the old smoke ledger or authorization, $0 budget, 80% ceiling or per-resolver reservation amounts.
 
-| T-035 | NFR-013 | Full-month evidence scope, runtime API provenance and headroom, rollover rejection, safe diagnostic messages and single-read authorized history | PASS locally; live preflight BLOCKED; hosted CI for this push pending. |
+| T-035 | NFR-013 | Full-month evidence scope, runtime API provenance and headroom, rollover rejection, safe diagnostic messages and single-read authorized history | PASS locally and hosted CI run 50608424312; live preflight BLOCKED. |
 
 ## API usage evidence validation — 20 December 2026
 

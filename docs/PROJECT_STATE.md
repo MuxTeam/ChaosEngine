@@ -3,8 +3,9 @@
 ## Latest checkpoint — PR #17 source audit (20 December 2026)
 
 - Draft PR #17 is based on merged main `d4526f6` at prior head `9284917`. Corrected two evidence interval defects and UTC month rollover, integrated API-provenance validation into the real resolver monitor parser, added non-secret failure categories and an offline candidate validator, and removed duplicate KVS snapshot history reads while preserving access checks.
-- Environment: Windows, Node `26.13.1`, Forge CLI `16.2.0`. `npm.cmd run check` PASS: lint, 71/71 unit/integration tests, 6/6 Playwright tests, npm audit (0 findings), strict typecheck, Vite production build and Forge TypeScript build. `forge.cmd lint --non-interactive` PASS. No hosted CI result for the new commit yet.
+- Environment: Windows, Node `26.13.1`, Forge CLI `16.2.0`. `npm.cmd run check` PASS: lint, 71/71 unit/integration tests, 6/6 Playwright tests, npm audit (0 findings), strict typecheck, Vite production build and Forge TypeScript build. `forge.cmd lint --non-interactive` PASS. Hosted CI run `50608424312` for head `ae0608f` PASS.
 - NFR-013 remains PARTIAL/BLOCKED: the actual old encrypted config, exact runtime failure, provider completeness cutoff, finite KVS bounds and multi-installation budget are still unverified. No deployment/live calls/ledger action; $0 and strict 80% policy unchanged. No production release or PLAT page-open readiness.
+- Existing PR #17 is open/draft at head `ae0608f`. GitHub integration denied PR-body update with HTTP 403 `Resource not accessible by integration`; the original review text remains visible even though its two interval findings are addressed in this commit.
 
 ## Latest checkpoint — API usage evidence validation (20 December 2026)
 
