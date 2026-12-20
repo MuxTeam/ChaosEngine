@@ -12,7 +12,8 @@ import {
 class MemoryStore implements SnapshotStore {
   readonly values=new Map<string,unknown>();
   failNext:'before'|'after'|null=null;
-  async get<T>(key:string):Promise<T|undefined>{return this.values.get(key) as T|undefined;}
+  readonly reads:string[]=[];
+  async get<T>(key:string):Promise<T|undefined>{this.reads.push(key);return this.values.get(key) as T|undefined;}
   async acquireLease(key:string,token:string,leaseUntil:number):Promise<boolean>{if(this.values.has(key))return false;this.values.set(key,{token,leaseUntil});return true;}
   async releaseLease(key:string,token:string):Promise<void>{if((this.values.get(key) as {token?:string}|undefined)?.token===token)this.values.delete(key);}
   async transact(operations:StorageOperation[]):Promise<void>{
@@ -117,4 +118,23 @@ test('snapshot value, scope history and saved record caps fail closed',async()=>
   await assert.rejects(saveSnapshot(store,'user-a','TEST',createSnapshot('TEST',{...graph,issues:[{...graph.issues[0]!,summary:'x'.repeat(180_000)}]},'oversized')),/180 KB/);
   for(let i=0;i<10;i++)await seed(store,`snapshot-${i}`);
   await assert.rejects(seed(store,'snapshot-11'),/history is full/);
+});
+
+test('snapshot history authorizes the exact paged records without another storage read', async () => {
+  const store = new MemoryStore();
+  await seed(store, 'first');
+  await saveSnapshot(store,'user-a','TEST',createSnapshot('TEST',graph,'second','2026-12-17T00:00:00Z'));
+  store.reads.length = 0;
+  const authorized:string[]=[];
+  const page = await listSnapshots(store,'user-a','TEST',undefined,1,async snapshot => {
+    authorized.push(snapshot.id);
+    assert.equal(snapshot.graph.issues.length,2);
+  });
+  assert.deepEqual(authorized,['second']);
+  assert.deepEqual(page.items.map(item=>item.id),['second']);
+  assert.equal(page.nextCursor,'1');
+  assert.equal('graph' in page.items[0]!,false);
+  assert.equal(store.reads.filter(key=>key===historicalSnapshotKey('user-a','TEST','second')).length,1);
+  assert.equal(store.reads.filter(key=>key===historicalSnapshotKey('user-a','TEST','first')).length,1);
+  await assert.rejects(listSnapshots(store,'user-a','TEST',undefined,1,async()=>{throw new Error('access denied');}),/access denied/);
 });

@@ -145,19 +145,28 @@ function paged<T extends { id: string; createdAt: string }>(values: T[], cursor:
   return { items, nextCursor: next < sorted.length ? String(next) : null };
 }
 
-export async function listSnapshots(store: SnapshotStore, accountId: string, projectKey: string, cursor?: unknown, limit?: unknown): Promise<HistoryPage<SnapshotSummary>> {
+export async function listSnapshots(store: SnapshotStore, accountId: string, projectKey: string, cursor?: unknown, limit?: unknown,
+  authorize?: (snapshot: Snapshot) => Promise<void>): Promise<HistoryPage<SnapshotSummary>> {
   const catalog = await store.get<Catalog>(catalogKey(accountId, projectKey)) ?? catalogEmpty();
-  const now = Date.now(), summaries: SnapshotSummary[] = [];
+  if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.entries) || catalog.entries.length > MAX_SNAPSHOTS_PER_SCOPE) {
+    throw safeError('CORRUPT_RECORD', 'Snapshot history catalog is invalid');
+  }
+  const now = Date.now(), snapshots: Snapshot[] = [];
   for (const entry of catalog.entries) {
     if (Date.parse(entry.expiresAt) <= now) continue;
     const value = await store.get<Snapshot>(historicalSnapshotKey(accountId, projectKey, entry.id));
     if (value) {
-      const valid = validateSnapshot(value, entry.id, projectKey);
-      const summary = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== 'graph')) as SnapshotSummary;
-      summaries.push(summary);
+      snapshots.push(validateSnapshot(value, entry.id, projectKey));
     }
   }
-  return paged(summaries, cursor, limit);
+  const page = paged(snapshots, cursor, limit);
+  const items: SnapshotSummary[] = [];
+  for (const snapshot of page.items) {
+    // Verify current Jira access against the already-read immutable snapshot, not a second KVS read.
+    await authorize?.(snapshot);
+    items.push(Object.fromEntries(Object.entries(snapshot).filter(([key]) => key !== 'graph')) as SnapshotSummary);
+  }
+  return { items, nextCursor: page.nextCursor };
 }
 
 function hash(value: unknown): string { return digest(value); }

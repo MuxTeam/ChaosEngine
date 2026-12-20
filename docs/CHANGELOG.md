@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — PR #17 runtime usage guard and history-read corrections (20 December 2026)
+
+- Tightened full-month API evidence scope, cutoff bounds and UTC rollover; integrated API evidence in the runtime monitor parser with non-understatement enforcement.
+- Distinguished safe monitor/reservation failure categories, displayed them in the blocked UI, and added a private offline candidate validator. No new authorization, provider claim or live operation.
+- Removed duplicate snapshot reads, preserving access control and pagination. Added six regression tests; `npm.cmd run check`, Forge lint and hosted CI runs 50608424312 and 50608606346 pass. Live release remains blocked. Updating the existing PR body was denied by GitHub integration HTTP 403; no new PR was created.
+
+## Unreleased — usage evidence validation (20 December 2026)
+
+- Added typed App Resource Usage evidence assessment preserving measured values, derived upper bounds, no-record results and freshness provenance. Empty KVS arrays and derived freshness lower bounds fail closed; verified, fresh cutoffs are required.
+- Added regressions for API evidence classification and freshness. Focused test command passed (65/65 repository tests discovered), typecheck and lint passed. Live deployment remains blocked by missing completeness cutoff, unquantified KVS values and unavailable private parser validation.
+- Pushed checkpoint `deb5000`; PR creation was blocked by GitHub integration HTTP 403. No hosted CI result is available.
+
 ## Unreleased — post-PR #15 usage preflight (19 December 2026)
 
 - Recorded owner-reported current Forge usage and confirmed merged-main hosted CI run 50531671303 through read-only GitHub evidence.

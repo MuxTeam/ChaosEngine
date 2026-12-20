@@ -1,5 +1,20 @@
 # Project State
 
+## Latest checkpoint — PR #17 source audit (20 December 2026)
+
+- Draft PR #17 is based on merged main `d4526f6` at prior head `9284917`. Corrected two evidence interval defects and UTC month rollover, integrated API-provenance validation into the real resolver monitor parser, added non-secret failure categories and an offline candidate validator, and removed duplicate KVS snapshot history reads while preserving access checks.
+- Environment: Windows, Node `26.13.1`, Forge CLI `16.2.0`. `npm.cmd run check` PASS: lint, 71/71 unit/integration tests, 6/6 Playwright tests, npm audit (0 findings), strict typecheck, Vite production build and Forge TypeScript build. `forge.cmd lint --non-interactive` PASS. Hosted CI runs `50608424312` (code commit `ae0608f`) and `50608606346` (documentation checkpoint `bc33494`) PASS.
+- NFR-013 remains PARTIAL/BLOCKED: the actual old encrypted config, exact runtime failure, provider completeness cutoff, finite KVS bounds and multi-installation budget are still unverified. No deployment/live calls/ledger action; $0 and strict 80% policy unchanged. No production release or PLAT page-open readiness.
+- Existing PR #17 is open/draft at head `bc33494`. GitHub integration denied PR-body update with HTTP 403 `Resource not accessible by integration`; the original review text remains visible even though its two interval findings are addressed in commit `ae0608f`.
+
+## Latest checkpoint — API usage evidence validation (20 December 2026)
+
+- Base: merged main `d4526f6`; feature branch `dev/platform-engine/usage-evidence-validation`.
+- Owner supplied official GraphQL Explorer API results from 19 December: FUNCTION_COMPUTE 4.532500 GB-seconds and LOGS_WRITE 0.000005 GB for Dec 1–19, page 0, all app environments; KVS read/write arrays empty. Exact capture time and completeness cutoff are absent. KVS arrays are unquantified, not treated as zero.
+- Added evidence classification and fail-closed assessment with measured vs derived values and explicit freshness provenance (T-034); tests pass 65/65 (focused command executed full test runner), typecheck and lint pass. Runtime monitor parser / 80% reservation policy unchanged.
+- Preflight remains **BLOCKED**: no exact/provider-supported freshness cutoff, no KVS bound, and encrypted runtime monitor has not been privately validated. The single authorized dev deployment was not run; no live resolver/Jira/KVS or smoke-ledger action. $0 and 80% hard stop unchanged. Next step requires the exact evidence listed in VERIFICATION; do not retry same preflight without it.
+- Commit `deb500038b68406b5df7c7f12c4d6b0b21bc59af` is pushed. GitHub PR creation was rejected with HTTP 403 `Resource not accessible by integration`; manual PR URL and no-hosted-CI status are recorded in VERIFICATION.
+
 ## Latest checkpoint — post-PR #15 usage preflight (19 December 2026)
 
 - Starting point: merged `main` PR #15 at `1ffc1b1`; hosted CI run `50531671303` completed successfully. Checkpoint commit `4ff0b3c` is pushed to `dev/platform-engine/post-pr15-usage-preflight`. PR creation returned 403 `Resource not accessible by integration`; review is pending the manual PR path in VERIFICATION.
