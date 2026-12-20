@@ -1,5 +1,12 @@
 # Project State
 
+## Live judge-session checkpoint — 20 December 2026
+
+- Source `748ebf5`, [draft PR #18](https://github.com/MuxTeam/ChaosEngine/pull/18), hosted CI 50619379026 PASS. Existing development 2.4.0 confirmed; live PLAT import, issue-delay and owner-outage simulations, saved recovery comparison and session reopen PASS (T-036). CSV success reported by UI; downloaded file unverified.
+- This is a session-only candidate: FR-002/067/068 remain PARTIAL; durable history and server-side context validation are absent, and a separate live permission-denial case remains untested. Production deployment, external sharing and clean-site installation/link verification are pending.
+- MuxTeam Console current/forecast charges USD 0; displayed usage is delayed. No legacy ledger, paid setup, app registration, reinstall or Jira mutations. Existing $0 budget and 80% hard stop remain. See VERIFICATION.md and COST_CONTROL.md for details; older checkpoints below are historical.
+
+
 ## Judge-session candidate — 20 December 2026
 
 - Base: merged main `a17c8c94451af7ee257d21d7bf1a47c0533efbdf`; hosted CI `50611059711` PASS. Candidate keeps the existing app ID, engine, Jira adapter, user permission checks, bounded search and CSV. The Jira page uses the frontend bridge directly; the candidate manifest has no resolver/function or hosted storage path. Legacy backend/guard and custom entity declaration remain in source; no external service added.
